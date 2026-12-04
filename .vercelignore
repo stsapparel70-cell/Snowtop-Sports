@@ -1,0 +1,11 @@
+# Exclude heavy local/dev artifacts from Vercel CLI uploads
+node_modules
+dist
+dist-ssr
+.git
+stitch_source
+build_mock_data.js
+extract_sources.js
+.env
+.env.*
+*.log
