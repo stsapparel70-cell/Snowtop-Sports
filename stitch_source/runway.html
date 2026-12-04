@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Snowtop Sports — 3D Athlete Fashion Runway</title>
+  <style>
+    body { background-color: #080A0F; color: #FFFFFF; overflow-x: hidden; }
+    .runway-perspective { perspective: 1100px; }
+    .runway-floor-plane {
+      transform: rotateX(70deg);
+      transform-origin: center bottom;
+      background:
+        linear-gradient(to bottom, rgba(8, 10, 15, 0) 0%, #111111 45%, #080A0F 100%),
+        repeating-linear-gradient(to right, transparent 0px, transparent 118px, rgba(229, 9, 20, 0.28) 119px, transparent 120px);
+    }
+    .runway-athlete-layer { will-change: transform, opacity; }
+    @media (prefers-reduced-motion: reduce) { .runway-athlete-layer { transition: none !important; } }
+  </style>
+</head><body></body></html>

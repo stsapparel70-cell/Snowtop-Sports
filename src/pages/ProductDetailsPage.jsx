@@ -1,0 +1,552 @@
+import React, { useState, useEffect } from 'react';
+
+const FABRIC_OPTIONS = [
+  { name: '4-Way Compression', spec: '260 GSM · Pro Fit', value: '4-Way Compression (260 GSM)' },
+  { name: 'Air-Mesh Pro', spec: '210 GSM · Breathable', value: 'Air-Mesh Pro (210 GSM)' },
+  { name: 'Wicking Interlock', spec: '230 GSM · Athletic', value: 'Wicking Interlock (230 GSM)' }
+];
+
+const SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL'];
+
+function getBackVariantImage(frontImg) {
+  if (!frontImg) return '/images/jersey_7v7_back.jpg';
+  if (frontImg.includes('jersey_7v7_front')) return '/images/jersey_7v7_back.jpg';
+  if (frontImg.includes('jersey_basketball_front')) return '/images/jersey_basketball_back.png';
+  if (frontImg.includes('jersey_soccer_front')) return '/images/jersey_soccer_back.png';
+  if (frontImg.includes('jersey_compression_front')) return '/images/jersey_compression_back.png';
+  if (frontImg.includes('prod_baseball')) return '/images/jersey_compression_back.png';
+  if (frontImg.includes('prod_kit_cobalt')) return '/images/prod_kit_crimson.jpg';
+  return '/images/jersey_7v7_back.jpg';
+}
+
+export default function ProductDetailsPage({
+  onNavigate,
+  product,
+  onAddToCart,
+  edition = 'standard'
+}) {
+  const activeProduct = product || {
+    id: 1,
+    name: 'Apex Pro 7v7 Sublimated Jersey',
+    category: '7v7 Football · 7v7 Jerseys',
+    badge: 'Best Seller',
+    image: '/images/jersey_7v7_front.jpg',
+    price: 38
+  };
+
+  const primarySrc = activeProduct.image || '/images/jersey_7v7_front.jpg';
+  const backSrc = getBackVariantImage(primarySrc);
+
+  const galleryItems = [
+    { src: primarySrc, caption: 'Sublimated Front Panel', alt: `${activeProduct.name} front view`, mode: 'front' },
+    { src: backSrc, caption: 'Back Roster & Numbering', alt: `${activeProduct.name} back and fit view`, mode: 'back' },
+    { src: '/images/stitch_factory_jersey.jpg', caption: 'Flatlock Seam Construction', alt: 'Flatlock stitching detail', mode: 'detail' },
+    { src: '/images/prod_kit_crimson.jpg', caption: 'Interactive 3D Studio Preview', alt: '3D studio performance preview', mode: '3d' }
+  ];
+
+  const [thumbIdx, setThumbIdx] = useState(0);
+  const [viewMode, setViewMode] = useState('front');
+  const [isZoomed, setIsZoomed] = useState(false);
+  const [selectedFabric, setSelectedFabric] = useState(FABRIC_OPTIONS[0].value);
+  const [selectedSize, setSelectedSize] = useState('M');
+  const [orderQty, setOrderQty] = useState(10);
+  const [showSizeChart, setShowSizeChart] = useState(false);
+
+  // Contact & Delivery Details State
+  const [contactDetails, setContactDetails] = useState({
+    fullName: '',
+    phone: '',
+    email: '',
+    address: ''
+  });
+  const [submittedOrder, setSubmittedOrder] = useState(null);
+
+  useEffect(() => {
+    setThumbIdx(0);
+    setViewMode('front');
+    setIsZoomed(false);
+    setSubmittedOrder(null);
+  }, [activeProduct?.id, activeProduct?.name]);
+
+  const activeMedia = galleryItems[thumbIdx] || galleryItems[0];
+
+  const handleSelectMode = (mode) => {
+    setViewMode(mode);
+    if (mode === 'front') setThumbIdx(0);
+    if (mode === 'back') setThumbIdx(1);
+    if (mode === '3d') setThumbIdx(3);
+  };
+
+  const handleConfirmSubmit = (e) => {
+    e.preventDefault();
+    const orderSummary = {
+      id: activeProduct.id || 1,
+      refCode: `ST-${Math.floor(100000 + Math.random() * 900000)}`,
+      title: activeProduct.name,
+      qty: orderQty,
+      unitPrice: activeProduct.price || 38,
+      fabric: selectedFabric,
+      size: selectedSize,
+      ...contactDetails
+    };
+    setSubmittedOrder(orderSummary);
+    if (onAddToCart) {
+      onAddToCart(orderSummary, false);
+    }
+  };
+
+  const categoryBreadcrumb = (activeProduct.category || '7v7 Football · 7v7 Jerseys').split('·').map((s) => s.trim());
+
+  return (
+    <div className="flex-1 bg-surface text-on-surface">
+      {/* BREADCRUMB BAR */}
+      <div className="bg-surface-container-low border-b border-outline">
+        <div className="max-w-7xl mx-auto px-4 md:px-6 py-3">
+          <nav
+            aria-label="Breadcrumb"
+            className="flex flex-wrap items-center gap-2 font-label text-label-sm uppercase tracking-wider text-on-surface-variant"
+          >
+            <button type="button" onClick={() => onNavigate('home')} className="hover:text-on-surface transition-colors">
+              Home
+            </button>
+            <span className="material-symbols-outlined text-body-sm" aria-hidden="true">chevron_right</span>
+            <button type="button" onClick={() => onNavigate('catalog')} className="hover:text-on-surface transition-colors">
+              {categoryBreadcrumb[0] || 'Sportswear'}
+            </button>
+            {categoryBreadcrumb[1] && (
+              <>
+                <span className="material-symbols-outlined text-body-sm" aria-hidden="true">chevron_right</span>
+                <button type="button" onClick={() => onNavigate('catalog')} className="hover:text-on-surface transition-colors">
+                  {categoryBreadcrumb[1]}
+                </button>
+              </>
+            )}
+            <span className="material-symbols-outlined text-body-sm" aria-hidden="true">chevron_right</span>
+            <span className="text-primary">{activeProduct.name}</span>
+          </nav>
+        </div>
+      </div>
+
+      {/* MAIN PRODUCT DETAIL SECTION */}
+      <section className="max-w-7xl mx-auto px-4 md:px-6 py-8 md:py-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          {/* LEFT: PRODUCT GALLERY, FRONT/BACK VIEW, ZOOM & THUMBNAILS */}
+          <div className="lg:col-span-6 flex flex-col gap-4 lg:sticky lg:top-24">
+            <div
+              className={`relative ${
+                edition === 'rounded-red' ? 'rounded-3xl' : 'rounded-md'
+              } overflow-hidden border border-outline-dark bg-surface-dark aspect-[4/5] flex items-center justify-center group`}
+            >
+              <img
+                id="main-gallery-img"
+                src={activeMedia.src}
+                alt={activeMedia.alt}
+                style={{ transform: isZoomed ? 'scale(1.65)' : 'scale(1)' }}
+                className="w-full h-full object-cover transition-transform duration-carousel-rotate"
+              />
+              <div className="absolute inset-0 pointer-events-none bg-gradient-to-t from-primary-black/60 via-transparent to-transparent"></div>
+
+              {/* Top Left Status Badge */}
+              <span className="absolute top-4 left-4 px-3 py-1 rounded-sm bg-primary text-on-primary font-label text-label-sm uppercase tracking-wider">
+                {activeProduct.badge || 'Best Seller'}
+              </span>
+
+              {/* Top Right Zoom Toggle */}
+              <div className="absolute top-4 right-4 flex items-center gap-2">
+                <button
+                  id="zoom-toggle-btn"
+                  type="button"
+                  onClick={() => setIsZoomed((z) => !z)}
+                  aria-label="Toggle product zoom"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-dark-elevated/90 border border-outline-dark text-on-surface-dark font-label text-label-sm uppercase hover:border-athletic-red transition-colors"
+                >
+                  <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                    {isZoomed ? 'zoom_out' : 'zoom_in'}
+                  </span>
+                  <span>{isZoomed ? 'Reset' : 'Zoom'}</span>
+                </button>
+              </div>
+
+              {/* Bottom View Switcher */}
+              <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-3">
+                <div className="inline-flex items-center rounded-full bg-surface-dark-elevated border border-outline-dark p-1">
+                  {[
+                    { id: 'front', label: 'Front View' },
+                    { id: 'back', label: 'Back View' },
+                    { id: '3d', label: '3D Spin' }
+                  ].map((modeBtn) => (
+                    <button
+                      key={modeBtn.id}
+                      type="button"
+                      onClick={() => handleSelectMode(modeBtn.id)}
+                      className={`px-3.5 py-1.5 rounded-full font-label text-label-sm uppercase transition-colors ${
+                        viewMode === modeBtn.id
+                          ? 'bg-primary text-on-primary'
+                          : 'text-on-surface-dark hover:text-primary-container'
+                      }`}
+                    >
+                      {modeBtn.label}
+                    </button>
+                  ))}
+                </div>
+                <span className="hidden sm:inline-block font-body text-body-sm text-on-surface-dark-variant">
+                  {activeMedia.caption}
+                </span>
+              </div>
+            </div>
+
+            {/* 4 Square Thumbnail Selectors */}
+            <div className="grid grid-cols-4 gap-3">
+              {galleryItems.map((item, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => {
+                    setThumbIdx(idx);
+                    setViewMode(item.mode);
+                  }}
+                  className={`rounded-DEFAULT overflow-hidden aspect-square bg-surface-dark transition-all ${
+                    thumbIdx === idx
+                      ? 'border-2 border-athletic-red'
+                      : 'border border-outline hover:border-athletic-red'
+                  }`}
+                >
+                  <img src={item.src} alt={item.alt} className="w-full h-full object-cover" />
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* RIGHT: PRODUCT SPECS, OPTIONS, CONTACT DETAILS & SUBMIT ORDER */}
+          <form onSubmit={handleConfirmSubmit} className="lg:col-span-6 flex flex-col gap-6">
+            <header className="border-b border-outline pb-5">
+              <p className="font-label text-label-md uppercase tracking-widest text-primary mb-1">
+                {activeProduct.category || '7v7 Football · 7v7 Jerseys'}
+              </p>
+              <h1 className="font-headline text-headline-lg-mobile md:text-headline-lg uppercase text-on-surface">
+                {activeProduct.name}
+              </h1>
+              <p className="mt-3 font-body text-body-md text-on-surface-variant text-pretty">
+                Engineered for tournament play with 4-way stretch compression fabric, reinforced flatlock seams, and full-bleed dye sublimation that never cracks or peels.
+              </p>
+            </header>
+
+            {submittedOrder ? (
+              <div
+                id="order-confirmation-card"
+                className="p-6 rounded-2xl bg-green-500/10 border border-green-600/30 flex flex-col gap-3 animate-fadeIn"
+              >
+                <div className="flex items-center gap-3 text-green-700">
+                  <span className="material-symbols-outlined text-4xl">verified</span>
+                  <div>
+                    <p className="font-label text-label-sm uppercase tracking-widest">Order Request Submitted</p>
+                    <h2 className="font-headline text-headline-sm uppercase text-on-surface">
+                      Ref #{submittedOrder.refCode} · {submittedOrder.title}
+                    </h2>
+                  </div>
+                </div>
+                <p className="font-body text-body-md text-on-surface-variant">
+                  Thank you, <strong className="text-on-surface">{submittedOrder.fullName}</strong>. Our production team has received your order for{' '}
+                  <strong className="text-on-surface">{submittedOrder.qty} units</strong> ({submittedOrder.size}, {submittedOrder.fabric}) and will contact you shortly.
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-body-sm bg-surface border border-outline rounded-DEFAULT p-3.5 text-on-surface-variant">
+                  <div>
+                    <span className="font-label uppercase text-label-sm block text-on-surface">Phone Number</span>
+                    {submittedOrder.phone}
+                  </div>
+                  <div>
+                    <span className="font-label uppercase text-label-sm block text-on-surface">Email</span>
+                    {submittedOrder.email}
+                  </div>
+                  <div className="sm:col-span-2">
+                    <span className="font-label uppercase text-label-sm block text-on-surface">Delivery Address</span>
+                    {submittedOrder.address}
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-3 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setSubmittedOrder(null)}
+                    className="px-5 py-2.5 rounded-full bg-primary text-on-primary font-label text-label-sm uppercase tracking-wider hover:bg-dark-red transition-colors"
+                  >
+                    Place Another Order
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('home')}
+                    className="px-5 py-2.5 rounded-full border border-outline bg-surface text-on-surface font-label text-label-sm uppercase tracking-wider hover:border-athletic-red transition-colors"
+                  >
+                    Back to Home
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <>
+                {/* Available Fabric Options */}
+                <div>
+                  <span className="block font-label text-label-md uppercase text-on-surface mb-2.5">
+                    Available Fabric Options
+                  </span>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    {FABRIC_OPTIONS.map((fab) => {
+                      const active = selectedFabric === fab.value;
+                      return (
+                        <button
+                          key={fab.value}
+                          type="button"
+                          onClick={() => setSelectedFabric(fab.value)}
+                          className={`px-3.5 py-2.5 rounded-DEFAULT text-left transition-colors ${
+                            active
+                              ? 'border-2 border-athletic-red bg-primary-container/20'
+                              : 'border border-outline bg-surface hover:border-athletic-red'
+                          }`}
+                        >
+                          <span className="block font-label text-label-md text-on-surface">{fab.name}</span>
+                          <span className="block font-mono text-body-sm tabular-nums text-on-surface-variant">{fab.spec}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Available Sizes */}
+                <div>
+                  <div className="flex items-center justify-between mb-2.5">
+                    <span className="font-label text-label-md uppercase text-on-surface">
+                      Available Sizes (Adult &amp; Youth)
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setShowSizeChart(true)}
+                      className="font-label text-label-sm uppercase text-primary hover:underline"
+                    >
+                      View Size Chart
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
+                    {SIZES.map((sz) => {
+                      const active = selectedSize === sz;
+                      return (
+                        <button
+                          key={sz}
+                          type="button"
+                          onClick={() => setSelectedSize(sz)}
+                          className={`py-2 rounded-DEFAULT font-mono text-label-md transition-colors ${
+                            active
+                              ? 'border-2 border-athletic-red bg-primary text-on-primary'
+                              : 'border border-outline hover:border-athletic-red text-on-surface'
+                          }`}
+                        >
+                          {sz}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Order Quantity Selector */}
+                <div className="bg-surface-container-low border border-outline rounded-md p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <label htmlFor="order-qty" className="block font-label text-label-md uppercase text-on-surface">
+                      Order Quantity
+                    </label>
+                    <p className="font-body text-body-sm text-on-surface-variant">Minimum order: 10+ units</p>
+                  </div>
+                  <div className="inline-flex items-center rounded-full border border-outline bg-surface overflow-hidden self-start sm:self-auto">
+                    <button
+                      id="qty-dec"
+                      type="button"
+                      onClick={() => setOrderQty((q) => Math.max(1, q - 1))}
+                      aria-label="Decrease quantity"
+                      className="w-11 h-11 inline-flex items-center justify-center text-on-surface hover:bg-surface-container-low transition-colors"
+                    >
+                      <span className="material-symbols-outlined text-title-md" aria-hidden="true">remove</span>
+                    </button>
+                    <input
+                      id="order-qty"
+                      type="number"
+                      min="1"
+                      value={orderQty}
+                      onChange={(e) => setOrderQty(Math.max(1, Number(e.target.value) || 1))}
+                      aria-label="Quantity"
+                      className="w-16 text-center border-0 bg-transparent font-mono text-title-md tabular-nums text-on-surface focus:ring-0"
+                    />
+                    <button
+                      id="qty-inc"
+                      type="button"
+                      onClick={() => setOrderQty((q) => q + 1)}
+                      aria-label="Increase quantity"
+                      className="w-11 h-11 inline-flex items-center justify-center text-on-surface hover:bg-surface-container-low transition-colors"
+                    >
+                      <span className="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* CUSTOMER CONTACT & DELIVERY DETAILS (Before Confirm Order Button) */}
+                <div id="order-contact-details" className="bg-surface-container-low border border-outline rounded-md p-5 flex flex-col gap-4">
+                  <div className="flex items-center justify-between border-b border-outline pb-2.5">
+                    <span className="font-headline text-headline-sm uppercase text-on-surface">
+                      Your Contact &amp; Shipping Details
+                    </span>
+                    <span className="font-label text-label-sm uppercase text-primary">Required</span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <label className="flex flex-col gap-1.5">
+                      <span className="font-label text-label-sm uppercase text-on-surface">Full Name *</span>
+                      <input
+                        id="contact-full-name"
+                        type="text"
+                        required
+                        value={contactDetails.fullName}
+                        onChange={(e) => setContactDetails({ ...contactDetails, fullName: e.target.value })}
+                        placeholder="e.g. Marcus Vance"
+                        className="rounded-DEFAULT border border-outline bg-surface px-3.5 py-2.5 text-body-md text-on-surface focus:border-athletic-red focus:outline-none"
+                      />
+                    </label>
+
+                    <label className="flex flex-col gap-1.5">
+                      <span className="font-label text-label-sm uppercase text-on-surface">Phone Number *</span>
+                      <input
+                        id="contact-phone"
+                        type="tel"
+                        required
+                        value={contactDetails.phone}
+                        onChange={(e) => setContactDetails({ ...contactDetails, phone: e.target.value })}
+                        placeholder="+1 (555) 234-5678"
+                        className="rounded-DEFAULT border border-outline bg-surface px-3.5 py-2.5 text-body-md text-on-surface focus:border-athletic-red focus:outline-none"
+                      />
+                    </label>
+                  </div>
+
+                  <label className="flex flex-col gap-1.5">
+                    <span className="font-label text-label-sm uppercase text-on-surface">Email Address *</span>
+                    <input
+                      id="contact-email"
+                      type="email"
+                      required
+                      value={contactDetails.email}
+                      onChange={(e) => setContactDetails({ ...contactDetails, email: e.target.value })}
+                      placeholder="coach@teamclub.com"
+                      className="rounded-DEFAULT border border-outline bg-surface px-3.5 py-2.5 text-body-md text-on-surface focus:border-athletic-red focus:outline-none"
+                    />
+                  </label>
+
+                  <label className="flex flex-col gap-1.5">
+                    <span className="font-label text-label-sm uppercase text-on-surface">Delivery Address *</span>
+                    <textarea
+                      id="contact-address"
+                      rows={2}
+                      required
+                      value={contactDetails.address}
+                      onChange={(e) => setContactDetails({ ...contactDetails, address: e.target.value })}
+                      placeholder="Street address, city, state / zip code, country"
+                      className="rounded-DEFAULT border border-outline bg-surface px-3.5 py-2.5 text-body-md text-on-surface focus:border-athletic-red focus:outline-none"
+                    />
+                  </label>
+                </div>
+
+                {/* Primary CTA: Confirm Order / Submit */}
+                <div id="customize-route" className="pt-1">
+                  <button
+                    id="confirm-order-submit"
+                    type="submit"
+                    className="w-full inline-flex items-center justify-center gap-2 px-7 py-4 rounded-full bg-primary text-on-primary font-label text-label-lg uppercase tracking-wider hover:bg-dark-red transition-colors duration-state-change"
+                    style={{ boxShadow: '0 10px 28px rgba(229,9,20,0.35)' }}
+                  >
+                    <span className="material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span>
+                    <span>Confirm Order &amp; Submit</span>
+                  </button>
+                </div>
+              </>
+            )}
+          </form>
+        </div>
+      </section>
+
+      {/* SPECS SECTION */}
+      <section id="specs-section" className="bg-surface-container-low border-t border-outline py-12">
+        <div className="max-w-7xl mx-auto px-4 md:px-6">
+          <div className="bg-surface border border-outline rounded-md p-6">
+            <h2 className="font-headline text-headline-sm uppercase text-on-surface mb-4">
+              Sublimation &amp; Construction Specs
+            </h2>
+            <ul className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-3 font-body text-body-md text-on-surface-variant">
+              <li className="flex justify-between border-b border-outline pb-2">
+                <span>Print Method</span>
+                <strong className="text-on-surface">Full-Bleed Dye Sublimation</strong>
+              </li>
+              <li className="flex justify-between border-b border-outline pb-2">
+                <span>Stitching</span>
+                <strong className="text-on-surface">Reinforced 4-Needle Flatlock</strong>
+              </li>
+              <li className="flex justify-between border-b border-outline pb-2">
+                <span>Collar Style</span>
+                <strong className="text-on-surface">Self-Fabric V-Neck / Crew</strong>
+              </li>
+              <li className="flex justify-between border-b border-outline pb-2">
+                <span>Artwork Support</span>
+                <strong className="text-on-surface">AI, EPS, PDF, High-Res PNG</strong>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* SIZE CHART MODAL */}
+      {showSizeChart && (
+        <div className="fixed inset-0 z-50 bg-primary-black/80 flex items-center justify-center p-4 backdrop-blur-sm animate-fadeIn">
+          <div className="bg-surface border border-outline rounded-3xl max-w-2xl w-full p-6 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-outline pb-4 mb-4">
+              <div className="flex items-center gap-2">
+                <span className="material-symbols-outlined text-athletic-red">straighten</span>
+                <h3 className="font-headline text-headline-sm uppercase text-on-surface">
+                  Official Size Chart (Inches)
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowSizeChart(false)}
+                className="w-8 h-8 rounded-full border border-outline flex items-center justify-center hover:bg-surface-container-low"
+              >
+                <span className="material-symbols-outlined text-sm">close</span>
+              </button>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs text-left font-mono">
+                <thead className="bg-surface-container-low uppercase font-label">
+                  <tr>
+                    <th className="p-3">Size</th>
+                    <th className="p-3">Chest (in)</th>
+                    <th className="p-3">Body Length (in)</th>
+                    <th className="p-3">Sleeve Length (in)</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-outline">
+                  <tr><td className="p-3 font-bold text-athletic-red">XS</td><td className="p-3">34 - 36</td><td className="p-3">27.5</td><td className="p-3">15.0</td></tr>
+                  <tr><td className="p-3 font-bold text-athletic-red">S</td><td className="p-3">36 - 38</td><td className="p-3">28.5</td><td className="p-3">15.5</td></tr>
+                  <tr><td className="p-3 font-bold text-athletic-red">M</td><td className="p-3">38 - 40</td><td className="p-3">29.5</td><td className="p-3">16.0</td></tr>
+                  <tr><td className="p-3 font-bold text-athletic-red">L</td><td className="p-3">40 - 42</td><td className="p-3">30.5</td><td className="p-3">16.5</td></tr>
+                  <tr><td className="p-3 font-bold text-athletic-red">XL</td><td className="p-3">42 - 44</td><td className="p-3">31.5</td><td className="p-3">17.0</td></tr>
+                  <tr><td className="p-3 font-bold text-athletic-red">2XL</td><td className="p-3">44 - 46</td><td className="p-3">32.5</td><td className="p-3">17.5</td></tr>
+                  <tr><td className="p-3 font-bold text-athletic-red">3XL</td><td className="p-3">46 - 48</td><td className="p-3">33.5</td><td className="p-3">18.0</td></tr>
+                  <tr><td className="p-3 font-bold text-athletic-red">4XL</td><td className="p-3">48 - 50</td><td className="p-3">34.5</td><td className="p-3">18.5</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div className="mt-6 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setShowSizeChart(false)}
+                className="px-6 py-2.5 rounded-full bg-athletic-red text-pure-white font-label text-xs uppercase"
+              >
+                Close Size Guide
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

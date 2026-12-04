@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 520" width="100%" height="100%">
+  <defs>
+    <!-- Background Gradients -->
+    <radialGradient id="bgGlow" cx="50%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#C0000C" stop-opacity="0.25"/>
+      <stop offset="60%" stop-color="#080A0F" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="1"/>
+    </radialGradient>
+    <linearGradient id="jerseyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#191B21"/>
+      <stop offset="50%" stop-color="#2E3036"/>
+      <stop offset="100%" stop-color="#050608"/>
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#C0000C"/>
+      <stop offset="100%" stop-color="#A80710"/>
+    </linearGradient>
+    <linearGradient id="meshTexture" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.3"/>
+    </linearGradient>
+    <filter id="shadow3d" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#000000" flood-opacity="0.7"/>
+    </filter>
+    <pattern id="hexPattern" width="12" height="12" patternUnits="userSpaceOnUse">
+      <path d="M 6 0 L 12 3.5 L 12 10.5 L 6 14 L 0 10.5 L 0 3.5 Z" fill="none" stroke="#C0000C" stroke-width="0.75" stroke-opacity="0.12"/>
+    </pattern>
+    <pattern id="slashPattern" width="16" height="16" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="16" x2="16" y2="0" stroke="#FFFFFF" stroke-width="1" stroke-opacity="0.06"/>
+    </pattern>
+  </defs>
+
+  <!-- Stadium Rim Background -->
+  <rect width="400" height="520" fill="url(#bgGlow)"/>
+  <rect width="400" height="520" fill="url(#hexPattern)"/>
+
+  <!-- Subtle Rim Light -->
+  <circle cx="200" cy="180" r="140" fill="#C0000C" opacity="0.15" filter="blur(40px)"/>
+
+  <!-- 3D Jersey Shadow & Body -->
+  <g filter="url(#shadow3d)" transform="translate(40, 45)">
+    <!-- Sleeves -->
+    
+      <!-- Left Sleeve -->
+      <path d="M 68 84 L 14 148 L 56 190 L 98 140 Z" fill="#2E3036" stroke="#2E3036" stroke-width="1.5"/>
+      <path d="M 14 148 L 56 190 L 52 194 L 10 152 Z" fill="#C0000C"/>
+      <!-- Right Sleeve -->
+      <path d="M 252 84 L 306 148 L 264 190 L 222 140 Z" fill="#2E3036" stroke="#2E3036" stroke-width="1.5"/>
+      <path d="M 306 148 L 264 190 L 268 194 L 310 152 Z" fill="#C0000C"/>
+    
+
+    <!-- Torso Shape -->
+    
+      <!-- Pro Athletic Torso -->
+      <path d="M 98 70 L 135 60 Q 160 85 185 60 L 222 70 L 246 86 L 226 150 L 226 360 Q 160 370 94 360 L 94 150 L 74 86 Z" fill="url(#jerseyGrad)" stroke="#2E3036" stroke-width="2"/>
+      
+      <!-- Side Flank Inserts (Sublimation Pattern) -->
+      <path d="M 94 150 L 114 154 L 114 362 L 94 360 Z" fill="url(#accentGrad)"/>
+      <path d="M 226 150 L 206 154 L 206 362 L 226 360 Z" fill="url(#accentGrad)"/>
+      <path d="M 114 154 L 114 362 L 118 362 L 118 154 Z" fill="#FFFFFF" opacity="0.3"/>
+      <path d="M 202 154 L 202 362 L 206 362 L 206 154 Z" fill="#FFFFFF" opacity="0.3"/>
+
+      <!-- Modern V/Crew Collar -->
+      <path d="M 135 60 Q 160 98 185 60 L 180 72 Q 160 110 140 72 Z" fill="#C0000C"/>
+      <polygon points="160,98 154,88 166,88" fill="#FFFFFF"/>
+    
+
+    <!-- Geometric Diagonal Chest Slash Overlay -->
+    <path d="M 98 180 L 222 230 L 222 250 L 98 200 Z" fill="#C0000C" opacity="0.18"/>
+    <path d="M 98 210 L 222 260 L 222 268 L 98 218 Z" fill="#C0000C" opacity="0.35"/>
+
+    <!-- Subtle Lighting Highlights -->
+    <path d="M 100 80 Q 160 120 220 80" stroke="#FFFFFF" stroke-width="2" stroke-opacity="0.18" fill="none"/>
+
+    <!-- GRAPHICS: FRONT VS BACK -->
+    
+      <!-- BACK VIEW -->
+      <!-- Player Nameplate -->
+      <text x="160" y="142" text-anchor="middle" fill="#FFFFFF" font-family="'Anton', sans-serif" font-size="24" letter-spacing="4" font-weight="bold" style="text-shadow: 0 3px 8px rgba(0,0,0,0.8);">
+        ROBINSON
+      </text>
+
+      <!-- Large Back Number -->
+      <text x="160" y="265" text-anchor="middle" fill="#FFFFFF" font-family="'Anton', sans-serif" font-size="124" font-weight="900" style="text-shadow: 0 5px 16px rgba(0,0,0,0.9);">
+        44
+      </text>
+
+      <!-- Dual Layer Outline -->
+      <text x="160" y="265" text-anchor="middle" fill="none" stroke="#C0000C" stroke-width="4" font-family="'Anton', sans-serif" font-size="124" font-weight="900" opacity="0.85">
+        44
+      </text>
+
+      <text x="160" y="335" text-anchor="middle" fill="#777777" font-family="'Commissioner', sans-serif" font-size="10" letter-spacing="3" text-transform="uppercase">
+        7v7 ELITE TOURNAMENT
+      </text>
+    
+  </g>
+
+  <!-- Stadium Spotlight Vignette -->
+  <rect width="400" height="520" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1.5" rx="24"/>
+</svg>

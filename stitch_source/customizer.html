@@ -1,0 +1,529 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3D Uniform Customizer Studio — Snowtop Sports</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="c0a24081622986c3===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'athletic-red': '#E50914',
+        'dark-red': '#A80710',
+        'primary-black': '#000000',
+        'stadium-black': '#080A0F',
+        'carbon-black': '#111111',
+        'pure-white': '#FFFFFF',
+        'soft-gray': '#F4F5F7',
+        'muted-text': '#777777',
+        'primary': '#C0000C',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#FFDAD5',
+        'on-primary-container': '#410001',
+        'secondary': '#191B21',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#2E3036',
+        'on-secondary-container': '#E2E2E9',
+        'surface': '#FFFFFF',
+        'surface-container-low': '#F4F5F7',
+        'surface-container': '#E5E2E1',
+        'surface-container-high': '#D6D4D3',
+        'on-surface': '#111111',
+        'on-surface-variant': '#5F5E5E',
+        'surface-dark': '#080A0F',
+        'surface-dark-container': '#111111',
+        'surface-dark-elevated': '#191B21',
+        'on-surface-dark': '#FFFFFF',
+        'on-surface-dark-variant': '#AAABB2',
+        'outline': '#C8C6C5',
+        'outline-dark': '#2E3036',
+        'whatsapp-green': '#25D366',
+        'on-whatsapp': '#000000',
+        'success': '#16A34A',
+        'warning': '#D97706',
+        'error': '#BA1A1A',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '10px',
+        'lg': '14px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Anton"', 'sans-serif'],
+        'headline': ['"Anton"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Chivo Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['64px', { lineHeight: '68px', letterSpacing: '0.5px', fontWeight: '400' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'display-lg': ['48px', { lineHeight: '52px', letterSpacing: '0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['30px', { lineHeight: '34px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'headline-lg': ['36px', { lineHeight: '40px', letterSpacing: '0.5px', fontWeight: '400' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '30px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'headline-md': ['28px', { lineHeight: '32px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'headline-sm': ['22px', { lineHeight: '26px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.75px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'carousel-rotate': '320ms',
+        'drawer-enter': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'carousel-rotate': '0ms',
+        'drawer-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'carousel-rotate': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'drawer-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Chivo+Mono:wght@500&amp;family=Commissioner:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .viewport-3d {
+      perspective: 1100px;
+    }
+    .jersey-stage {
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-athletic-red selection:text-pure-white">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- STICKY HEADER (Matched Shell) -->
+    <header class="sticky top-0 z-50 bg-primary-black text-on-surface-dark border-b border-outline-dark">
+      <div class="max-w-7xl mx-auto px-4 md:px-6 h-16 md:h-20 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <a href="../home/SnowtopSportsHome.html" class="flex items-center gap-2.5 rounded-sm focus-visible:ring-2 focus-visible:ring-athletic-red">
+            <svg class="w-8 h-8 text-athletic-red shrink-0" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <path d="M4 26L14 8L20 18L24 12L32 26H4Z" fill="currentColor"></path>
+              <path d="M10 26L15 17L19 23L23 18L27 26H10Z" fill="#FFFFFF"></path>
+            </svg>
+            <div class="flex flex-col leading-none">
+              <span data-design-text-token="headline-sm" class="font-display text-headline-sm uppercase tracking-wider text-on-surface-dark">SNOWTOP</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-widest text-primary-container">SPORTS</span>
+            </div>
+          </a>
+        </div>
+
+        <nav aria-label="Main navigation" class="hidden lg:flex items-center gap-7">
+          <a href="../home/SnowtopSportsHome.html" class="font-label text-label-lg uppercase text-on-surface-dark hover:text-primary-container transition-colors">Home</a>
+          <a href="../catalog/SnowtopSportsCatalog.html" class="font-label text-label-lg uppercase text-on-surface-dark hover:text-primary-container transition-colors">Shop</a>
+          <a href="#top" class="font-label text-label-lg uppercase text-primary-container border-b-2 border-athletic-red py-2">Customizer</a>
+          <a href="../about/SnowtopSportsAbout.html" class="font-label text-label-lg uppercase text-on-surface-dark hover:text-primary-container transition-colors">About Us</a>
+          <a href="../contact/SnowtopSportsContact.html" class="font-label text-label-lg uppercase text-on-surface-dark hover:text-primary-container transition-colors">Contact</a>
+          <a href="../faqs/SnowtopSportsFAQs.html" class="font-label text-label-lg uppercase text-on-surface-dark hover:text-primary-container transition-colors">FAQs</a>
+        </nav>
+
+        <div class="flex items-center gap-2.5 md:gap-3">
+          <button type="button" aria-label="Shopping cart, 3 items" class="relative inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-dark-elevated text-on-surface-dark border border-outline-dark hover:border-athletic-red">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">shopping_bag</span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" aria-hidden="true" class="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[20px] h-5 px-1 rounded-full bg-primary text-on-primary font-mono text-label-sm tabular-nums">3</span>
+          </button>
+          <a href="#sticky-action-bar" class="inline-flex items-center justify-center gap-1.5 px-4 md:px-5 py-2.5 rounded-full bg-primary text-on-primary font-label text-label-lg uppercase tracking-wider hover:bg-dark-red whitespace-nowrap">
+            <span data-design-text-token="label-lg">Free 3D Proof</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN TWO-COLUMN CUSTOMIZER STUDIO -->
+    <main id="top" class="flex-1 bg-surface-container-low pb-28">
+      <div class="max-w-7xl mx-auto px-4 md:px-6 py-6 md:py-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+          <div>
+            <p class="font-label text-label-sm uppercase tracking-widest text-primary">INTERACTIVE STUDIO</p>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile md:text-headline-lg uppercase text-on-surface">3D UNIFORM CUSTOMIZER</h1>
+          </div>
+          <span class="font-mono text-body-sm tabular-nums bg-surface border border-outline px-3.5 py-1.5 rounded-full text-on-surface">
+            Free 3D Proof Included · 7–10 Day Turnaround
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+          <!-- LEFT COLUMN: INTERACTIVE 3D JERSEY VIEWPORT -->
+          <div id="viewport-container" class="lg:col-span-6 lg:sticky lg:top-24 bg-surface-dark text-on-surface-dark border border-outline-dark rounded-md overflow-hidden flex flex-col">
+            <div class="px-4 py-3 border-b border-outline-dark flex flex-wrap items-center justify-between gap-2 bg-surface-dark-elevated">
+              <div class="inline-flex items-center rounded-full bg-surface-dark border border-outline-dark p-1">
+                <button type="button" data-cam-angle="0" class="cam-btn px-3 py-1 rounded-full bg-primary text-on-primary font-label text-label-sm uppercase">Front</button>
+                <button type="button" data-cam-angle="180" class="cam-btn px-3 py-1 rounded-full text-on-surface-dark font-label text-label-sm uppercase hover:text-primary-container">Back</button>
+                <button type="button" data-cam-angle="35" class="cam-btn px-3 py-1 rounded-full text-on-surface-dark font-label text-label-sm uppercase hover:text-primary-container">Side</button>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button id="zoom-in-btn" type="button" aria-label="Zoom in" class="w-8 h-8 rounded-full bg-surface-dark border border-outline-dark inline-flex items-center justify-center hover:border-athletic-red">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">zoom_in</span>
+                </button>
+                <button id="zoom-out-btn" type="button" aria-label="Zoom out" class="w-8 h-8 rounded-full bg-surface-dark border border-outline-dark inline-flex items-center justify-center hover:border-athletic-red">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">zoom_out</span>
+                </button>
+                <button id="reset-cam-btn" type="button" aria-label="Reset camera" class="px-2.5 h-8 rounded-full bg-surface-dark border border-outline-dark font-label text-label-sm uppercase hover:border-athletic-red">
+                  Reset
+                </button>
+                <button id="fullscreen-btn" type="button" aria-label="Fullscreen preview" class="w-8 h-8 rounded-full bg-surface-dark border border-outline-dark inline-flex items-center justify-center hover:border-athletic-red">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">fullscreen</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 3D Jersey Stage -->
+            <div class="viewport-3d relative h-[420px] md:h-[500px] flex items-center justify-center bg-gradient-to-b from-primary-black via-surface-dark to-surface-dark-container overflow-hidden p-6">
+              <div class="absolute w-72 h-72 rounded-full bg-athletic-red/15 blur-3xl pointer-events-none"></div>
+
+              <div id="jersey-3d-model" class="jersey-stage relative w-64 md:w-72 flex flex-col items-center justify-center">
+                <svg id="jersey-svg" viewBox="0 0 320 360" class="w-full h-auto drop-shadow-2xl" role="img" aria-label="Live custom jersey 3D preview">
+                  <path id="svg-sleeve-left" d="M62 66 L18 118 L54 152 L84 114 Z" fill="#111111" stroke="#2E3036" stroke-width="2"></path>
+                  <path id="svg-sleeve-right" d="M258 66 L302 118 L266 152 L236 114 Z" fill="#111111" stroke="#2E3036" stroke-width="2"></path>
+                  <path id="svg-body" d="M84 52 L124 44 Q160 66 196 44 L236 52 L258 66 L236 124 L236 332 Q160 342 84 332 L84 124 L62 66 Z" fill="#080A0F" stroke="#2E3036" stroke-width="2"></path>
+                  <path id="svg-secondary-left" d="M84 124 L102 128 L102 334 L84 332 Z" fill="#E50914"></path>
+                  <path id="svg-secondary-right" d="M236 124 L218 128 L218 334 L236 332 Z" fill="#E50914"></path>
+                  <path id="svg-accent-stripe" d="M84 268 L236 268 L236 280 L84 280 Z" fill="#A80710"></path>
+                  <path id="svg-collar" d="M124 44 Q160 76 196 44 L190 54 Q160 88 130 54 Z" fill="#E50914"></path>
+                  <text id="svg-team-name" x="160" y="128" text-anchor="middle" fill="#FFFFFF" font-family="Anton, sans-serif" font-size="22" letter-spacing="1.5">SNOWTOP ELITE</text>
+                  <text id="svg-player-number" x="160" y="218" text-anchor="middle" fill="#FFFFFF" font-family="Anton, sans-serif" font-size="82">12</text>
+                  <text id="svg-player-name" x="160" y="100" text-anchor="middle" fill="#FFFFFF" font-family="Anton, sans-serif" font-size="16" opacity="0">JACKSON</text>
+                </svg>
+                <div id="logo-preview-badge" class="hidden mt-2 px-3 py-1 rounded-full bg-surface-dark-elevated border border-outline-dark font-label text-label-sm text-primary-container">
+                  Logo Attached
+                </div>
+              </div>
+            </div>
+
+            <!-- 360 Rotation Slider -->
+            <div class="px-5 py-3.5 border-t border-outline-dark bg-surface-dark-elevated flex items-center gap-4">
+              <span class="font-label text-label-sm uppercase text-on-surface-dark-variant whitespace-nowrap">360° Rotate</span>
+              <input id="rotate-slider" type="range" min="0" max="360" value="0" aria-label="Rotate jersey 360 degrees" class="w-full accent-athletic-red cursor-pointer">
+              <span id="rotate-deg-label" class="font-mono text-body-sm tabular-nums text-on-surface-dark w-10 text-right">0°</span>
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN: IMPRESSIVE QUOTE + UPLOAD IMAGE + DETAILS & SEND MESSAGE -->
+          <div class="lg:col-span-6 flex flex-col gap-5">
+
+            <!-- Impressive Quote on Top of Uploading Image Section -->
+            <div class="bg-surface-dark text-on-surface-dark border-l-4 border-athletic-red rounded-md p-6 shadow-md">
+              <p class="font-label text-label-sm uppercase tracking-widest text-primary-container mb-1.5">CUSTOM TEAMWEAR STUDIO</p>
+              <blockquote data-design-text-token="headline-md" class="font-headline text-headline-md uppercase text-on-surface-dark leading-tight">
+                &#34;YOUR VISION. OUR STITCH. BUILT TO OWN THE FIELD.&#34;
+              </blockquote>
+              <p class="font-body text-body-md text-on-surface-dark-variant mt-2">
+                Every championship kit starts with a single idea. Upload your team logo, sketch, or jersey mockup below and send us your details for a free 3D proof.
+              </p>
+            </div>
+
+            <!-- Upload Image + Details + Send Message Form -->
+            <form id="custom-request-form" class="bg-surface border border-outline rounded-md p-6 flex flex-col gap-5">
+              <!-- Image Upload Zone -->
+              <div>
+                <span class="block font-headline text-headline-sm uppercase text-on-surface mb-2">1. Upload Your Design or Logo</span>
+                <label id="upload-dropzone" class="flex flex-col items-center justify-center gap-2 border-2 border-dashed border-outline rounded-md p-6 text-center cursor-pointer bg-surface-container-low hover:border-athletic-red transition-colors">
+                  <span class="material-symbols-outlined text-primary text-headline-lg" aria-hidden="true">cloud_upload</span>
+                  <span class="font-label text-label-lg uppercase text-on-surface">Click to Upload Image or Mockup</span>
+                  <span class="font-body text-body-sm text-on-surface-variant">Supports PNG, JPG, SVG, AI, or PDF (Max 25MB)</span>
+                  <input id="design-file-input" type="file" accept="image/*,.svg,.ai,.eps,.pdf" class="sr-only">
+                </label>
+
+                <!-- Uploaded Image Preview Row -->
+                <div id="upload-preview-box" class="hidden mt-3 p-3 rounded-DEFAULT border border-outline bg-surface-container-low items-center justify-between gap-3">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <img id="upload-thumb" src="https://lh3.googleusercontent.com/aida/ALJJyrD5cagAdhga7pghXF2dfAh9hBdwmHlNtWYSnxfIY7k-E1ZFzhj02DtQocbpy0UJ1MxAh_FkUB94u8gi8P_Q-IkENiHgm_qF9YvUbUlILxJ3W8D9rMppimyvo0PvqqXZ8au5vLlnOjdEH0VD32Zoco5-gmV5sfkjiv-llKzTHrgcRZ9RVrFkwpmm_OPFQ0s2IVn4nFmBX8SDsQxao1aAfneHWiu91si0dt5Zm3qQAMB3v0gUqUp4WpyHJd0" alt="Uploaded design preview" class="w-12 h-12 rounded-sm object-cover border border-outline shrink-0" data-stitch-original-src="cea82c237f41c9d4===../../images/hero_7v7_jersey.jpg">
+                    <div class="min-w-0">
+                      <p id="upload-filename" class="font-label text-label-md text-on-surface truncate">team-mockup.png</p>
+                      <p class="font-body text-body-sm text-success">Ready to attach to your request</p>
+                    </div>
+                  </div>
+                  <button id="remove-upload-btn" type="button" aria-label="Remove uploaded image" class="w-8 h-8 rounded-full border border-outline inline-flex items-center justify-center hover:border-athletic-red hover:text-primary shrink-0">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Customer & Team Details -->
+              <div class="flex flex-col gap-4">
+                <h2 class="font-headline text-headline-sm uppercase text-on-surface">2. Your Details &amp; Message</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <label class="flex flex-col gap-1">
+                    <span class="font-label text-label-sm uppercase text-on-surface-variant">Your Name / Team Name</span>
+                    <input id="cust-name" type="text" required placeholder="e.g. Coach Marcus · Metro 7v7" class="rounded-DEFAULT border border-outline px-3.5 py-2.5 text-body-md focus:border-athletic-red focus-visible:ring-2 focus-visible:ring-primary">
+                  </label>
+                  <label class="flex flex-col gap-1">
+                    <span class="font-label text-label-sm uppercase text-on-surface-variant">Email or WhatsApp</span>
+                    <input id="cust-contact" type="text" required placeholder="coach@team.com or +1..." class="rounded-DEFAULT border border-outline px-3.5 py-2.5 text-body-md focus:border-athletic-red focus-visible:ring-2 focus-visible:ring-primary">
+                  </label>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <label class="flex flex-col gap-1">
+                    <span class="font-label text-label-sm uppercase text-on-surface-variant">Selected Product</span>
+                    <select id="cust-product" class="rounded-DEFAULT border border-outline px-3.5 py-2.5 text-body-md focus:border-athletic-red focus-visible:ring-2 focus-visible:ring-primary">
+                      <option value="Apex 7v7 Jersey">Apex 7v7 Jersey</option>
+                      <option value="CourtStrike Uniform">CourtStrike Uniform</option>
+                      <option value="Velocity Soccer Kit">Velocity Soccer Kit</option>
+                      <option value="ThermalLock Top">ThermalLock Top</option>
+                      <option value="Full Custom Team Kit">Full Custom Team Kit</option>
+                    </select>
+                  </label>
+                  <label class="flex flex-col gap-1">
+                    <span class="font-label text-label-sm uppercase text-on-surface-variant">Estimated Quantity</span>
+                    <input id="cust-qty" type="number" min="1" value="20" class="rounded-DEFAULT border border-outline px-3.5 py-2.5 font-mono text-body-md tabular-nums focus:border-athletic-red focus-visible:ring-2 focus-visible:ring-primary">
+                  </label>
+                </div>
+
+                <label class="flex flex-col gap-1">
+                  <span class="font-label text-label-sm uppercase text-on-surface-variant">Message / Custom Instructions</span>
+                  <textarea id="cust-message" rows="4" required placeholder="Share your team colors, player names/numbers, size breakdown, or any special requests..." class="rounded-DEFAULT border border-outline px-3.5 py-2.5 text-body-md focus:border-athletic-red focus-visible:ring-2 focus-visible:ring-primary"></textarea>
+                </label>
+              </div>
+
+              <!-- Send Message & WhatsApp Actions -->
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+                <button type="submit" class="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-primary text-on-primary font-label text-label-lg uppercase tracking-wider hover:bg-dark-red transition-colors">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">send</span>
+                  <span>Send Message &amp; Request Proof</span>
+                </button>
+                <a href="https://wa.me/923040999605" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-whatsapp-green text-on-whatsapp font-label text-label-lg uppercase hover:opacity-90 transition-opacity">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">chat</span>
+                  <span>WhatsApp</span>
+                </a>
+              </div>
+
+              <p id="custom-form-success" class="hidden font-body text-body-md text-success">
+                Request sent! Our design team will review your uploaded image and message and send a free 3D proof within 24 hours.
+              </p>
+            </form>
+          </div>
+        </div>
+
+        <!-- REMAINING PRODUCTS SHOWCASE -->
+        <section class="mt-12 pt-10 border-t border-outline">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+            <div>
+              <p class="font-label text-label-md uppercase tracking-widest text-primary mb-1">NEED INSPIRATION?</p>
+              <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg uppercase text-on-surface">POPULAR CUSTOMIZABLE GEAR</h2>
+            </div>
+            <a href="../catalog/SnowtopSportsCatalog.html" class="inline-flex items-center gap-1.5 font-label text-label-lg uppercase text-on-surface hover:text-primary transition-colors">
+              <span>Browse Full Catalogue</span>
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <article class="bg-surface border border-outline rounded-md overflow-hidden flex flex-col justify-between hover:border-athletic-red transition-colors">
+              <div>
+                <div class="relative aspect-[4/3] bg-surface-container-low overflow-hidden">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrD5cagAdhga7pghXF2dfAh9hBdwmHlNtWYSnxfIY7k-E1ZFzhj02DtQocbpy0UJ1MxAh_FkUB94u8gi8P_Q-IkENiHgm_qF9YvUbUlILxJ3W8D9rMppimyvo0PvqqXZ8au5vLlnOjdEH0VD32Zoco5-gmV5sfkjiv-llKzTHrgcRZ9RVrFkwpmm_OPFQ0s2IVn4nFmBX8SDsQxao1aAfneHWiu91si0dt5Zm3qQAMB3v0gUqUp4WpyHJd0" alt="Apex 7v7 Jersey" class="w-full h-full object-cover" data-stitch-original-src="cea82c237f41c9d4===../../images/hero_7v7_jersey.jpg">
+                  <span class="absolute top-3 left-3 px-2.5 py-1 rounded-sm bg-primary text-on-primary font-label text-label-sm uppercase">Best Seller</span>
+                </div>
+                <div class="p-4">
+                  <p class="font-label text-label-sm uppercase text-on-surface-variant">7v7 Football</p>
+                  <h3 class="font-title text-title-lg text-on-surface mt-1">Apex 7v7 Jersey</h3>
+                  <p class="font-mono text-mono-md tabular-nums text-on-surface mt-1">$38.00 / unit</p>
+                </div>
+              </div>
+              <div class="px-4 pb-4">
+                <button type="button" data-select-prod="Apex 7v7 Jersey" class="select-gear-btn w-full py-2 rounded-DEFAULT bg-primary text-on-primary font-label text-label-md uppercase hover:bg-dark-red">Select for Custom Order</button>
+              </div>
+            </article>
+
+            <article class="bg-surface border border-outline rounded-md overflow-hidden flex flex-col justify-between hover:border-athletic-red transition-colors">
+              <div>
+                <div class="relative aspect-[4/3] bg-surface-container-low overflow-hidden">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrC9LaBoC1cCiYviR6rtiq7exSULJhLoYr9vn6F58Pd65OGfkfYe0GB-Iq4AqvN3Deu5VU2smt2BwiVUBpgn90eBfsORKzcc7O7wxllIfb2KbSkec91N0jjUud8AwVCuJnVwYzpsFAamcBC-VEArCKHaEJb_hw0tbrrNO5mofBlvUL_s8iz7bNZhQXBhr3A7gXIdLM_uOztySjompExWlCVyrrUhFvJ-cF55ilfG1JS9e04XU85QsOEa-WZYMsOZcnsE" alt="CourtStrike Uniform" class="w-full h-full object-cover" data-stitch-original-src="1dd3662e0401b34f===../../images/hero_basketball_jersey.jpg">
+                  <span class="absolute top-3 left-3 px-2.5 py-1 rounded-sm bg-primary text-on-primary font-label text-label-sm uppercase">New Arrival</span>
+                </div>
+                <div class="p-4">
+                  <p class="font-label text-label-sm uppercase text-on-surface-variant">Basketball</p>
+                  <h3 class="font-title text-title-lg text-on-surface mt-1">CourtStrike Uniform</h3>
+                  <p class="font-mono text-mono-md tabular-nums text-on-surface mt-1">$52.00 / set</p>
+                </div>
+              </div>
+              <div class="px-4 pb-4">
+                <button type="button" data-select-prod="CourtStrike Uniform" class="select-gear-btn w-full py-2 rounded-DEFAULT bg-primary text-on-primary font-label text-label-md uppercase hover:bg-dark-red">Select for Custom Order</button>
+              </div>
+            </article>
+
+            <article class="bg-surface border border-outline rounded-md overflow-hidden flex flex-col justify-between hover:border-athletic-red transition-colors">
+              <div>
+                <div class="relative aspect-[4/3] bg-surface-container-low overflow-hidden">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrBAEO5x-Dw7L-vnsN1sut6-Pa1Ssik7sXCKMsV3b0k2Vh1lAfZa4c4zrcmjI5ZaWuL_8UhVWftyCHdWz-0kJKXFb0_oMTKPezRDL49J3X6dBSXMOrwZY3Ixzam5MNaRAS6PY3Ho3XRvdPaBunKHp7NQt0bJq21CiKjI9CV4sIAFho4uiZSBJiRL-wAqpTKiyzjRYiUIQbrBuNS52bWNqeBll675y_23hJQkkDGUfljt-0qYdwBFZIUvUM6o3Fs" alt="Velocity Soccer Kit" class="w-full h-full object-cover" data-stitch-original-src="e70c819497603711===../../images/hero_soccer_jersey.jpg">
+                  <span class="absolute top-3 left-3 px-2.5 py-1 rounded-sm bg-primary text-on-primary font-label text-label-sm uppercase">Pro Grade</span>
+                </div>
+                <div class="p-4">
+                  <p class="font-label text-label-sm uppercase text-on-surface-variant">Soccer</p>
+                  <h3 class="font-title text-title-lg text-on-surface mt-1">Velocity Soccer Kit</h3>
+                  <p class="font-mono text-mono-md tabular-nums text-on-surface mt-1">$44.00 / set</p>
+                </div>
+              </div>
+              <div class="px-4 pb-4">
+                <button type="button" data-select-prod="Velocity Soccer Kit" class="select-gear-btn w-full py-2 rounded-DEFAULT bg-primary text-on-primary font-label text-label-md uppercase hover:bg-dark-red">Select for Custom Order</button>
+              </div>
+            </article>
+
+            <article class="bg-surface border border-outline rounded-md overflow-hidden flex flex-col justify-between hover:border-athletic-red transition-colors">
+              <div>
+                <div class="relative aspect-[4/3] bg-surface-container-low overflow-hidden">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrAHd1GRJrk-_xDQMdNm-PhH3ykCpWGgSGIvsGHhPNsQJSgI11zQWUbJhcHE3152PD1dS-KjzeitNP0uQINTGCZuE3TUIvLSjET6tq-6BvlyRLxSA_Ht7vUcZ9xls8_-46jSCRw_k2iTpAam40NzixkmZVVkQ_vOifa9C8Le_4WNrqu8oMK_zRW0v3EbH_Vk9HVrhpp7aYne6_QznmjmB8FF4zBwiBj14_F7u7FqN5oSNXedTBlEky4HQqA" alt="ThermalLock Top" class="w-full h-full object-cover" data-stitch-original-src="bc26405c684caac6===../../images/cat_compression.jpg">
+                  <span class="absolute top-3 left-3 px-2.5 py-1 rounded-sm bg-primary text-on-primary font-label text-label-sm uppercase">Compression</span>
+                </div>
+                <div class="p-4">
+                  <p class="font-label text-label-sm uppercase text-on-surface-variant">Compression Gear</p>
+                  <h3 class="font-title text-title-lg text-on-surface mt-1">ThermalLock Top</h3>
+                  <p class="font-mono text-mono-md tabular-nums text-on-surface mt-1">$29.00 / unit</p>
+                </div>
+              </div>
+              <div class="px-4 pb-4">
+                <button type="button" data-select-prod="ThermalLock Top" class="select-gear-btn w-full py-2 rounded-DEFAULT bg-primary text-on-primary font-label text-label-md uppercase hover:bg-dark-red">Select for Custom Order</button>
+              </div>
+            </article>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- FOOTER (Matched Shell) -->
+    <footer class="bg-primary-black text-on-surface-dark border-t border-outline-dark">
+      <div class="max-w-7xl mx-auto px-4 md:px-6 py-10 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <span class="font-display text-headline-sm uppercase tracking-wider text-on-surface-dark">SNOWTOP <span class="text-primary-container">SPORTS</span></span>
+        <a href="https://wa.me/923040999605" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-whatsapp-green hover:underline font-mono text-body-sm tabular-nums">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">chat</span>
+          <span>+92 304 0999605</span>
+        </a>
+        <p class="font-body text-body-sm text-on-surface-dark-variant">© 2026 Snowtop Sports. All rights reserved.</p>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    let camAngle = 0;
+    let zoomLevel = 1;
+    const modelEl = document.getElementById('jersey-3d-model');
+    const slider = document.getElementById('rotate-slider');
+    const degLabel = document.getElementById('rotate-deg-label');
+
+    function updateTransform() {
+      modelEl.style.transform = `scale(${zoomLevel}) rotateY(${camAngle}deg)`;
+      const isBack = (camAngle % 360) > 90 && (camAngle % 360) < 270;
+      document.getElementById('svg-player-name').setAttribute('opacity', isBack ? '1' : '0');
+      document.getElementById('svg-team-name').setAttribute('opacity', isBack ? '0' : '1');
+    }
+
+    document.querySelectorAll('.cam-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cam-btn').forEach(b => { b.classList.remove('bg-primary', 'text-on-primary'); b.classList.add('text-on-surface-dark'); });
+        btn.classList.add('bg-primary', 'text-on-primary');
+        btn.classList.remove('text-on-surface-dark');
+        camAngle = Number(btn.dataset.camAngle);
+        slider.value = camAngle;
+        degLabel.textContent = camAngle + '°';
+        updateTransform();
+      });
+    });
+
+    slider.addEventListener('input', () => {
+      camAngle = Number(slider.value);
+      degLabel.textContent = camAngle + '°';
+      updateTransform();
+    });
+
+    document.getElementById('zoom-in-btn').addEventListener('click', () => { zoomLevel = Math.min(1.35, zoomLevel + 0.15); updateTransform(); });
+    document.getElementById('zoom-out-btn').addEventListener('click', () => { zoomLevel = Math.max(0.75, zoomLevel - 0.15); updateTransform(); });
+    document.getElementById('reset-cam-btn').addEventListener('click', () => { camAngle = 0; zoomLevel = 1; slider.value = 0; degLabel.textContent = '0°'; updateTransform(); });
+
+    // Image Upload & Live Preview
+    const fileInput = document.getElementById('design-file-input');
+    const previewBox = document.getElementById('upload-preview-box');
+    const uploadThumb = document.getElementById('upload-thumb');
+    const uploadFilename = document.getElementById('upload-filename');
+    const logoBadge = document.getElementById('logo-preview-badge');
+
+    fileInput.addEventListener('change', () => {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      uploadFilename.textContent = file.name;
+      previewBox.classList.remove('hidden');
+      previewBox.classList.add('flex');
+      logoBadge.textContent = 'Attached: ' + file.name;
+      logoBadge.classList.remove('hidden');
+      if (file.type.startsWith('image/')) {
+        const reader = new FileReader();
+        reader.onload = (e) => { uploadThumb.src = e.target.result; };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    document.getElementById('remove-upload-btn').addEventListener('click', () => {
+      fileInput.value = '';
+      previewBox.classList.add('hidden');
+      previewBox.classList.remove('flex');
+      logoBadge.classList.add('hidden');
+    });
+
+    // Team Name live sync to 3D jersey
+    document.getElementById('cust-name').addEventListener('input', (e) => {
+      const val = e.target.value.trim().toUpperCase();
+      document.getElementById('svg-team-name').textContent = val ? val.slice(0, 14) : 'SNOWTOP ELITE';
+    });
+
+    // Select gear from bottom showcase
+    document.querySelectorAll('.select-gear-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('cust-product').value = btn.dataset.selectProd;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    // Form submit
+    document.getElementById('custom-request-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      document.getElementById('custom-form-success').classList.remove('hidden');
+    });
+  </script>
+
+
+</body></html>
