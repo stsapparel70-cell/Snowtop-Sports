@@ -98,12 +98,13 @@ export default function Header({
           
           <button 
             onClick={() => handleNavClick('home')}
-            className="flex items-center gap-2 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-athletic-red rounded-full text-left"
+            className="flex items-center gap-2.5 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-athletic-red rounded-xl text-left"
           >
-            <svg className="w-8 h-8 text-athletic-red shrink-0" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-              <path d="M4 26L14 8L20 18L24 12L32 26H4Z" fill="currentColor"></path>
-              <path d="M10 26L15 17L19 23L23 18L27 26H10Z" fill="#FFFFFF"></path>
-            </svg>
+            <img
+              src="/images/snowtop-logo-white.png"
+              alt="Snowtop Sports"
+              className="h-10 sm:h-12 w-auto object-contain shrink-0 transition-transform duration-state-change group-hover:scale-105"
+            />
             <div className="flex flex-col leading-none">
               <span className="font-display text-headline-sm uppercase tracking-wider text-on-surface-dark">SNOWTOP</span>
               <span className="font-label text-label-sm uppercase tracking-widest text-athletic-red">SPORTS</span>
@@ -276,9 +277,16 @@ export default function Header({
         <div className="fixed inset-0 z-50 bg-primary-black/85 lg:hidden backdrop-blur-sm animate-fadeIn">
           <div className="w-80 max-w-full min-h-screen bg-surface-dark border-r border-outline-dark p-5 flex flex-col gap-6 overflow-y-auto">
             <div className="flex items-center justify-between border-b border-outline-dark pb-4">
-              <span className="font-display text-headline-sm uppercase text-on-surface-dark">
-                SNOWTOP <span className="text-athletic-red">SPORTS</span>
-              </span>
+              <div className="flex items-center gap-2.5">
+                <img
+                  src="/images/snowtop-logo-white.png"
+                  alt="Snowtop Sports"
+                  className="h-9 w-auto object-contain shrink-0"
+                />
+                <span className="font-display text-headline-sm uppercase text-on-surface-dark">
+                  SNOWTOP <span className="text-athletic-red">SPORTS</span>
+                </span>
+              </div>
               <button 
                 type="button" 
                 aria-label="Close navigation menu" 

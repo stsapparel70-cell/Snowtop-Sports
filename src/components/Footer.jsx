@@ -18,11 +18,12 @@ export default function Footer({ onNavigate }) {
       <div className="max-w-7xl mx-auto px-4 md:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 pb-12">
         {/* Brand & Newsletter Column */}
         <div className="lg:col-span-4 flex flex-col gap-4">
-          <div className="flex items-center gap-2.5">
-            <svg className="w-8 h-8 text-athletic-red shrink-0" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-              <path d="M4 26L14 8L20 18L24 12L32 26H4Z" fill="currentColor"></path>
-              <path d="M10 26L15 17L19 23L23 18L27 26H10Z" fill="#FFFFFF"></path>
-            </svg>
+          <div className="flex items-center gap-3">
+            <img
+              src="/images/snowtop-logo-white.png"
+              alt="Snowtop Sports"
+              className="h-12 w-auto object-contain shrink-0"
+            />
             <span className="font-display text-headline-sm uppercase tracking-wider text-on-surface-dark">
               SNOWTOP <span className="text-athletic-red">SPORTS</span>
             </span>
@@ -181,7 +182,7 @@ export default function Footer({ onNavigate }) {
         target="_blank" 
         rel="noopener noreferrer"
         aria-label="Direct WhatsApp Factory Chat"
-        className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-[#25D366] text-black font-label text-xs uppercase font-bold tracking-wider shadow-2xl hover:scale-105 transition-all opacity-90 hover:opacity-100"
+        className="fixed bottom-3.5 right-3.5 sm:bottom-5 sm:right-5 z-40 inline-flex items-center gap-2 px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-full bg-[#25D366] text-black font-label text-xs uppercase font-bold tracking-wider shadow-2xl hover:scale-105 transition-all opacity-90 hover:opacity-100"
       >
         <span className="material-symbols-outlined text-lg">chat</span>
         <span className="hidden md:inline">Chat on WhatsApp</span>

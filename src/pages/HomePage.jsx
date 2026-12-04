@@ -6,6 +6,18 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
   const [heroIndex, setHeroIndex] = useState(0);
   const [isBackView, setIsBackView] = useState(false);
   const [isAutoPlayEnabled, setIsAutoPlayEnabled] = useState(true);
+  const [isMobileViewport, setIsMobileViewport] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 640 : false
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(max-width: 639px)');
+    const syncViewport = () => setIsMobileViewport(mq.matches);
+    syncViewport();
+    mq.addEventListener('change', syncViewport);
+    return () => mq.removeEventListener('change', syncViewport);
+  }, []);
 
   // 3D Athlete Fashion Runway State (Section 2 below Sport Categories)
   const RUNWAY_SLOTS = [-2, -1, 0, 1, 2];
@@ -122,7 +134,8 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
       const frac = stepFloat - floorStep;
       const stageEl = runwayStageRef.current;
       const width = stageEl ? stageEl.clientWidth : 640;
-      const spacing = width < 520 ? 150 : Math.min(285, Math.round(width * 0.32));
+      const isNarrow = width < 640;
+      const spacing = isNarrow ? Math.round(width * 0.265) : Math.min(285, Math.round(width * 0.32));
 
       if (lastFloorRef.current !== floorStep) {
         lastFloorRef.current = floorStep;
@@ -133,7 +146,9 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
         const relOffset = rel - frac;
         const x = relOffset * spacing;
         const dist = Math.abs(relOffset);
-        const scale = Math.max(0.68, 1.06 - dist * 0.24);
+        const scale = isNarrow
+          ? Math.max(0.58, 0.96 - dist * 0.30)
+          : Math.max(0.68, 1.06 - dist * 0.24);
         const opacity = dist >= 1.85 ? 0 : Math.max(0, 1 - Math.max(0, dist - 0.85) * 1.15);
         const zIndex = Math.round(30 - dist * 8);
 
@@ -346,12 +361,12 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
   return (
     <div className="flex-1">
       {/* HERO SECTION: STADIUM 3D JERSEY CAROUSEL */}
-      <section className="relative bg-surface-dark text-on-surface-dark overflow-hidden border-b border-outline-dark">
+      <section className="relative bg-surface-dark text-on-surface-dark overflow-x-clip border-b border-outline-dark">
         {/* Subtle Crimson Stadium Rim Lighting */}
         <div className="absolute inset-0 pointer-events-none bg-gradient-to-br from-primary-black via-surface-dark to-surface-dark-container"></div>
         <div className="absolute -right-24 top-1/2 -translate-y-1/2 w-[540px] h-[540px] rounded-full bg-athletic-red/15 blur-3xl pointer-events-none"></div>
 
-        <div className="relative w-full px-3 sm:px-5 lg:px-8 py-12 md:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <div className="relative w-full px-3 sm:px-5 lg:px-8 pt-8 pb-10 md:py-20 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           {/* Left: Brand Label, Headline, Copy, Dual CTAs */}
           <div className="lg:col-span-6 flex flex-col items-start gap-5">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-dark-elevated border border-outline-dark">
@@ -369,37 +384,37 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
               Factory-direct sublimated jerseys, 7v7 football uniforms, compression gear, and complete team kits engineered with pro-grade moisture-wicking fabrics and fade-proof ink.
             </p>
 
-            <div className="flex flex-wrap items-center gap-4 pt-2">
+            <div className="flex flex-wrap items-center gap-3 sm:gap-4 pt-2">
               <button 
                 onClick={() => onNavigate('customizer')}
-                className={`inline-flex items-center justify-center gap-2 px-7 py-3.5 ${
+                className={`inline-flex items-center justify-center gap-2 px-6 sm:px-7 py-3 sm:py-3.5 ${
                   edition === 'rounded-red' ? 'rounded-2xl shadow-[0_0_20px_rgba(229,9,20,0.4)]' : 'rounded-full'
-                } bg-primary text-on-primary font-label text-label-lg uppercase tracking-wider transition-all duration-state-change hover:bg-dark-red hover:scale-105`}
+                } bg-primary text-on-primary font-label text-label-md sm:text-label-lg uppercase tracking-wider transition-all duration-state-change hover:bg-dark-red hover:scale-105`}
               >
                 <span>START YOUR TEAM ORDER</span>
               </button>
               
               <button 
                 onClick={() => onNavigate('catalog')}
-                className={`inline-flex items-center justify-center gap-2 px-7 py-3.5 ${
+                className={`inline-flex items-center justify-center gap-2 px-6 sm:px-7 py-3 sm:py-3.5 ${
                   edition === 'rounded-red' ? 'rounded-2xl' : 'rounded-full'
-                } bg-surface-dark-elevated text-on-surface-dark border border-outline-dark font-label text-label-lg uppercase tracking-wider transition-all duration-state-change hover:border-athletic-red hover:text-athletic-red`}
+                } bg-surface-dark-elevated text-on-surface-dark border border-outline-dark font-label text-label-md sm:text-label-lg uppercase tracking-wider transition-all duration-state-change hover:border-athletic-red hover:text-athletic-red`}
               >
                 <span>EXPLORE CATALOGUE</span>
               </button>
             </div>
 
-            <div className="pt-4 grid grid-cols-3 gap-6 border-t border-outline-dark w-full max-w-lg">
+            <div className="pt-4 grid grid-cols-3 gap-3 sm:gap-6 border-t border-outline-dark w-full max-w-lg">
               <div>
-                <p className="font-mono text-title-lg tabular-nums text-on-surface-dark">7–10 DAYS</p>
+                <p className="font-mono text-title-md sm:text-title-lg tabular-nums text-on-surface-dark">7–10 DAYS</p>
                 <p className="font-body text-body-sm text-on-surface-dark-variant">Turnaround</p>
               </div>
               <div>
-                <p className="font-mono text-title-lg tabular-nums text-on-surface-dark">FREE 3D</p>
+                <p className="font-mono text-title-md sm:text-title-lg tabular-nums text-on-surface-dark">FREE 3D</p>
                 <p className="font-body text-body-sm text-on-surface-dark-variant">Uniform Proofs</p>
               </div>
               <div>
-                <p className="font-mono text-title-lg tabular-nums text-on-surface-dark">10+ KITS</p>
+                <p className="font-mono text-title-md sm:text-title-lg tabular-nums text-on-surface-dark">10+ KITS</p>
                 <p className="font-body text-body-sm text-on-surface-dark-variant">Factory Direct</p>
               </div>
             </div>
@@ -408,17 +423,17 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
           {/* Right: Interactive 3D Perspective Jersey Carousel */}
           <div className="lg:col-span-6 flex flex-col items-center w-full">
             <div
-              className="w-full bg-primary-black/80 backdrop-blur-xl p-5 md:p-6 rounded-3xl border border-white/10 shadow-[0_24px_80px_rgba(0,0,0,0.85)] relative overflow-hidden"
+              className="w-full bg-primary-black/80 backdrop-blur-xl p-3.5 sm:p-5 md:p-6 rounded-3xl border border-white/10 shadow-[0_24px_80px_rgba(0,0,0,0.85)] relative overflow-clip"
             >
               {/* Ambient Red Stadium Glow & Spotlight */}
-              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-dark-red/40 via-primary-black/90 to-primary-black pointer-events-none"></div>
-              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 rounded-full bg-athletic-red/20 blur-3xl pointer-events-none"></div>
+              <div className="absolute inset-0 z-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-dark-red/40 via-primary-black/90 to-primary-black pointer-events-none"></div>
+              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-0 w-64 h-64 rounded-full bg-athletic-red/20 blur-3xl pointer-events-none"></div>
 
               <div className="relative z-10 flex flex-col items-center">
                 {/* 3D Stacked Carousel Stage */}
-                <div className="carousel-3d-stage relative w-full h-[380px] sm:h-[420px] flex items-center justify-center select-none">
+                <div className="carousel-3d-stage relative w-full h-[320px] sm:h-[420px] flex items-center justify-center select-none">
                   {/* Subtle Stadium Floor Reflection Ellipse */}
-                  <div className="absolute bottom-2 left-1/2 -translate-x-1/2 w-56 h-6 rounded-full bg-athletic-red/25 blur-xl pointer-events-none"></div>
+                  <div className="absolute bottom-2 left-1/2 -translate-x-1/2 w-48 sm:w-56 h-6 rounded-full bg-athletic-red/25 blur-xl pointer-events-none"></div>
 
                   {HERO_JERSEYS.map((item, idx) => {
                     const offset = (idx - heroIndex + totalHero) % totalHero;
@@ -428,20 +443,24 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
 
                     if (offset === 0) {
                       transformStyle = isBackView
-                        ? 'translate3d(0, 0, 0) scale(1) rotateY(180deg)'
-                        : 'translate3d(0, 0, 0) scale(1) rotateY(0deg)';
+                        ? 'translate3d(0, 0, 60px) scale(1) rotateY(180deg)'
+                        : 'translate3d(0, 0, 60px) scale(1) rotateY(0deg)';
                       zClass = 'z-30';
                       opacityClass = 'opacity-100';
                     } else if (offset === 1) {
-                      transformStyle = 'translate3d(42%, 6px, -110px) scale(0.84) rotateY(-14deg)';
+                      transformStyle = isMobileViewport
+                        ? 'translate3d(32%, 6px, 0px) scale(0.74) rotateY(-10deg)'
+                        : 'translate3d(42%, 6px, 0px) scale(0.84) rotateY(-14deg)';
                       zClass = 'z-20';
-                      opacityClass = 'opacity-70';
+                      opacityClass = isMobileViewport ? 'opacity-60' : 'opacity-70';
                     } else if (offset === totalHero - 1) {
-                      transformStyle = 'translate3d(-42%, 6px, -110px) scale(0.84) rotateY(14deg)';
+                      transformStyle = isMobileViewport
+                        ? 'translate3d(-32%, 6px, 0px) scale(0.74) rotateY(10deg)'
+                        : 'translate3d(-42%, 6px, 0px) scale(0.84) rotateY(14deg)';
                       zClass = 'z-20';
-                      opacityClass = 'opacity-70';
+                      opacityClass = isMobileViewport ? 'opacity-60' : 'opacity-70';
                     } else {
-                      transformStyle = 'translate3d(0, 18px, -220px) scale(0.7)';
+                      transformStyle = 'translate3d(0, 18px, -40px) scale(0.68)';
                       zClass = 'z-10';
                       opacityClass = 'opacity-0 pointer-events-none';
                     }
@@ -467,7 +486,7 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
                           transform: transformStyle,
                           transitionDuration: '520ms'
                         }}
-                        className={`jersey-card-3d group absolute w-64 sm:w-72 h-[350px] sm:h-[385px] rounded-3xl overflow-hidden border ${
+                        className={`jersey-card-3d group absolute w-[196px] sm:w-72 h-[292px] sm:h-[385px] rounded-3xl overflow-hidden border ${
                           isActive
                             ? 'border-athletic-red/90 shadow-[0_24px_60px_-8px_rgba(229,9,20,0.45),0_0_0_1px_rgba(255,255,255,0.16)]'
                             : 'border-white/15 shadow-2xl'
@@ -494,7 +513,7 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
                         {isActive && (
                           <div
                             style={{ transform: isFlippedActive ? 'rotateY(180deg)' : 'none' }}
-                            className="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-md border border-white/20 flex items-center gap-1.5 shadow-lg pointer-events-none"
+                            className="absolute top-3 right-3 sm:top-3.5 sm:right-3.5 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full bg-black/45 backdrop-blur-md border border-white/20 flex items-center gap-1.5 shadow-lg pointer-events-none"
                           >
                             <span className="w-1.5 h-1.5 rounded-full bg-athletic-red animate-pulse"></span>
                             <span className="font-mono text-[10px] uppercase tracking-widest text-white/90">
@@ -506,16 +525,16 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
                         {/* Frosted Glass Bottom HUD Panel */}
                         <div
                           style={{ transform: isFlippedActive ? 'rotateY(180deg)' : 'none' }}
-                          className={`absolute bottom-3.5 left-3.5 right-3.5 rounded-2xl px-3.5 py-3 border transition-all duration-300 ${
+                          className={`absolute bottom-2.5 left-2.5 right-2.5 sm:bottom-3.5 sm:left-3.5 sm:right-3.5 rounded-2xl px-3 py-2 sm:px-3.5 sm:py-3 border transition-all duration-300 ${
                             isActive
-                              ? 'bg-black/50 backdrop-blur-xl border-white/20 border-t-white/30 shadow-[0_8px_32px_rgba(0,0,0,0.65)]'
-                              : 'bg-black/45 backdrop-blur-md border-white/10'
+                              ? 'opacity-100 bg-black/50 backdrop-blur-xl border-white/20 border-t-white/30 shadow-[0_8px_32px_rgba(0,0,0,0.65)]'
+                              : 'opacity-0 sm:opacity-100 bg-black/45 backdrop-blur-md border-white/10'
                           }`}
                         >
-                          <span className="inline-block px-2.5 py-0.5 rounded-full bg-athletic-red/90 backdrop-blur-sm border border-white/20 text-on-primary font-label text-label-sm uppercase mb-1.5 shadow-[0_0_12px_rgba(229,9,20,0.45)]">
+                          <span className="inline-block px-2 py-0.5 sm:px-2.5 rounded-full bg-athletic-red/90 backdrop-blur-sm border border-white/20 text-on-primary font-label text-[10px] sm:text-label-sm uppercase mb-1 sm:mb-1.5 shadow-[0_0_12px_rgba(229,9,20,0.45)]">
                             {item.tag}
                           </span>
-                          <p className="font-headline text-headline-sm uppercase text-white tracking-wide leading-tight drop-shadow">
+                          <p className="font-headline text-title-md sm:text-headline-sm uppercase text-white tracking-wide leading-tight drop-shadow">
                             {item.name}
                           </p>
                         </div>
@@ -524,70 +543,78 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
                   })}
                 </div>
 
-                {/* Frosted Glass Carousel Controls (Prev / Dots / Flip / Auto-Play / Next) */}
-                <div className="mt-4 w-full max-w-md flex items-center justify-between gap-2 bg-white/[0.06] backdrop-blur-xl border border-white/15 rounded-full px-3.5 py-2 shadow-[0_8px_30px_rgba(0,0,0,0.5)]">
-                  <button
-                    type="button"
-                    aria-label="Previous jersey"
-                    onClick={handlePrevHero}
-                    className="w-8 h-8 rounded-full bg-black/40 border border-white/15 text-on-surface-dark inline-flex items-center justify-center hover:border-athletic-red hover:text-athletic-red transition-colors duration-state-change shrink-0"
-                  >
-                    <span className="material-symbols-outlined text-title-md" aria-hidden="true">chevron_left</span>
-                  </button>
-
-                  <div className="flex flex-col items-center gap-1 min-w-0">
-                    <span className="font-label text-label-sm uppercase tracking-wider text-on-surface-dark truncate max-w-[180px] sm:max-w-none">
+                {/* Frosted Glass Carousel Controls (Clean Responsive Single/Two-Row Without Overlap) */}
+                <div className="mt-4 w-full max-w-md flex flex-col gap-2 bg-white/[0.06] backdrop-blur-xl border border-white/15 rounded-2xl sm:rounded-full px-3.5 py-2.5 sm:py-2 shadow-[0_8px_30px_rgba(0,0,0,0.5)]">
+                  <div className="flex sm:hidden items-center justify-center w-full pb-1.5 border-b border-white/10">
+                    <span className="font-label text-label-sm uppercase tracking-wider text-on-surface-dark truncate">
                       {activeHero.name} ({isBackView ? 'Back' : 'Front'})
                     </span>
-                    <div className="flex items-center gap-1.5">
-                      {HERO_JERSEYS.map((_, dotIdx) => (
-                        <button
-                          key={dotIdx}
-                          type="button"
-                          onClick={() => {
-                            setIsBackView(false);
-                            setHeroIndex(dotIdx);
-                          }}
-                          aria-label={`Slide ${dotIdx + 1}`}
-                          className={`h-1.5 rounded-full transition-all duration-300 ${
-                            heroIndex === dotIdx ? 'w-6 bg-athletic-red shadow-[0_0_8px_rgba(229,9,20,0.8)]' : 'w-2 bg-white/25 hover:bg-white/50'
-                          }`}
-                        />
-                      ))}
-                    </div>
                   </div>
 
-                  <div className="flex items-center gap-1.5 shrink-0">
+                  <div className="w-full flex items-center justify-between gap-2 min-w-0">
                     <button
                       type="button"
-                      aria-label={isAutoPlayEnabled ? 'Pause auto rotation' : 'Resume auto rotation'}
-                      onClick={() => setIsAutoPlayEnabled(!isAutoPlayEnabled)}
-                      title={isAutoPlayEnabled ? 'Pause auto-slide' : 'Play auto-slide'}
-                      className="w-8 h-8 rounded-full bg-black/40 border border-white/15 text-on-surface-dark inline-flex items-center justify-center hover:border-athletic-red hover:text-athletic-red transition-colors"
+                      aria-label="Previous jersey"
+                      onClick={handlePrevHero}
+                      className="w-8 h-8 rounded-full bg-black/40 border border-white/15 text-on-surface-dark inline-flex items-center justify-center hover:border-athletic-red hover:text-athletic-red transition-colors duration-state-change shrink-0"
                     >
-                      <span className="material-symbols-outlined text-sm" aria-hidden="true">
-                        {isAutoPlayEnabled && !isBackView ? 'pause' : 'play_arrow'}
+                      <span className="material-symbols-outlined text-title-md" aria-hidden="true">chevron_left</span>
+                    </button>
+
+                    <div className="flex flex-col items-center gap-1 flex-1 min-w-0">
+                      <span className="hidden sm:block font-label text-label-sm uppercase tracking-wider text-on-surface-dark truncate max-w-full">
+                        {activeHero.name} ({isBackView ? 'Back' : 'Front'})
                       </span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setIsBackView(!isBackView)}
-                      className={`px-3 py-1.5 rounded-full border font-label text-label-sm uppercase transition-colors ${
-                        isBackView
-                          ? 'bg-athletic-red border-athletic-red text-pure-white'
-                          : 'bg-black/40 border-white/15 text-on-surface-dark hover:border-athletic-red'
-                      }`}
-                    >
-                      Flip
-                    </button>
-                    <button
-                      type="button"
-                      aria-label="Next jersey"
-                      onClick={handleNextHero}
-                      className="w-8 h-8 rounded-full bg-black/40 border border-white/15 text-on-surface-dark inline-flex items-center justify-center hover:border-athletic-red hover:text-athletic-red transition-colors duration-state-change"
-                    >
-                      <span className="material-symbols-outlined text-title-md" aria-hidden="true">chevron_right</span>
-                    </button>
+                      <div className="flex items-center gap-1.5">
+                        {HERO_JERSEYS.map((_, dotIdx) => (
+                          <button
+                            key={dotIdx}
+                            type="button"
+                            onClick={() => {
+                              setIsBackView(false);
+                              setHeroIndex(dotIdx);
+                            }}
+                            aria-label={`Slide ${dotIdx + 1}`}
+                            className={`h-1.5 rounded-full transition-all duration-300 ${
+                              heroIndex === dotIdx ? 'w-6 bg-athletic-red shadow-[0_0_8px_rgba(229,9,20,0.8)]' : 'w-2 bg-white/25 hover:bg-white/50'
+                            }`}
+                          />
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        aria-label={isAutoPlayEnabled ? 'Pause auto rotation' : 'Resume auto rotation'}
+                        onClick={() => setIsAutoPlayEnabled(!isAutoPlayEnabled)}
+                        title={isAutoPlayEnabled ? 'Pause auto-slide' : 'Play auto-slide'}
+                        className="w-8 h-8 rounded-full bg-black/40 border border-white/15 text-on-surface-dark inline-flex items-center justify-center hover:border-athletic-red hover:text-athletic-red transition-colors"
+                      >
+                        <span className="material-symbols-outlined text-sm" aria-hidden="true">
+                          {isAutoPlayEnabled && !isBackView ? 'pause' : 'play_arrow'}
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setIsBackView(!isBackView)}
+                        className={`px-3 py-1.5 rounded-full border font-label text-label-sm uppercase transition-colors ${
+                          isBackView
+                            ? 'bg-athletic-red border-athletic-red text-pure-white'
+                            : 'bg-black/40 border-white/15 text-on-surface-dark hover:border-athletic-red'
+                        }`}
+                      >
+                        Flip
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Next jersey"
+                        onClick={handleNextHero}
+                        className="w-8 h-8 rounded-full bg-black/40 border border-white/15 text-on-surface-dark inline-flex items-center justify-center hover:border-athletic-red hover:text-athletic-red transition-colors duration-state-change"
+                      >
+                        <span className="material-symbols-outlined text-title-md" aria-hidden="true">chevron_right</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -597,9 +624,9 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
       </section>
 
       {/* SPORTS CATEGORY BAR (Full-Width Right-to-Left Auto-Scrolling Ticker) */}
-      <section id="sports-showcase" aria-label="Sport categories" className="bg-primary-black text-on-surface-dark py-4 md:py-5 border-b border-outline-dark overflow-hidden">
+      <section id="sports-showcase" aria-label="Sport categories" className="bg-primary-black text-on-surface-dark py-4 md:py-5 border-b border-outline-dark overflow-x-clip">
         <div
-          className="w-full overflow-hidden py-1"
+          className="w-full overflow-x-clip py-1"
           onMouseEnter={() => {
             isCatHoveredRef.current = true;
           }}
@@ -703,16 +730,16 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
       {/* 3D ATHLETE FASHION RUNWAY SHOWCASE */}
       <section
         id="rashguard-carousel-section"
-        className="relative bg-surface-dark text-on-surface-dark py-16 md:py-24 border-b border-outline-dark overflow-hidden"
+        className="relative bg-surface-dark text-on-surface-dark py-10 md:py-24 border-b border-outline-dark overflow-x-clip"
       >
         <div className="relative z-10 w-full px-3 sm:px-5 lg:px-6">
-          <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-4 items-center">
+          <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-4 items-center">
             {/* Left: Stitch 3D Athlete Fashion Runway Stage (Flush Left, Centered Internally) */}
-            <div className="lg:col-span-6 relative min-h-[540px] sm:min-h-[600px] flex flex-col justify-between items-center runway-perspective overflow-hidden">
+            <div className="lg:col-span-6 relative min-h-[370px] sm:min-h-[600px] flex flex-col justify-between items-center overflow-clip">
               {/* Dramatic Studio Spotlight & Depth (Smoothly Feathered) */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0"
+                className="pointer-events-none absolute inset-0 z-0"
                 style={{
                   background:
                     'radial-gradient(ellipse 56% 62% at 50% 48%, rgba(229,9,20,0.22) 0%, rgba(139,0,0,0.07) 48%, rgba(8,10,15,0) 76%)'
@@ -722,20 +749,20 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
               {/* Dark Matte 3D Runway Floor (Under-foot circles kept on each athlete slot) */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-10 h-56 flex items-end justify-center overflow-hidden"
+                className="pointer-events-none absolute inset-x-0 bottom-6 sm:bottom-10 h-40 sm:h-56 z-10 flex items-end justify-center overflow-hidden"
                 style={{
                   WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%)',
                   maskImage: 'linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%)'
                 }}
               >
-                <div className="runway-floor-plane w-full max-w-5xl h-64 relative"></div>
+                <div className="runway-floor-plane w-full max-w-5xl h-48 sm:h-64 relative"></div>
               </div>
 
               {/* 5-Slot Infinite Sequential Conveyor (60fps RAF Driven) */}
               <div
                 ref={runwayStageRef}
                 id="runway-flow-stage"
-                className="relative z-20 w-full h-[490px] sm:h-[550px] flex items-end justify-center"
+                className="runway-perspective relative z-20 isolate w-full h-[320px] sm:h-[550px] flex items-end justify-center"
               >
                 {RUNWAY_SLOTS.map((offset, slotIdx) => {
                   const initialIdx = ((1 + offset) % RASHGUARD_KITS.length + RASHGUARD_KITS.length) % RASHGUARD_KITS.length;
@@ -753,7 +780,7 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
                         rotateToKit(clickedKitIdx);
                       }}
                       aria-label={initialKit.title}
-                      className="runway-athlete-layer absolute bottom-8 h-[390px] sm:h-[455px] flex flex-col items-center justify-end bg-transparent border-0 p-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-athletic-red"
+                      className="runway-athlete-layer absolute bottom-5 sm:bottom-8 h-[240px] sm:h-[455px] flex flex-col items-center justify-end bg-transparent border-0 p-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-athletic-red"
                     >
                       <img
                         ref={(el) => {
@@ -768,7 +795,7 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
                         ref={(el) => {
                           slotShadowRefs.current[slotIdx] = el;
                         }}
-                        className="w-44 h-5 -mt-2 rounded-full pointer-events-none"
+                        className="w-28 sm:w-44 h-3.5 sm:h-5 -mt-1.5 sm:-mt-2 rounded-full pointer-events-none"
                         style={{
                           background:
                             'radial-gradient(ellipse at center, rgba(0,0,0,0.92) 0%, rgba(229,9,20,0.28) 52%, transparent 78%)'

@@ -3,6 +3,11 @@
 @tailwind utilities;
 
 @layer base {
+  html,
+  body {
+    overflow-x: clip;
+  }
+
   body {
     @apply bg-surface text-on-surface font-body antialiased;
   }
@@ -22,6 +27,7 @@
 
 .carousel-3d-stage {
   perspective: 1200px;
+  isolation: isolate;
 }
 
 .jersey-card-3d {
