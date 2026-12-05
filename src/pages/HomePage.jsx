@@ -14,6 +14,8 @@ export default function HomePage({
 }) {
   const heroList = heroCards;
   const runwayList = runwayKits;
+  const exploreList = exploreCategories;
+  const testimonialList = testimonials;
   const carouselProducts = products.some((p) => p.show_in_carousel !== false)
     ? products.filter((p) => p.show_in_carousel !== false)
     : products;

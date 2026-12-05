@@ -35,10 +35,12 @@ function parseRouteFromLocation() {
     return { page: getAdminToken() ? 'admin' : 'admin-login' };
   }
   if (pathname === '/catalog') {
+    const rawCat = params.get('category') || 'All Sports';
+    const rawSub = params.get('subcategory') || '';
     return {
       page: 'catalog',
-      category: params.get('category') || 'All',
-      subcategory: params.get('subcategory') || 'All',
+      category: rawCat === 'All' ? 'All Sports' : rawCat,
+      subcategory: rawSub === 'All' ? '' : rawSub,
       search: params.get('q') || ''
     };
   }
@@ -60,7 +62,7 @@ function buildUrlForRoute(page, opts = {}) {
   }
   if (page === 'catalog') {
     const params = new URLSearchParams();
-    if (opts.category && opts.category !== 'All') params.set('category', opts.category);
+    if (opts.category && opts.category !== 'All' && opts.category !== 'All Sports') params.set('category', opts.category);
     if (opts.subcategory && opts.subcategory !== 'All') params.set('subcategory', opts.subcategory);
     if (opts.search && opts.search.trim()) params.set('q', opts.search.trim());
     const qs = params.toString();
@@ -73,15 +75,15 @@ export default function App() {
   const initialRoute = parseRouteFromLocation();
 
   const [activePage, setActivePage] = useState(initialRoute.page);
-  const [selectedCategory, setSelectedCategory] = useState(initialRoute.category || 'All');
-  const [selectedSubcategory, setSelectedSubcategory] = useState(initialRoute.subcategory || 'All');
+  const [selectedCategory, setSelectedCategory] = useState(initialRoute.category || 'All Sports');
+  const [selectedSubcategory, setSelectedSubcategory] = useState(initialRoute.subcategory || '');
   const [searchQuery, setSearchQuery] = useState(initialRoute.search || '');
   const [routeProductId, setRouteProductId] = useState(initialRoute.productId || null);
   const [selectedProduct, setSelectedProduct] = useState(null);
 
   const [cartItems, setCartItems] = useState([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [edition, setEdition] = useState('global');
+  const [edition, setEdition] = useState('standard');
   const [toastMessage, setToastMessage] = useState('');
 
   const [storeData, setStoreData] = useState({
@@ -165,7 +167,7 @@ export default function App() {
     (page, optionsOrCategory = {}) => {
       const opts =
         typeof optionsOrCategory === 'string'
-          ? { category: optionsOrCategory, subcategory: 'All' }
+          ? { category: optionsOrCategory, subcategory: '' }
           : optionsOrCategory || {};
 
       let targetPage = page;
@@ -179,11 +181,13 @@ export default function App() {
       let nextProductId = opts.productId ?? (opts.product ? opts.product.id : routeProductId);
 
       if (targetPage === 'catalog') {
-        if (opts.category !== undefined) nextCategory = opts.category || 'All';
+        if (opts.category !== undefined) {
+          nextCategory = !opts.category || opts.category === 'All' ? 'All Sports' : opts.category;
+        }
         if (opts.subcategory !== undefined) {
-          nextSubcategory = opts.subcategory || 'All';
+          nextSubcategory = !opts.subcategory || opts.subcategory === 'All' ? '' : opts.subcategory;
         } else if (opts.category !== undefined) {
-          nextSubcategory = 'All';
+          nextSubcategory = '';
         }
         if (opts.search !== undefined) nextSearch = opts.search || '';
         setSelectedCategory(nextCategory);
@@ -278,13 +282,13 @@ export default function App() {
   const renderPublicContent = () => {
     if (loadingStore) {
       return (
-        <div className="min-h-[70vh] flex flex-col items-center justify-center bg-surface px-4 py-20 text-center">
-          <div className="w-12 h-12 rounded-full border-2 border-outline border-t-primary animate-spin mb-5" />
-          <p className="font-display font-bold uppercase tracking-widest text-sm text-on-surface">
+        <div className="min-h-[70vh] flex flex-col items-center justify-center bg-surface-dark px-4 py-20 text-center text-on-surface-dark">
+          <div className="w-12 h-12 rounded-full border-2 border-outline-dark border-t-athletic-red animate-spin mb-5" />
+          <p className="font-display font-bold uppercase tracking-widest text-sm text-on-surface-dark">
             Syncing Snowtop Studio
           </p>
-          <p className="text-xs text-on-surface-variant mt-2">
-            Fetching live catalog & storefront telemetry from Neon PostgreSQL...
+          <p className="text-xs text-on-surface-dark-variant mt-2">
+            Fetching live catalog &amp; storefront telemetry from Neon PostgreSQL...
           </p>
         </div>
       );
@@ -292,17 +296,17 @@ export default function App() {
 
     if (storeError) {
       return (
-        <div className="min-h-[70vh] flex flex-col items-center justify-center bg-surface px-4 py-20 text-center">
-          <div className="max-w-md w-full bg-surface-container-high border border-primary/40 rounded-lg p-8 shadow-stadium">
-            <span className="material-symbols-outlined text-4xl text-primary mb-3">cloud_off</span>
-            <h1 className="font-display font-bold uppercase tracking-tight text-2xl text-on-surface mb-2">
+        <div className="min-h-[70vh] flex flex-col items-center justify-center bg-surface-dark px-4 py-20 text-center text-on-surface-dark">
+          <div className="max-w-md w-full bg-surface-dark-container border border-athletic-red/40 rounded-2xl p-8 shadow-2xl">
+            <span className="material-symbols-outlined text-4xl text-athletic-red mb-3">cloud_off</span>
+            <h1 className="font-display font-bold uppercase tracking-tight text-2xl text-on-surface-dark mb-2">
               Database Connection Required
             </h1>
-            <p className="text-sm text-on-surface-variant mb-6 leading-relaxed">{storeError}</p>
+            <p className="text-sm text-on-surface-dark-variant mb-6 leading-relaxed">{storeError}</p>
             <button
               type="button"
               onClick={() => loadStorefront()}
-              className="px-6 py-3 rounded-sm bg-primary hover:bg-primary-dim text-white font-display font-bold uppercase tracking-wider text-xs transition-colors"
+              className="px-6 py-3 rounded-full bg-primary hover:bg-dark-red text-white font-display font-bold uppercase tracking-wider text-xs transition-colors"
             >
               Retry Live Connection
             </button>
