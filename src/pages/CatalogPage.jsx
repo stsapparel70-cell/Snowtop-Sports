@@ -1,100 +1,140 @@
-import React, { useState, useMemo } from 'react';
-import { CATEGORY_TREE, CATALOG_PRODUCTS, FILTER_GROUPS } from '../data/mockData';
+import React, { useState, useMemo, useEffect } from 'react';
 
-export default function CatalogPage({ 
-  onNavigate, 
-  selectedCategory, 
+export default function CatalogPage({
+  onNavigate,
+  categories = [],
+  products = [],
+  selectedCategory,
   setSelectedCategory,
+  selectedSubcategory,
+  setSelectedSubcategory,
+  initialSearch = '',
   onSelectProduct,
   edition = 'standard'
 }) {
-  const [selectedSport, setSelectedSport] = useState(selectedCategory || '7v7 Football');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedType, setSelectedType] = useState('all');
+  const [selectedSport, setSelectedSport] = useState(selectedCategory || 'All Sports');
+  const [selectedSub, setSelectedSub] = useState(selectedSubcategory || '');
+  const [searchQuery, setSearchQuery] = useState(initialSearch || '');
   const [selectedFabric, setSelectedFabric] = useState('all');
+  const [selectedFit, setSelectedFit] = useState('all');
   const [sortBy, setSortBy] = useState('featured');
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
-  // Sync with prop if it changed
-  React.useEffect(() => {
-    if (selectedCategory) {
-      setSelectedSport(selectedCategory);
-    }
+  useEffect(() => {
+    setSelectedSport(selectedCategory || 'All Sports');
   }, [selectedCategory]);
 
-  const currentCategoryData = selectedSport === 'All Sports'
-    ? {
+  useEffect(() => {
+    setSelectedSub(selectedSubcategory || '');
+  }, [selectedSubcategory]);
+
+  useEffect(() => {
+    if (initialSearch !== undefined) setSearchQuery(initialSearch);
+  }, [initialSearch]);
+
+  const currentCategoryData = useMemo(() => {
+    if (!selectedSport || selectedSport === 'All Sports') {
+      return {
         name: 'All Sports',
-        caption: 'Complete factory-direct collection across 7v7 football, basketball, soccer, baseball, and compression gear.',
-        image: IMAGES.dealBanner
-      }
-    : (CATEGORY_TREE.find(c => 
-        c.name.toLowerCase() === (selectedSport || '').toLowerCase()
-      ) || CATEGORY_TREE[0]);
+        caption: 'Complete factory-direct collection from our Neon PostgreSQL catalogue.',
+        image: categories[0]?.image || products[0]?.image || '',
+        subcategories: []
+      };
+    }
+    const found = categories.find((c) => c.name.toLowerCase() === selectedSport.toLowerCase());
+    return found || {
+      name: selectedSport,
+      caption: '',
+      image: categories[0]?.image || '',
+      subcategories: []
+    };
+  }, [selectedSport, categories, products]);
+
+  const fabricOptions = useMemo(
+    () => Array.from(new Set(products.map((p) => p.fabric).filter(Boolean))),
+    [products]
+  );
+
+  const fitOptions = useMemo(
+    () => Array.from(new Set(products.map((p) => p.fit).filter(Boolean))),
+    [products]
+  );
 
   const filteredProducts = useMemo(() => {
-    let prods = CATALOG_PRODUCTS.filter(p => {
-      // Category match
+    const prods = products.filter((p) => {
       if (selectedSport && selectedSport !== 'All Sports') {
-        const prodCat = (p.category || p.mainCat || '').toLowerCase();
-        const targetCat = selectedSport.toLowerCase();
-        const matchesCat = prodCat.includes(targetCat) || targetCat.includes(prodCat);
-        if (!matchesCat) return false;
+        const pCat = (p.category || '').toLowerCase();
+        const target = selectedSport.toLowerCase();
+        if (!pCat.includes(target) && !target.includes(pCat)) return false;
       }
-      // Search match
+      if (selectedSub) {
+        const pSub = (p.subcategory || '').toLowerCase();
+        if (pSub !== selectedSub.toLowerCase()) return false;
+      }
+      if (selectedFabric !== 'all' && (p.fabric || '').toLowerCase() !== selectedFabric.toLowerCase()) {
+        return false;
+      }
+      if (selectedFit !== 'all' && (p.fit || '').toLowerCase() !== selectedFit.toLowerCase()) {
+        return false;
+      }
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
-        const pName = (p.name || '').toLowerCase();
-        const pCat = (p.category || p.mainCat || '').toLowerCase();
-        if (!pName.includes(q) && !pCat.includes(q)) {
-          return false;
-        }
+        const haystack = `${p.name || ''} ${p.category || ''} ${p.subcategory || ''} ${p.sku || ''}`.toLowerCase();
+        if (!haystack.includes(q)) return false;
       }
       return true;
     });
 
-    // Sorting
-    if (sortBy === 'price-low') {
-      prods.sort((a, b) => a.price - b.price);
-    } else if (sortBy === 'price-high') {
-      prods.sort((a, b) => b.price - a.price);
-    } else if (sortBy === 'name') {
-      prods.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
-    }
-
+    if (sortBy === 'price-low') return [...prods].sort((a, b) => Number(a.price) - Number(b.price));
+    if (sortBy === 'price-high') return [...prods].sort((a, b) => Number(b.price) - Number(a.price));
+    if (sortBy === 'name') return [...prods].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
     return prods;
-  }, [selectedSport, searchQuery, sortBy]);
+  }, [products, selectedSport, selectedSub, selectedFabric, selectedFit, searchQuery, sortBy]);
+
+  const handleSelectSport = (sportName) => {
+    setSelectedSport(sportName);
+    setSelectedCategory(sportName);
+    setSelectedSub('');
+    if (setSelectedSubcategory) setSelectedSubcategory(null);
+  };
 
   const handleResetFilters = () => {
-    setSelectedSport('7v7 Football');
-    setSelectedCategory('7v7 Football');
+    handleSelectSport('All Sports');
     setSearchQuery('');
-    setSelectedType('all');
     setSelectedFabric('all');
+    setSelectedFit('all');
     setSortBy('featured');
   };
 
   return (
     <div className="flex-1 bg-surface-container-low min-h-screen">
-      {/* CATEGORY BANNER & BREADCRUMBS */}
       <section className="relative bg-surface-dark text-on-surface-dark border-b border-outline-dark overflow-hidden">
-        <img 
-          src={currentCategoryData.image} 
-          alt={currentCategoryData.name} 
-          className="absolute inset-0 w-full h-full object-cover opacity-25 pointer-events-none" 
-        />
+        {currentCategoryData.image && (
+          <img
+            src={currentCategoryData.image}
+            alt={currentCategoryData.name}
+            className="absolute inset-0 w-full h-full object-cover opacity-25 pointer-events-none"
+          />
+        )}
         <div className="absolute inset-0 bg-gradient-to-r from-primary-black via-surface-dark/95 to-primary-black/80"></div>
 
         <div className="relative max-w-7xl mx-auto px-4 md:px-6 py-8 md:py-12">
-          {/* Breadcrumbs */}
-          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs font-label uppercase tracking-widest text-on-surface-dark-variant mb-3">
+          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs font-label uppercase tracking-widest text-on-surface-dark-variant mb-3">
             <button onClick={() => onNavigate('home')} className="hover:text-athletic-red transition-colors">
               Home
             </button>
             <span className="material-symbols-outlined text-xs">chevron_right</span>
-            <button onClick={handleResetFilters} className="text-on-surface-dark hover:text-athletic-red transition-colors">Shop Catalogue</button>
+            <button onClick={handleResetFilters} className="text-on-surface-dark hover:text-athletic-red transition-colors">
+              Shop Catalogue
+            </button>
             <span className="material-symbols-outlined text-xs">chevron_right</span>
             <span className="text-athletic-red">{currentCategoryData.name}</span>
+            {selectedSub && (
+              <>
+                <span className="material-symbols-outlined text-xs">chevron_right</span>
+                <span className="text-primary-container">{selectedSub}</span>
+              </>
+            )}
           </nav>
 
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
@@ -103,14 +143,14 @@ export default function CatalogPage({
                 FACTORY DIRECT CATALOGUE
               </span>
               <h1 className="font-display text-display-lg-mobile md:text-display-lg uppercase text-on-surface-dark mt-2">
-                {currentCategoryData.name}
+                {selectedSub || currentCategoryData.name}
               </h1>
               <p className="font-body text-body-md text-on-surface-dark-variant max-w-xl mt-1">
-                {currentCategoryData.caption || 'Fully sublimated athletic uniforms engineered for teams, clubs, and schools with 7–10 days factory turnaround.'}
+                {currentCategoryData.caption || currentCategoryData.description || 'Custom sublimated athletic gear.'}
               </p>
             </div>
 
-            <div className="flex items-center gap-2 bg-surface-dark-elevated border border-outline-dark rounded-full px-4 py-2">
+            <div className="flex items-center gap-2 bg-surface-dark-elevated border border-outline-dark rounded-full px-4 py-2 self-start md:self-auto">
               <span className="material-symbols-outlined text-athletic-red text-sm">inventory_2</span>
               <span className="font-mono text-sm text-on-surface-dark font-bold tabular-nums">
                 {filteredProducts.length} Products Found
@@ -118,28 +158,21 @@ export default function CatalogPage({
             </div>
           </div>
 
-          {/* Subcategory Pills */}
           <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pt-6">
             <button
-              onClick={() => {
-                setSelectedSport('All Sports');
-                setSelectedCategory('All Sports');
-              }}
+              onClick={() => handleSelectSport('All Sports')}
               className={`px-3.5 py-1.5 rounded-full text-xs font-label uppercase tracking-wider whitespace-nowrap transition-all ${
-                selectedSport === 'All Sports' 
-                  ? 'bg-athletic-red text-pure-white font-bold' 
+                selectedSport === 'All Sports'
+                  ? 'bg-athletic-red text-pure-white font-bold'
                   : 'bg-surface-dark-elevated text-on-surface-dark border border-outline-dark hover:border-athletic-red'
               }`}
             >
               All Sports
             </button>
-            {CATEGORY_TREE.map((cat) => (
+            {categories.map((cat) => (
               <button
                 key={cat.id}
-                onClick={() => {
-                  setSelectedSport(cat.name);
-                  setSelectedCategory(cat.name);
-                }}
+                onClick={() => handleSelectSport(cat.name)}
                 className={`px-3.5 py-1.5 rounded-full text-xs font-label uppercase tracking-wider whitespace-nowrap transition-all flex items-center gap-1.5 ${
                   selectedSport.toLowerCase() === cat.name.toLowerCase()
                     ? 'bg-athletic-red text-pure-white font-bold shadow-md'
@@ -150,13 +183,48 @@ export default function CatalogPage({
               </button>
             ))}
           </div>
+
+          {currentCategoryData.subcategories?.length > 0 && (
+            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pt-3">
+              <button
+                onClick={() => {
+                  setSelectedSub('');
+                  if (setSelectedSubcategory) setSelectedSubcategory(null);
+                }}
+                className={`px-3 py-1 rounded-full text-[11px] font-label uppercase tracking-wider whitespace-nowrap transition-all ${
+                  !selectedSub
+                    ? 'bg-pure-white text-primary-black font-bold'
+                    : 'bg-primary-black/50 text-on-surface-dark-variant border border-outline-dark hover:border-athletic-red'
+                }`}
+              >
+                All {currentCategoryData.name}
+              </button>
+              {currentCategoryData.subcategories.map((sub) => {
+                const subName = typeof sub === 'string' ? sub : sub.name;
+                return (
+                  <button
+                    key={sub.id || subName}
+                    onClick={() => {
+                      setSelectedSub(subName);
+                      if (setSelectedSubcategory) setSelectedSubcategory(subName);
+                    }}
+                    className={`px-3 py-1 rounded-full text-[11px] font-label uppercase tracking-wider whitespace-nowrap transition-all ${
+                      selectedSub.toLowerCase() === subName.toLowerCase()
+                        ? 'bg-pure-white text-primary-black font-bold'
+                        : 'bg-primary-black/50 text-on-surface-dark-variant border border-outline-dark hover:border-athletic-red'
+                    }`}
+                  >
+                    {subName}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
       </section>
 
-      {/* MAIN CATALOG CONTENT */}
       <section className="max-w-7xl mx-auto px-4 md:px-6 py-8 md:py-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* FILTER SIDEBAR (Desktop) */}
           <aside className="hidden lg:block lg:col-span-3 bg-surface border border-outline rounded-3xl p-6 sticky top-28 shadow-sm">
             <div className="flex items-center justify-between border-b border-outline pb-4 mb-5">
               <div className="flex items-center gap-2">
@@ -171,20 +239,26 @@ export default function CatalogPage({
               </button>
             </div>
 
-            {/* Sport Categories Filter */}
             <div className="mb-6">
               <h4 className="font-label text-label-sm uppercase tracking-widest text-on-surface-variant mb-3">Sport Division</h4>
               <div className="space-y-2">
-                {CATEGORY_TREE.map((c) => (
+                <label className="flex items-center gap-2.5 text-sm cursor-pointer hover:text-athletic-red">
+                  <input
+                    type="radio"
+                    name="sportFilter"
+                    checked={selectedSport === 'All Sports'}
+                    onChange={() => handleSelectSport('All Sports')}
+                    className="text-athletic-red focus:ring-athletic-red rounded-full"
+                  />
+                  <span className="font-body text-on-surface">All Sports</span>
+                </label>
+                {categories.map((c) => (
                   <label key={c.id} className="flex items-center gap-2.5 text-sm cursor-pointer hover:text-athletic-red">
                     <input
                       type="radio"
                       name="sportFilter"
                       checked={selectedSport.toLowerCase() === c.name.toLowerCase()}
-                      onChange={() => {
-                        setSelectedSport(c.name);
-                        setSelectedCategory(c.name);
-                      }}
+                      onChange={() => handleSelectSport(c.name)}
                       className="text-athletic-red focus:ring-athletic-red rounded-full"
                     />
                     <span className="font-body text-on-surface">{c.name}</span>
@@ -193,24 +267,38 @@ export default function CatalogPage({
               </div>
             </div>
 
-            {/* Uniform Type */}
-            <div className="border-t border-outline pt-5 mb-6">
-              <h4 className="font-label text-label-sm uppercase tracking-widest text-on-surface-variant mb-3">Uniform Type</h4>
-              <div className="space-y-2">
-                {['All Types', 'Compression Jerseys', 'Padded Tops', 'Team Shorts', 'Arm & Leg Sleeves'].map((t, idx) => (
-                  <label key={idx} className="flex items-center gap-2.5 text-sm cursor-pointer hover:text-athletic-red">
-                    <input
-                      type="checkbox"
-                      defaultChecked={idx === 0}
-                      className="text-athletic-red focus:ring-athletic-red rounded"
-                    />
-                    <span className="font-body text-on-surface">{t}</span>
-                  </label>
-                ))}
+            {fitOptions.length > 0 && (
+              <div className="border-t border-outline pt-5 mb-6">
+                <h4 className="font-label text-label-sm uppercase tracking-widest text-on-surface-variant mb-3">Fit Profile</h4>
+                <select
+                  value={selectedFit}
+                  onChange={(e) => setSelectedFit(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-outline bg-surface-container-low text-sm text-on-surface"
+                >
+                  <option value="all">All Fit Profiles</option>
+                  {fitOptions.map((f) => (
+                    <option key={f} value={f}>{f}</option>
+                  ))}
+                </select>
               </div>
-            </div>
+            )}
 
-            {/* Turnaround Guarantee Banner */}
+            {fabricOptions.length > 0 && (
+              <div className="border-t border-outline pt-5 mb-6">
+                <h4 className="font-label text-label-sm uppercase tracking-widest text-on-surface-variant mb-3">Fabric Type</h4>
+                <select
+                  value={selectedFabric}
+                  onChange={(e) => setSelectedFabric(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-outline bg-surface-container-low text-sm text-on-surface"
+                >
+                  <option value="all">All Fabrics</option>
+                  {fabricOptions.map((f) => (
+                    <option key={f} value={f}>{f}</option>
+                  ))}
+                </select>
+              </div>
+            )}
+
             <div className="border-t border-outline pt-5">
               <div className="p-4 rounded-2xl bg-surface-container-low border border-outline flex flex-col gap-2">
                 <div className="flex items-center gap-2 text-athletic-red font-label text-xs uppercase font-bold">
@@ -218,15 +306,13 @@ export default function CatalogPage({
                   <span>7–10 Day Turnaround</span>
                 </div>
                 <p className="text-xs text-on-surface-variant leading-relaxed">
-                  All orders cut, sublimated, and sewn in our direct facility. Roster size breakdown confirmed with free 3D digital proof.
+                  All orders cut, sublimated, and sewn in our direct facility with free 3D proofs.
                 </p>
               </div>
             </div>
           </aside>
 
-          {/* PRODUCT GRID MAIN AREA */}
           <main className="lg:col-span-9 flex flex-col gap-6">
-            {/* Control Bar: Search + Sort + Mobile Filter Button */}
             <div className="bg-surface border border-outline rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
               <div className="w-full sm:w-72 relative">
                 <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm pointer-events-none">
@@ -236,7 +322,7 @@ export default function CatalogPage({
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Filter designs by name..."
+                  placeholder="Filter designs by name or SKU..."
                   className="w-full pl-9 pr-3 py-2 rounded-xl bg-surface-container-low border border-outline text-sm text-on-surface focus:border-athletic-red focus:outline-none"
                 />
               </div>
@@ -266,7 +352,6 @@ export default function CatalogPage({
               </div>
             </div>
 
-            {/* Product Cards Grid */}
             {filteredProducts.length === 0 ? (
               <div className="bg-surface border border-outline rounded-3xl p-12 text-center flex flex-col items-center justify-center gap-3">
                 <span className="material-symbols-outlined text-5xl text-athletic-red">sports_score</span>
@@ -291,43 +376,42 @@ export default function CatalogPage({
                     } overflow-hidden flex flex-col justify-between transition-all duration-300 hover:border-athletic-red hover:shadow-xl group`}
                   >
                     <div>
-                      {/* Image Preview Box */}
                       <div className="relative bg-surface-container-low aspect-[4/3] overflow-hidden">
-                        <img
-                          src={p.image}
-                          alt={p.name}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        />
+                        {p.image && (
+                          <img
+                            src={p.image}
+                            alt={p.name}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          />
+                        )}
                         {p.badge && (
                           <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-primary text-on-primary font-label text-label-sm uppercase">
                             {p.badge}
                           </span>
                         )}
                         <div className="absolute top-3 right-3 px-2.5 py-1 rounded-md bg-primary-black/80 backdrop-blur-sm text-pure-white font-mono text-xs font-bold">
-                          ${p.price.toFixed(2)}
+                          ${Number(p.price || 0).toFixed(2)}
                         </div>
                       </div>
 
-                      {/* Info Header */}
                       <header className="px-5 pt-4 pb-2">
-                        <p className="font-label text-label-xs uppercase tracking-widest text-on-surface-variant">
-                          {p.category || p.subCat}
+                        <p className="font-label text-label-xs uppercase tracking-widest text-on-surface-variant truncate">
+                          {p.subcategory ? `${p.category} · ${p.subcategory}` : p.category}
                         </p>
                         <h3 className="font-title text-title-lg text-on-surface mt-1 group-hover:text-athletic-red transition-colors line-clamp-1">
                           {p.name}
                         </h3>
                         <p className="text-xs text-on-surface-variant mt-1">
-                          {p.fit} • {p.fabric}
+                          {[p.fit, p.fabric].filter(Boolean).join(' • ')}
                         </p>
                       </header>
                     </div>
 
-                    {/* Footer Actions */}
                     <footer className="px-5 pb-5 pt-3 grid grid-cols-2 gap-2">
                       <button
                         onClick={() => {
                           onSelectProduct(p);
-                          onNavigate('product-details');
+                          onNavigate('product-details', { productId: p.id });
                         }}
                         className="py-2.5 px-3 rounded-full border border-outline text-on-surface text-center font-label text-label-sm uppercase hover:border-athletic-red hover:text-athletic-red transition-colors"
                       >
@@ -337,7 +421,7 @@ export default function CatalogPage({
                         onClick={() => onNavigate('customizer')}
                         className="py-2.5 px-3 rounded-full bg-primary text-on-primary text-center font-label text-label-sm uppercase hover:bg-dark-red transition-colors shadow-sm"
                       >
-                        {p.action || '3D Customize'}
+                        Customize 3D
                       </button>
                     </footer>
                   </article>
@@ -348,28 +432,39 @@ export default function CatalogPage({
         </div>
       </section>
 
-      {/* Mobile Filter Drawer */}
       {mobileFilterOpen && (
         <div className="fixed inset-0 z-50 bg-primary-black/80 flex justify-end backdrop-blur-sm animate-fadeIn">
-          <div className="w-80 max-w-full bg-surface border-l border-outline h-full p-6 flex flex-col justify-between">
+          <div className="w-80 max-w-full bg-surface border-l border-outline h-full p-6 flex flex-col justify-between overflow-y-auto">
             <div>
               <div className="flex items-center justify-between border-b border-outline pb-4 mb-4">
                 <h3 className="font-headline text-headline-sm uppercase text-on-surface">Filter Products</h3>
                 <button onClick={() => setMobileFilterOpen(false)} className="material-symbols-outlined text-lg">close</button>
               </div>
 
-              <div className="space-y-4">
-                <p className="font-label text-xs uppercase tracking-wider text-on-surface-variant">Sport Categories</p>
-                {CATEGORY_TREE.map((c) => (
+              <div className="space-y-2">
+                <p className="font-label text-xs uppercase tracking-wider text-on-surface-variant mb-2">Sport Categories</p>
+                <button
+                  onClick={() => {
+                    handleSelectSport('All Sports');
+                    setMobileFilterOpen(false);
+                  }}
+                  className={`block w-full text-left py-2 px-3 rounded-xl text-sm font-label uppercase ${
+                    selectedSport === 'All Sports' ? 'bg-athletic-red text-pure-white' : 'hover:bg-surface-container-low'
+                  }`}
+                >
+                  All Sports
+                </button>
+                {categories.map((c) => (
                   <button
                     key={c.id}
                     onClick={() => {
-                      setSelectedSport(c.name);
-                      setSelectedCategory(c.name);
+                      handleSelectSport(c.name);
                       setMobileFilterOpen(false);
                     }}
                     className={`block w-full text-left py-2 px-3 rounded-xl text-sm font-label uppercase ${
-                      selectedSport.toLowerCase() === c.name.toLowerCase() ? 'bg-athletic-red text-pure-white' : 'hover:bg-surface-container-low'
+                      selectedSport.toLowerCase() === c.name.toLowerCase()
+                        ? 'bg-athletic-red text-pure-white'
+                        : 'hover:bg-surface-container-low'
                     }`}
                   >
                     {c.name}
@@ -380,7 +475,7 @@ export default function CatalogPage({
 
             <button
               onClick={() => setMobileFilterOpen(false)}
-              className="w-full py-3 rounded-full bg-primary text-on-primary font-label text-label-md uppercase text-center"
+              className="mt-6 w-full py-3 rounded-full bg-primary text-on-primary font-label text-label-md uppercase text-center"
             >
               Apply Filters
             </button>

@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
 
-export default function Footer({ onNavigate }) {
+export default function Footer({ onNavigate, categories = [], settings = {} }) {
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
+
+  const waDigits = String(settings.whatsapp || settings.phone || '').replace(/[^\d]/g, '');
+  const waHref = waDigits ? `https://wa.me/${waDigits}` : '#';
 
   const handleNewsletter = (e) => {
     e.preventDefault();
@@ -21,7 +24,7 @@ export default function Footer({ onNavigate }) {
           <div className="flex items-center gap-3">
             <img
               src="/images/snowtop-logo-white.png"
-              alt="Snowtop Sports"
+              alt={settings.site_name || 'Snowtop Sports'}
               className="h-12 w-auto object-contain shrink-0"
             />
             <span className="font-display text-headline-sm uppercase tracking-wider text-on-surface-dark">
@@ -30,21 +33,21 @@ export default function Footer({ onNavigate }) {
           </div>
 
           <p className="font-body text-body-md text-on-surface-dark-variant max-w-sm">
-            Custom sportswear manufacturer specializing in sublimated teamwear, 7v7 football uniforms, compression apparel, and complete team kits.
+            {settings.about_text || ''}
           </p>
 
           <form onSubmit={handleNewsletter} className="mt-2 flex items-center gap-2 max-w-sm">
-            <input 
-              type="email" 
-              required 
+            <input
+              type="email"
+              required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="Enter email for kit drops" 
-              aria-label="Email address for newsletter" 
+              placeholder="Enter email for kit drops"
+              aria-label="Email address for newsletter"
               className="flex-1 px-3.5 py-2.5 rounded-2xl bg-surface-dark-elevated border border-outline-dark text-body-md text-on-surface-dark placeholder:text-on-surface-dark-variant focus:border-athletic-red focus:outline-none"
             />
-            <button 
-              type="submit" 
+            <button
+              type="submit"
               className="px-5 py-2.5 rounded-2xl bg-primary text-on-primary font-label text-label-lg uppercase hover:bg-dark-red transition-colors duration-state-change whitespace-nowrap"
             >
               JOIN
@@ -99,36 +102,16 @@ export default function Footer({ onNavigate }) {
         <div className="lg:col-span-2">
           <h3 className="font-label text-label-md uppercase tracking-widest text-on-surface-dark mb-4">Shop Categories</h3>
           <ul className="flex flex-col gap-2.5 font-body text-body-md text-on-surface-dark-variant">
-            <li>
-              <button onClick={() => onNavigate('catalog', '7v7 Football')} className="hover:text-athletic-red transition-colors text-left">
-                7v7 Football
-              </button>
-            </li>
-            <li>
-              <button onClick={() => onNavigate('catalog', 'Basketball')} className="hover:text-athletic-red transition-colors text-left">
-                Basketball
-              </button>
-            </li>
-            <li>
-              <button onClick={() => onNavigate('catalog', 'Soccer')} className="hover:text-athletic-red transition-colors text-left">
-                Soccer
-              </button>
-            </li>
-            <li>
-              <button onClick={() => onNavigate('catalog', 'Baseball & Softball')} className="hover:text-athletic-red transition-colors text-left">
-                Baseball
-              </button>
-            </li>
-            <li>
-              <button onClick={() => onNavigate('catalog', 'Compression Gear')} className="hover:text-athletic-red transition-colors text-left">
-                Compression Gear
-              </button>
-            </li>
-            <li>
-              <button onClick={() => onNavigate('catalog', 'Track & Field')} className="hover:text-athletic-red transition-colors text-left">
-                Track &amp; Field
-              </button>
-            </li>
+            {categories.slice(0, 6).map((cat) => (
+              <li key={cat.id || cat.name}>
+                <button
+                  onClick={() => onNavigate('catalog', { category: cat.name })}
+                  className="hover:text-athletic-red transition-colors text-left"
+                >
+                  {cat.name}
+                </button>
+              </li>
+            ))}
           </ul>
         </div>
 
@@ -137,19 +120,21 @@ export default function Footer({ onNavigate }) {
           <div>
             <h3 className="font-label text-label-md uppercase tracking-widest text-on-surface-dark mb-4">Contact</h3>
             <ul className="flex flex-col gap-2.5 font-body text-body-md text-on-surface-dark-variant">
-              <li>
-                <a 
-                  href="https://wa.me/923040999605" 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
-                  className="inline-flex items-center gap-1.5 text-whatsapp-green hover:underline font-mono text-body-sm tabular-nums"
-                >
-                  <span className="material-symbols-outlined text-title-md" aria-hidden="true">chat</span>
-                  <span>+92 304 0999605</span>
-                </a>
-              </li>
-              <li className="break-all">orders@snowtopsports.com</li>
-              <li>Mon–Sat · 9:00 AM – 7:00 PM</li>
+              {settings.whatsapp && (
+                <li>
+                  <a
+                    href={waHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-whatsapp-green hover:underline font-mono text-body-sm tabular-nums"
+                  >
+                    <span className="material-symbols-outlined text-title-md" aria-hidden="true">chat</span>
+                    <span>{settings.whatsapp}</span>
+                  </a>
+                </li>
+              )}
+              {settings.email && <li className="break-all">{settings.email}</li>}
+              {settings.working_hours_weekday && <li>{settings.working_hours_weekday}</li>}
               <li>
                 <button onClick={() => onNavigate('contact')} className="text-athletic-red hover:underline text-left">
                   Team Quote Form
@@ -161,10 +146,10 @@ export default function Footer({ onNavigate }) {
           <div>
             <h3 className="font-label text-label-md uppercase tracking-widest text-on-surface-dark mb-4">Factory Info</h3>
             <ul className="flex flex-col gap-2.5 font-body text-body-md text-on-surface-dark-variant">
-              <li>Factory Direct</li>
-              <li>Custom Teamwear</li>
-              <li>7–10 Day Production</li>
-              <li>International Orders</li>
+              <li>{settings.factory_badge || 'Factory Direct'}</li>
+              <li>{settings.address || 'Custom Teamwear'}</li>
+              <li>{settings.turnaround_badge ? `${settings.turnaround_badge} Production` : 'Custom Turnaround'}</li>
+              <li>{settings.dispatch_info || 'International Orders'}</li>
             </ul>
           </div>
         </div>
@@ -172,21 +157,23 @@ export default function Footer({ onNavigate }) {
 
       {/* Copyright Bar */}
       <div className="border-t border-outline-dark py-5 px-4 md:px-6 max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-body-sm text-on-surface-dark-variant">
-        <p>© 2026 Snowtop Sports. All rights reserved.</p>
+        <p>{settings.copyright_text || `© ${new Date().getFullYear()} ${settings.site_name || 'Snowtop Sports'}.`}</p>
         <p className="font-label text-label-sm uppercase tracking-wider text-athletic-red">CUSTOM SUBLIMATED TEAMWEAR</p>
       </div>
 
       {/* Floating WhatsApp Action Pill */}
-      <a 
-        href="https://wa.me/923040999605?text=Hello%20Snowtop%20Sports%20Team!%20I%20would%20like%20to%20inquire%20about%20a%20custom%20teamwear%20order." 
-        target="_blank" 
-        rel="noopener noreferrer"
-        aria-label="Direct WhatsApp Factory Chat"
-        className="fixed bottom-3.5 right-3.5 sm:bottom-5 sm:right-5 z-40 inline-flex items-center gap-2 px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-full bg-[#25D366] text-black font-label text-xs uppercase font-bold tracking-wider shadow-2xl hover:scale-105 transition-all opacity-90 hover:opacity-100"
-      >
-        <span className="material-symbols-outlined text-lg">chat</span>
-        <span className="hidden md:inline">Chat on WhatsApp</span>
-      </a>
+      {waDigits && (
+        <a
+          href={`${waHref}?text=${encodeURIComponent(`Hello ${settings.site_name || 'Snowtop Sports'} Team! I would like to inquire about a custom teamwear order.`)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Direct WhatsApp Factory Chat"
+          className="fixed bottom-3.5 right-3.5 sm:bottom-5 sm:right-5 z-40 inline-flex items-center gap-2 px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-full bg-[#25D366] text-black font-label text-xs uppercase font-bold tracking-wider shadow-2xl hover:scale-105 transition-all opacity-90 hover:opacity-100"
+        >
+          <span className="material-symbols-outlined text-lg">chat</span>
+          <span className="hidden md:inline">Chat on WhatsApp</span>
+        </a>
+      )}
     </footer>
   );
 }

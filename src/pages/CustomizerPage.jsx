@@ -1,6 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { Api } from '../lib/api';
+import { compressImageToDataUrl } from '../lib/imageCompression';
 
-export default function CustomizerPage({ onNavigate, edition = 'standard' }) {
+export default function CustomizerPage({ products = [], settings = {}, edition = 'standard' }) {
   // 3D Viewport State
   const [camAngle, setCamAngle] = useState(0);
   const [zoomLevel, setZoomLevel] = useState(1);
@@ -22,26 +24,40 @@ export default function CustomizerPage({ onNavigate, edition = 'standard' }) {
   // File Upload
   const [uploadedLogo, setUploadedLogo] = useState(null);
   const [uploadedFileName, setUploadedFileName] = useState('');
+  const [uploadingLogo, setUploadingLogo] = useState(false);
 
   // Form Fields
   const [custName, setCustName] = useState('');
   const [custContact, setCustContact] = useState('');
-  const [custProduct, setCustProduct] = useState('Apex 7v7 Jersey');
+  const [custProduct, setCustProduct] = useState(products[0]?.name || 'Custom Team Kit');
   const [custQty, setCustQty] = useState(20);
   const [custMessage, setCustMessage] = useState('');
-  const [formSubmitted, setFormSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
+  const [submittedRequest, setSubmittedRequest] = useState(null);
+
+  useEffect(() => {
+    if (products.length > 0 && (!custProduct || custProduct === 'Custom Team Kit')) {
+      setCustProduct(products[0].name);
+    }
+  }, [products, custProduct]);
 
   const isBackView = camAngle >= 90 && camAngle <= 270;
 
-  const handleFileUpload = (e) => {
+  const handleFileUpload = async (e) => {
     const file = e.target.files?.[0];
-    if (file) {
-      setUploadedFileName(file.name);
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        setUploadedLogo(event.target.result);
-      };
-      reader.readAsDataURL(file);
+    if (!file) return;
+    setUploadingLogo(true);
+    setSubmitError('');
+    try {
+      const compressed = await compressImageToDataUrl(file, { maxDim: 800, quality: 0.82 });
+      const res = await Api.uploadImage(file.name, compressed);
+      setUploadedFileName(res.filename || file.name);
+      setUploadedLogo(res.url || compressed);
+    } catch (err) {
+      setSubmitError(err.message || 'Logo upload failed.');
+    } finally {
+      setUploadingLogo(false);
     }
   };
 
@@ -50,10 +66,33 @@ export default function CustomizerPage({ onNavigate, edition = 'standard' }) {
     setUploadedFileName('');
   };
 
-  const handleSubmitQuote = (e) => {
+  const handleSubmitQuote = async (e) => {
     e.preventDefault();
-    setFormSubmitted(true);
+    setSubmitting(true);
+    setSubmitError('');
+    try {
+      const saved = await Api.submitArtworkQuote({
+        customer_name: custName,
+        contact_info: custContact,
+        product_name: custProduct,
+        qty: custQty,
+        team_name: teamName,
+        player_number: playerNumber,
+        player_name: playerName,
+        colors_json: { bodyColor, sleeveColor, secondaryColor, accentColor, collarColor, textColor },
+        logo_data: uploadedLogo || '',
+        logo_filename: uploadedFileName || '',
+        notes: custMessage
+      });
+      setSubmittedRequest(saved);
+    } catch (err) {
+      setSubmitError(err.message || 'Could not save artwork request.');
+    } finally {
+      setSubmitting(false);
+    }
   };
+
+  const waDigits = String(settings.whatsapp || settings.phone || '').replace(/[^\d]/g, '');
 
   const presetColorways = [
     { name: 'Athletic Red / Black', body: '#080A0F', sleeves: '#111111', sec: '#E50914', acc: '#A80710' },
@@ -491,10 +530,11 @@ export default function CustomizerPage({ onNavigate, edition = 'standard' }) {
                       onChange={(e) => setCustProduct(e.target.value)}
                       className="rounded-xl border border-outline px-3.5 py-2.5 text-sm bg-surface-container-low focus:border-athletic-red focus:outline-none cursor-pointer"
                     >
-                      <option value="Apex 7v7 Jersey">Apex 7v7 Jersey</option>
-                      <option value="CourtStrike Uniform">CourtStrike Uniform</option>
-                      <option value="Velocity Soccer Kit">Velocity Soccer Kit</option>
-                      <option value="ThermalLock Top">ThermalLock Top</option>
+                      {products.map((p) => (
+                        <option key={p.id} value={p.name}>
+                          {p.name}
+                        </option>
+                      ))}
                       <option value="Full Custom Team Kit">Full Custom Team Kit</option>
                     </select>
                   </label>
@@ -523,34 +563,47 @@ export default function CustomizerPage({ onNavigate, edition = 'standard' }) {
                 </label>
               </div>
 
+              {submitError && (
+                <div className="p-3 rounded-xl bg-error/10 border border-error text-error text-xs font-medium">
+                  {submitError}
+                </div>
+              )}
+
               {/* Submit Actions */}
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
                 <button
                   type="submit"
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-primary text-on-primary font-label text-label-lg uppercase tracking-wider hover:bg-dark-red transition-all shadow-md"
+                  disabled={submitting || uploadingLogo}
+                  className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-primary text-on-primary font-label text-label-lg uppercase tracking-wider hover:bg-dark-red disabled:opacity-60 transition-all shadow-md"
                 >
                   <span className="material-symbols-outlined text-sm">send</span>
-                  <span>Submit for Free 3D Proof</span>
+                  <span>{submitting ? 'Saving 3D Proof...' : 'Submit for Free 3D Proof'}</span>
                 </button>
 
-                <a
-                  href={`https://wa.me/923040999605?text=Hello%20Snowtop%20Sports!%20I%20designed%20a%20jersey%20in%20the%203D%20Customizer:%20Team%20${encodeURIComponent(teamName)},%20Product:%20${encodeURIComponent(custProduct)},%20Qty:%20${custQty}.%20Please%20send%20me%20a%20proof.`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="px-6 py-3.5 rounded-full border border-whatsapp-green text-whatsapp-green font-label text-label-md uppercase tracking-wider hover:bg-whatsapp-green hover:text-black transition-all text-center flex items-center justify-center gap-1.5"
-                >
-                  <span className="material-symbols-outlined text-sm">chat</span>
-                  <span>WhatsApp Proof</span>
-                </a>
+                {waDigits && (
+                  <a
+                    href={`https://wa.me/${waDigits}?text=${encodeURIComponent(`Hello ${settings.site_name || 'Snowtop Sports'}! I designed a jersey in the 3D Customizer: Team ${teamName}, Product: ${custProduct}, Qty: ${custQty}. Please send me a proof.`)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-6 py-3.5 rounded-full border border-whatsapp-green text-whatsapp-green font-label text-label-md uppercase tracking-wider hover:bg-whatsapp-green hover:text-black transition-all text-center flex items-center justify-center gap-1.5"
+                  >
+                    <span className="material-symbols-outlined text-sm">chat</span>
+                    <span>WhatsApp Proof</span>
+                  </a>
+                )}
               </div>
 
               {/* Success Notification */}
-              {formSubmitted && (
+              {submittedRequest && (
                 <div className="p-4 rounded-2xl bg-green-500/10 border border-green-500/40 text-green-700 animate-fadeIn flex items-center gap-3">
                   <span className="material-symbols-outlined text-2xl">task_alt</span>
                   <div>
-                    <h4 className="font-headline uppercase text-sm font-bold">Request Received!</h4>
-                    <p className="text-xs">Your custom design has been queued for our 3D engineering team. You will receive a high-resolution 3D turnaround proof within 2–4 hours.</p>
+                    <h4 className="font-headline uppercase text-sm font-bold">
+                      Request Saved ({submittedRequest.request_number})!
+                    </h4>
+                    <p className="text-xs">
+                      Your 3D customizer colors, logo, and roster notes are now in our production database for {submittedRequest.customer_name}.
+                    </p>
                   </div>
                 </div>
               )}

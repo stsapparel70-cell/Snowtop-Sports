@@ -1,7 +1,30 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { CATEGORY_TREE, HERO_JERSEYS, RASHGUARD_KITS, PRODUCTS, EXPLORE_CATEGORIES, IMAGES, FACTORY_STATS, TRUST_BADGES, TESTIMONIALS } from '../data/mockData';
 
-export default function HomePage({ onNavigate, onSelectProduct, edition = 'standard' }) {
+export default function HomePage({
+  onNavigate,
+  onSelectProduct,
+  categories = [],
+  products = [],
+  heroCards = [],
+  runwayKits = [],
+  exploreCategories = [],
+  testimonials = [],
+  settings = {},
+  edition = 'standard'
+}) {
+  const heroList = heroCards;
+  const runwayList = runwayKits;
+  const carouselProducts = products.some((p) => p.show_in_carousel !== false)
+    ? products.filter((p) => p.show_in_carousel !== false)
+    : products;
+
+  const trustBadges = [
+    { icon: 'verified', label: settings.factory_badge || 'Custom Teamwear Manufacturer' },
+    { icon: 'view_in_ar', label: settings.proofs_badge || 'Free 3D Proofs' },
+    { icon: 'schedule', label: settings.turnaround_badge ? `${settings.turnaround_badge} Production` : '7-10 Day Production' },
+    { icon: 'fact_check', label: 'Strict Quality Control' },
+    { icon: 'public', label: settings.worldwide_shipping ? 'International Shipping' : 'Worldwide Delivery' }
+  ];
   // 3D Carousel State
   const [heroIndex, setHeroIndex] = useState(0);
   const [isBackView, setIsBackView] = useState(false);
@@ -50,9 +73,24 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
   const isGearAutoPlayRef = useRef(true);
   const isGearHoveredRef = useRef(false);
 
-  const totalHero = HERO_JERSEYS.length;
-  const activeHero = HERO_JERSEYS[heroIndex] || HERO_JERSEYS[0];
-  const activeRashguard = RASHGUARD_KITS[rgCenterIdx] || RASHGUARD_KITS[1];
+  const totalHero = heroList.length;
+  const safeHeroIdx = totalHero > 0 ? heroIndex % totalHero : 0;
+  const activeHero = heroList[safeHeroIdx] || { name: '', tag: '', front_img: '', back_img: '' };
+
+  const totalRunway = runwayList.length;
+  const safeRunwayIdx = totalRunway > 0 ? rgCenterIdx % totalRunway : 0;
+  const activeRashguard = runwayList[safeRunwayIdx] || {
+    pill_label: '',
+    swatch_bg: '#E50914',
+    title: '',
+    description: '',
+    fabric: '',
+    color: '',
+    image: '',
+    alt_text: ''
+  };
+  const runwayListRef = useRef(runwayList);
+  runwayListRef.current = runwayList;
 
   useEffect(() => {
     rgPausedRef.current = rgPaused;
@@ -61,7 +99,8 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
   const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
   const rotateToKit = (targetIdx) => {
-    const total = RASHGUARD_KITS.length;
+    const total = runwayListRef.current.length;
+    if (!total) return;
     if (targetIdx === rgCenterRef.current && !manualAnimRef.current) return;
 
     const prefersReduced =
@@ -95,9 +134,12 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
     };
   };
 
-  // Infinite Sequential 3D Athlete Runway Conveyor (60fps RAF Driven, matching Stitch)
+  // Infinite Sequential 3D Athlete Runway Conveyor (60fps RAF Driven)
   useEffect(() => {
-    const total = RASHGUARD_KITS.length;
+    const list = runwayListRef.current;
+    const total = list.length;
+    if (!total) return undefined;
+
     const PAUSE_MS = 1400;
     const SLIDE_MS = 950;
     const STEP_MS = PAUSE_MS + SLIDE_MS;
@@ -105,16 +147,20 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // Preload runway athlete cutouts
-    RASHGUARD_KITS.forEach((kit) => {
-      const preload = new Image();
-      preload.src = kit.image;
+    list.forEach((kit) => {
+      if (kit.image) {
+        const preload = new Image();
+        preload.src = kit.image;
+      }
     });
 
     const assignSlotImages = (floorStep) => {
+      const currentList = runwayListRef.current;
+      const curTotal = currentList.length;
+      if (!curTotal) return;
       RUNWAY_SLOTS.forEach((relOffset, slotIdx) => {
-        const kitIdx = ((floorStep + relOffset) % total + total) % total;
-        const kit = RASHGUARD_KITS[kitIdx];
+        const kitIdx = ((floorStep + relOffset) % curTotal + curTotal) % curTotal;
+        const kit = currentList[kitIdx];
         const slotEl = slotRefs.current[slotIdx];
         const imgEl = slotImgRefs.current[slotIdx];
         if (slotEl) {
@@ -123,13 +169,15 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
         }
         if (imgEl && imgEl.dataset.idx !== String(kitIdx)) {
           imgEl.src = kit.image;
-          imgEl.alt = kit.alt;
+          imgEl.alt = kit.alt_text || kit.title;
           imgEl.dataset.idx = String(kitIdx);
         }
       });
     };
 
     const renderRunwayFrame = (stepFloat) => {
+      const curTotal = runwayListRef.current.length;
+      if (!curTotal) return;
       const floorStep = Math.floor(stepFloat);
       const frac = stepFloat - floorStep;
       const stageEl = runwayStageRef.current;
@@ -167,7 +215,7 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
       });
 
       if (!manualAnimRef.current) {
-        const activeIdx = ((floorStep + (frac > 0.5 ? 1 : 0)) % total + total) % total;
+        const activeIdx = ((floorStep + (frac > 0.5 ? 1 : 0)) % curTotal + curTotal) % curTotal;
         if (activeIdx !== rgCenterRef.current) {
           rgCenterRef.current = activeIdx;
           setRgCenterIdx(activeIdx);
@@ -177,12 +225,15 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
 
     renderRunwayRef.current = renderRunwayFrame;
     lastFloorRef.current = -999;
+    stepFloatRef.current = Math.min(1, total - 1);
+    rgCenterRef.current = Math.min(1, total - 1);
+    setRgCenterIdx(rgCenterRef.current);
     renderRunwayFrame(stepFloatRef.current);
 
     const handleResize = () => renderRunwayFrame(stepFloatRef.current);
     window.addEventListener('resize', handleResize);
 
-    if (prefersReduced) {
+    if (prefersReduced || total <= 1) {
       return () => window.removeEventListener('resize', handleResize);
     }
 
@@ -235,11 +286,11 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
       window.removeEventListener('resize', handleResize);
       if (rafId) cancelAnimationFrame(rafId);
     };
-  }, []);
+  }, [totalRunway]);
 
   // Auto-advance hero 3D carousel cards continuously one after another
   useEffect(() => {
-    if (!isAutoPlayEnabled || isBackView) return;
+    if (!isAutoPlayEnabled || isBackView || totalHero <= 1) return undefined;
     const timer = setInterval(() => {
       setHeroIndex((prev) => (prev + 1) % totalHero);
     }, 2400);
@@ -256,10 +307,11 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
 
   // Continuous 60fps right-to-left marquee across Sport Categories
   useEffect(() => {
+    if (!categories.length) return undefined;
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) return;
+    if (prefersReduced) return undefined;
 
     const CAT_SPEED_PX = 48;
     let prevNow = performance.now();
@@ -271,7 +323,7 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
       const trackEl = catTrackRef.current;
 
       if (trackEl) {
-        const firstClone = trackEl.children[CATEGORY_TREE.length];
+        const firstClone = trackEl.children[categories.length];
         const cycleSpan = firstClone ? firstClone.offsetLeft : trackEl.scrollWidth / 3;
         if (cycleSpan > 0 && !isCatHoveredRef.current && !activeSportRef.current) {
           let nextX = catXRef.current + (dt / 1000) * CAT_SPEED_PX;
@@ -288,14 +340,15 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
     };
-  }, []);
+  }, [categories.length]);
 
-  // Continuous 60fps inline horizontal marquee across all 20 Our Products cards
+  // Continuous 60fps inline horizontal marquee across Our Products cards
   useEffect(() => {
+    if (!carouselProducts.length) return undefined;
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) return;
+    if (prefersReduced) return undefined;
 
     const SPEED_PX_PER_SEC = 58;
     let prevNow = performance.now();
@@ -307,7 +360,7 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
       const trackEl = gearTrackRef.current;
 
       if (trackEl) {
-        const firstClone = trackEl.children[PRODUCTS.length];
+        const firstClone = trackEl.children[carouselProducts.length];
         const halfWidth = firstClone ? firstClone.offsetLeft : (trackEl.scrollWidth + 20) / 2;
         if (halfWidth > 0) {
           if (gearManualRef.current) {
@@ -334,7 +387,7 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
     };
-  }, []);
+  }, [carouselProducts.length]);
 
   const shiftGearInline = (direction) => {
     const cardStep = typeof window !== 'undefined' && window.innerWidth < 640 ? 280 : 310;
@@ -347,16 +400,18 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
   };
 
   const handlePrevHero = () => {
+    if (!totalHero) return;
     setIsBackView(false);
     setHeroIndex((prev) => (prev - 1 + totalHero) % totalHero);
   };
 
   const handleNextHero = () => {
+    if (!totalHero) return;
     setIsBackView(false);
     setHeroIndex((prev) => (prev + 1) % totalHero);
   };
 
-  const activeCategory = CATEGORY_TREE.find(c => c.id === activeSportId);
+  const activeCategory = categories.find((c) => c.id === activeSportId);
 
   return (
     <div className="flex-1">
@@ -406,16 +461,24 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
 
             <div className="pt-4 grid grid-cols-3 gap-3 sm:gap-6 border-t border-outline-dark w-full max-w-lg">
               <div>
-                <p className="font-mono text-title-md sm:text-title-lg tabular-nums text-on-surface-dark">7–10 DAYS</p>
+                <p className="font-mono text-title-md sm:text-title-lg tabular-nums text-on-surface-dark">
+                  {settings.turnaround_badge || '7-10 DAYS'}
+                </p>
                 <p className="font-body text-body-sm text-on-surface-dark-variant">Turnaround</p>
               </div>
               <div>
-                <p className="font-mono text-title-md sm:text-title-lg tabular-nums text-on-surface-dark">FREE 3D</p>
+                <p className="font-mono text-title-md sm:text-title-lg tabular-nums text-on-surface-dark">
+                  {settings.proofs_badge || 'FREE 3D'}
+                </p>
                 <p className="font-body text-body-sm text-on-surface-dark-variant">Uniform Proofs</p>
               </div>
               <div>
-                <p className="font-mono text-title-md sm:text-title-lg tabular-nums text-on-surface-dark">10+ KITS</p>
-                <p className="font-body text-body-sm text-on-surface-dark-variant">Factory Direct</p>
+                <p className="font-mono text-title-md sm:text-title-lg tabular-nums text-on-surface-dark">
+                  {settings.min_order_badge || '10+ KITS'}
+                </p>
+                <p className="font-body text-body-sm text-on-surface-dark-variant">
+                  {settings.factory_badge || 'Factory Direct'}
+                </p>
               </div>
             </div>
           </div>
@@ -435,8 +498,8 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
                   {/* Subtle Stadium Floor Reflection Ellipse */}
                   <div className="absolute bottom-2 left-1/2 -translate-x-1/2 w-48 sm:w-56 h-6 rounded-full bg-athletic-red/25 blur-xl pointer-events-none"></div>
 
-                  {HERO_JERSEYS.map((item, idx) => {
-                    const offset = (idx - heroIndex + totalHero) % totalHero;
+                  {heroList.map((item, idx) => {
+                    const offset = (idx - safeHeroIdx + totalHero) % totalHero;
                     let transformStyle = '';
                     let zClass = '';
                     let opacityClass = '';
@@ -467,7 +530,7 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
 
                     const isActive = offset === 0;
                     const isFlippedActive = isActive && isBackView;
-                    const imgSrc = isFlippedActive ? item.backImg : item.frontImg;
+                    const imgSrc = isFlippedActive ? (item.back_img || item.front_img) : item.front_img;
 
                     return (
                       <button
@@ -566,7 +629,7 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
                         {activeHero.name} ({isBackView ? 'Back' : 'Front'})
                       </span>
                       <div className="flex items-center gap-1.5">
-                        {HERO_JERSEYS.map((_, dotIdx) => (
+                        {heroList.map((_, dotIdx) => (
                           <button
                             key={dotIdx}
                             type="button"
@@ -576,7 +639,7 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
                             }}
                             aria-label={`Slide ${dotIdx + 1}`}
                             className={`h-1.5 rounded-full transition-all duration-300 ${
-                              heroIndex === dotIdx ? 'w-6 bg-athletic-red shadow-[0_0_8px_rgba(229,9,20,0.8)]' : 'w-2 bg-white/25 hover:bg-white/50'
+                              safeHeroIdx === dotIdx ? 'w-6 bg-athletic-red shadow-[0_0_8px_rgba(229,9,20,0.8)]' : 'w-2 bg-white/25 hover:bg-white/50'
                             }`}
                           />
                         ))}
@@ -641,9 +704,9 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
             aria-label="Sport categories"
             className="flex flex-nowrap items-center gap-3 will-change-transform"
           >
-            {[...CATEGORY_TREE, ...CATEGORY_TREE, ...CATEGORY_TREE].map((cat, idx) => {
+            {(categories.length > 0 ? [...categories, ...categories, ...categories] : []).map((cat, idx) => {
               const isActive = cat.id === activeSportId;
-              const copyIdx = Math.floor(idx / CATEGORY_TREE.length);
+              const copyIdx = Math.floor(idx / Math.max(1, categories.length));
               return (
                 <button
                   key={`${cat.id}-set${copyIdx}`}
@@ -658,7 +721,9 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
                       : 'bg-surface-dark-elevated text-on-surface-dark border-outline-dark hover:border-athletic-red'
                   }`}
                 >
-                  <img src={cat.image} alt="" className="w-6 h-6 rounded-full object-cover border border-primary-black/40 shrink-0" />
+                  {cat.image && (
+                    <img src={cat.image} alt="" className="w-6 h-6 rounded-full object-cover border border-primary-black/40 shrink-0" />
+                  )}
                   <span>{cat.name}</span>
                   <span className="material-symbols-outlined text-title-sm shrink-0" aria-hidden="true">
                     {isActive ? 'expand_less' : 'expand_more'}
@@ -675,21 +740,23 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
             <div className="mt-4 rounded-3xl border border-outline-dark bg-surface-dark-elevated p-5 md:p-6 animate-fadeIn">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 mb-4 border-b border-outline-dark">
                 <div className="flex items-center gap-4">
-                  <img 
-                    src={activeCategory.image} 
-                    alt={activeCategory.name} 
-                    className="w-16 h-16 rounded-2xl object-cover border border-outline-dark shrink-0" 
-                  />
+                  {activeCategory.image && (
+                    <img 
+                      src={activeCategory.image} 
+                      alt={activeCategory.name} 
+                      className="w-16 h-16 rounded-2xl object-cover border border-outline-dark shrink-0" 
+                    />
+                  )}
                   <div>
                     <p className="font-label text-label-sm uppercase tracking-widest text-primary-container">SUBCATEGORIES</p>
                     <h3 className="font-headline text-headline-sm uppercase text-on-surface-dark">{activeCategory.name}</h3>
-                    <p className="font-body text-body-sm text-on-surface-dark-variant">{activeCategory.caption}</p>
+                    <p className="font-body text-body-sm text-on-surface-dark-variant">{activeCategory.caption || activeCategory.description}</p>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-3">
                   <button 
-                    onClick={() => onNavigate('catalog', activeCategory.name)}
+                    onClick={() => onNavigate('catalog', { category: activeCategory.name })}
                     className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary text-on-primary font-label text-label-md uppercase hover:bg-dark-red transition-colors duration-state-change"
                   >
                     <span>Explore Category</span>
@@ -707,20 +774,23 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                {activeCategory.subcategories.map((sub, sIdx) => (
-                  <button
-                    key={sIdx}
-                    onClick={() => onNavigate('catalog', activeCategory.name)}
-                    className="group flex items-center justify-between p-3.5 rounded-2xl bg-surface-dark border border-outline-dark hover:border-athletic-red transition-colors text-left"
-                  >
-                    <span className="font-label text-label-md uppercase text-on-surface-dark group-hover:text-athletic-red transition-colors">
-                      {sub}
-                    </span>
-                    <span className="material-symbols-outlined text-on-surface-dark-variant group-hover:text-athletic-red group-hover:translate-x-1 transition-all">
-                      arrow_forward
-                    </span>
-                  </button>
-                ))}
+                {(activeCategory.subcategories || []).map((sub, sIdx) => {
+                  const subName = typeof sub === 'string' ? sub : sub.name;
+                  return (
+                    <button
+                      key={sub.id || sIdx}
+                      onClick={() => onNavigate('catalog', { category: activeCategory.name, subcategory: subName })}
+                      className="group flex items-center justify-between p-3.5 rounded-2xl bg-surface-dark border border-outline-dark hover:border-athletic-red transition-colors text-left"
+                    >
+                      <span className="font-label text-label-md uppercase text-on-surface-dark group-hover:text-athletic-red transition-colors">
+                        {subName}
+                      </span>
+                      <span className="material-symbols-outlined text-on-surface-dark-variant group-hover:text-athletic-red group-hover:translate-x-1 transition-all">
+                        arrow_forward
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -764,9 +834,9 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
                 id="runway-flow-stage"
                 className="runway-perspective relative z-20 isolate w-full h-[320px] sm:h-[550px] flex items-end justify-center"
               >
-                {RUNWAY_SLOTS.map((offset, slotIdx) => {
-                  const initialIdx = ((1 + offset) % RASHGUARD_KITS.length + RASHGUARD_KITS.length) % RASHGUARD_KITS.length;
-                  const initialKit = RASHGUARD_KITS[initialIdx];
+                {runwayList.length > 0 && RUNWAY_SLOTS.map((offset, slotIdx) => {
+                  const initialIdx = ((1 + offset) % runwayList.length + runwayList.length) % runwayList.length;
+                  const initialKit = runwayList[initialIdx] || runwayList[0];
                   return (
                     <button
                       key={slotIdx}
@@ -787,7 +857,7 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
                           slotImgRefs.current[slotIdx] = el;
                         }}
                         src={initialKit.image}
-                        alt={initialKit.alt}
+                        alt={initialKit.alt_text || initialKit.title}
                         data-idx={String(initialIdx)}
                         className="h-full w-auto object-contain drop-shadow-2xl pointer-events-none select-none"
                       />
@@ -808,14 +878,14 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
 
               {/* Runway Position Indicators */}
               <div className="relative z-20 flex items-center justify-center gap-3 pt-2">
-                {RASHGUARD_KITS.map((kit, idx) => (
+                {runwayList.map((kit, idx) => (
                   <button
-                    key={kit.id}
+                    key={kit.id || idx}
                     type="button"
                     onClick={() => rotateToKit(idx)}
-                    aria-label={`Show ${kit.pillLabel}`}
+                    aria-label={`Show ${kit.pill_label}`}
                     className={`rashguard-dot h-1.5 rounded-full transition-all duration-300 ${
-                      idx === rgCenterIdx ? 'w-9 bg-athletic-red' : 'w-3 bg-outline-dark hover:bg-on-surface-dark-variant'
+                      idx === safeRunwayIdx ? 'w-9 bg-athletic-red' : 'w-3 bg-outline-dark hover:bg-on-surface-dark-variant'
                     }`}
                   />
                 ))}
@@ -834,7 +904,7 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
                   7V7 ARENA SERIES
                 </span>
                 <span className="font-mono text-label-md tracking-widest text-on-surface-dark-variant tabular-nums">
-                  0{rgCenterIdx + 1} / 03
+                  {String(safeRunwayIdx + 1).padStart(2, '0')} / {String(Math.max(1, runwayList.length)).padStart(2, '0')}
                 </span>
               </div>
 
@@ -843,11 +913,11 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
                   {activeRashguard.title}
                 </h2>
                 <p className="font-body text-body-lg text-on-surface-dark-variant mt-3 text-pretty">
-                  {activeRashguard.desc}
+                  {activeRashguard.description}
                 </p>
               </div>
 
-              {/* Three Colorway Selectors */}
+              {/* Colorway Selectors */}
               <div className="flex flex-col gap-2.5">
                 <span className="font-label text-label-sm uppercase tracking-widest text-on-surface-dark-variant">
                   Colorway
@@ -859,11 +929,11 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
                   onMouseEnter={() => setRgPaused(true)}
                   onMouseLeave={() => setRgPaused(false)}
                 >
-                  {RASHGUARD_KITS.map((kit, idx) => {
-                    const isSelected = idx === rgCenterIdx;
+                  {runwayList.map((kit, idx) => {
+                    const isSelected = idx === safeRunwayIdx;
                     return (
                       <button
-                        key={kit.id}
+                        key={kit.id || idx}
                         type="button"
                         onClick={() => rotateToKit(idx)}
                         className={`rashguard-pill inline-flex items-center gap-2 px-3.5 py-2 rounded-full font-label text-label-sm uppercase tracking-wider transition-all duration-state-change ${
@@ -876,10 +946,10 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
                           className={`w-3.5 h-3.5 rounded-full ${
                             isSelected ? 'ring-2 ring-pure-white' : 'ring-1 ring-pure-white/40'
                           }`}
-                          style={{ backgroundColor: kit.swatchBg }}
+                          style={{ backgroundColor: kit.swatch_bg }}
                           aria-hidden="true"
                         ></span>
-                        <span>{kit.pillLabel}</span>
+                        <span>{kit.pill_label}</span>
                       </button>
                     );
                   })}
@@ -926,7 +996,7 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
               <div className="pt-2">
                 <button
                   type="button"
-                  onClick={() => onNavigate('catalog', '7v7 Football')}
+                  onClick={() => onNavigate('catalog', { category: categories[0]?.name || '7v7 Football' })}
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full bg-primary text-on-primary font-label text-label-lg uppercase tracking-wider hover:bg-dark-red transition-colors duration-state-change"
                   style={{ boxShadow: '0 12px 32px rgba(229,9,20,0.40)' }}
                 >
@@ -978,13 +1048,13 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
           </div>
         </div>
 
-        {/* 20 Product Cards Moving Automatically Inline (Full-Bleed Edge-to-Edge) */}
+        {/* Product Cards Moving Automatically Inline (Full-Bleed Edge-to-Edge) */}
         <div className="w-full overflow-hidden py-8 -my-8">
           <div ref={gearTrackRef} className="flex flex-nowrap items-stretch gap-5 will-change-transform">
-            {[...PRODUCTS, ...PRODUCTS].map((p, idx) => (
+            {(carouselProducts.length > 0 ? [...carouselProducts, ...carouselProducts] : []).map((p, idx) => (
               <article
-                key={`${p.id}-${idx < PRODUCTS.length ? 'a' : 'b'}`}
-                data-product-card={idx < PRODUCTS.length ? 'primary' : 'clone'}
+                key={`${p.id}-${idx < carouselProducts.length ? 'a' : 'b'}`}
+                data-product-card={idx < carouselProducts.length ? 'primary' : 'clone'}
                 onMouseEnter={() => {
                   isGearHoveredRef.current = true;
                 }}
@@ -1001,15 +1071,17 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
                     background: 'radial-gradient(circle at 50% 42%, rgba(229,9,20,0.12) 0%, rgba(5,6,9,0) 68%)'
                   }}
                 ></div>
-                <img
-                  src={p.image}
-                  alt={p.name}
-                  className="absolute inset-0 w-full h-full object-contain object-center px-3 pt-2 pb-16 transition-transform duration-500 group-hover:scale-[1.03]"
-                  style={{
-                    WebkitMaskImage: 'radial-gradient(ellipse 92% 90% at 50% 45%, black 65%, transparent 100%)',
-                    maskImage: 'radial-gradient(ellipse 92% 90% at 50% 45%, black 65%, transparent 100%)'
-                  }}
-                />
+                {p.image && (
+                  <img
+                    src={p.image}
+                    alt={p.name}
+                    className="absolute inset-0 w-full h-full object-contain object-center px-3 pt-2 pb-16 transition-transform duration-500 group-hover:scale-[1.03]"
+                    style={{
+                      WebkitMaskImage: 'radial-gradient(ellipse 92% 90% at 50% 45%, black 65%, transparent 100%)',
+                      maskImage: 'radial-gradient(ellipse 92% 90% at 50% 45%, black 65%, transparent 100%)'
+                    }}
+                  />
+                )}
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5"
@@ -1029,20 +1101,20 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
                 >
                   <div className="min-w-0" style={{ textShadow: '0 2px 8px rgba(0,0,0,0.85)' }}>
                     <p className="font-label text-label-sm uppercase tracking-wider text-primary-container truncate">
-                      {p.category}
+                      {p.subcategory ? `${p.category} · ${p.subcategory}` : p.category}
                     </p>
                     <h3 className="font-title text-title-lg text-on-surface-dark mt-0.5 leading-tight line-clamp-2">
                       {p.name}
                     </h3>
                     <p className="font-body text-body-sm text-on-surface-dark-variant mt-1">
-                      Custom Sublimated
+                      {p.badge || 'Custom Sublimated'}
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => {
                       if (onSelectProduct) onSelectProduct(p);
-                      onNavigate('product-details');
+                      onNavigate('product-details', { productId: p.id });
                     }}
                     aria-label={`Shop now for ${p.name}`}
                     className="shrink-0 inline-flex items-center justify-center px-3.5 h-9 rounded-full bg-primary hover:bg-dark-red text-on-primary border border-pure-white/20 font-label text-label-sm uppercase tracking-wider whitespace-nowrap transition-colors duration-state-change"
@@ -1114,7 +1186,7 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
 
           {/* Trust Indicators Strip */}
           <div className="mt-8 pt-6 border-t border-outline grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-            {TRUST_BADGES.map((b, idx) => (
+            {trustBadges.map((b, idx) => (
               <div key={idx} className="flex items-center gap-2 text-on-surface">
                 <span className="material-symbols-outlined text-primary text-title-md" aria-hidden="true">{b.icon}</span>
                 <span className="font-label text-label-md uppercase">{b.label}</span>
@@ -1149,11 +1221,11 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
         </div>
 
         <div id="all-categories-grid" className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5">
-          {EXPLORE_CATEGORIES.slice(0, 8).map((cat) => (
+          {exploreList.slice(0, 8).map((cat) => (
               <button
-                key={cat.code}
+                key={cat.id || cat.code}
                 type="button"
-                onClick={() => onNavigate('catalog', cat.catalogCat === 'All' ? null : cat.catalogCat)}
+                onClick={() => onNavigate('catalog', { category: !cat.catalog_cat || cat.catalog_cat === 'All' ? 'All Sports' : cat.catalog_cat })}
                 className="group relative flex flex-col rounded-sm bg-surface-dark-container border border-outline-dark hover:border-athletic-red shadow-[0_20px_42px_-10px_rgba(0,0,0,0.92),0_10px_24px_-8px_rgba(229,9,20,0.32)] -translate-y-1 hover:translate-y-0 hover:shadow-none transition-all duration-300 overflow-hidden text-left"
               >
                 <div className="relative w-full">
@@ -1231,7 +1303,7 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
                       {cat.name}
                     </h3>
                     <p className="font-body text-body-sm text-on-surface-dark-variant mt-1 truncate">
-                      {cat.desc}
+                      {cat.description}
                     </p>
                   </div>
                   <span className="w-9 h-9 rounded-sm bg-surface-dark border border-outline-dark group-hover:bg-athletic-red group-hover:border-athletic-red text-on-surface-dark flex items-center justify-center shrink-0 transition-colors duration-300">
@@ -1252,13 +1324,13 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {TESTIMONIALS.map((t, idx) => (
-              <div key={idx} className={`p-6 border border-outline ${
+            {testimonialList.map((t, idx) => (
+              <div key={t.id || idx} className={`p-6 border border-outline ${
                 edition === 'rounded-red' ? 'rounded-3xl' : 'rounded-2xl'
               } bg-surface-container-low flex flex-col justify-between shadow-sm`}>
                 <div>
                   <div className="flex items-center gap-1 text-athletic-red mb-3">
-                    {[...Array(5)].map((_, i) => (
+                    {[...Array(Math.max(1, Number(t.rating) || 5))].map((_, i) => (
                       <span key={i} className="material-symbols-outlined text-sm">star</span>
                     ))}
                   </div>
@@ -1267,7 +1339,9 @@ export default function HomePage({ onNavigate, onSelectProduct, edition = 'stand
                   </p>
                 </div>
                 <div className="pt-4 mt-4 border-t border-outline flex items-center gap-3">
-                  <img src={t.avatar} alt={t.author} className="w-10 h-10 rounded-full object-cover border border-outline" />
+                  {t.avatar && (
+                    <img src={t.avatar} alt={t.author} className="w-10 h-10 rounded-full object-cover border border-outline" />
+                  )}
                   <div>
                     <h4 className="font-title text-title-sm text-on-surface">{t.author}</h4>
                     <p className="font-body text-body-xs text-on-surface-variant">{t.role} • <span className="text-athletic-red font-semibold">{t.sport}</span></p>

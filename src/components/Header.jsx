@@ -1,13 +1,17 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { CATEGORY_TREE } from '../data/mockData';
 
 export default function Header({ 
   activePage, 
-  setActivePage, 
-  cartCount = 3, 
+  setActivePage,
+  categories = [],
+  cartCount = 0, 
   setIsCartOpen,
   selectedCategory,
   setSelectedCategory,
+  selectedSubcategory,
+  setSelectedSubcategory,
+  searchQuery = '',
+  setSearchQuery,
   edition = 'standard',
   setEdition
 }) {
@@ -15,10 +19,10 @@ export default function Header({
   const [activeCategoryIdx, setActiveCategoryIdx] = useState(0);
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
   const [expandedMobileCat, setExpandedMobileCat] = useState(null);
-  const [searchQuery, setSearchQuery] = useState('');
+  const [localSearch, setLocalSearch] = useState(searchQuery || '');
   const megaRef = useRef(null);
 
-  const activeCategory = CATEGORY_TREE[activeCategoryIdx] || CATEGORY_TREE[0];
+  const activeCategory = categories[activeCategoryIdx] || categories[0] || null;
 
   // Close mega menu on outside click
   useEffect(() => {
@@ -31,11 +35,8 @@ export default function Header({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const handleNavClick = (page, category = null) => {
-    setActivePage(page);
-    if (category) {
-      setSelectedCategory(category);
-    }
+  const handleNavClick = (page, category = null, subcategory = null) => {
+    setActivePage(page, { category, subcategory });
     setIsMegaOpen(false);
     setIsMobileDrawerOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -43,8 +44,10 @@ export default function Header({
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
-    if (searchQuery.trim()) {
-      setActivePage('catalog');
+    const q = localSearch.trim();
+    if (setSearchQuery) setSearchQuery(q);
+    if (q) {
+      setActivePage('catalog', { category: 'All Sports', subcategory: null, search: q });
       setIsMegaOpen(false);
       setIsMobileDrawerOpen(false);
     }
@@ -143,7 +146,7 @@ export default function Header({
             </button>
 
             {/* Desktop Mega Menu Panel */}
-            {isMegaOpen && (
+            {isMegaOpen && activeCategory && (
               <div 
                 className="fixed left-0 right-0 top-[110px] bg-surface-dark-container border-b border-outline-dark shadow-2xl z-40 animate-fadeIn"
                 style={{ backdropFilter: 'blur(16px)' }}
@@ -153,12 +156,12 @@ export default function Header({
                   <div className="col-span-4 border-r border-outline-dark pr-6">
                     <p className="font-label text-label-sm uppercase tracking-widest text-on-surface-dark-variant mb-3">Main Categories</p>
                     <ul className="flex flex-col gap-1">
-                      {CATEGORY_TREE.map((category, idx) => (
+                      {categories.map((category, idx) => (
                         <li key={category.id}>
                           <button
                             type="button"
                             onMouseEnter={() => setActiveCategoryIdx(idx)}
-                            onClick={() => handleNavClick('catalog', category.name)}
+                            onClick={() => handleNavClick('catalog', category.name, null)}
                             className={`w-full text-left px-3 py-2 rounded-xl font-label text-label-md uppercase transition-colors flex items-center justify-between ${
                               activeCategoryIdx === idx 
                                 ? 'bg-athletic-red text-pure-white font-bold' 
@@ -182,7 +185,7 @@ export default function Header({
                             {activeCategory.name}
                           </h3>
                           <button 
-                            onClick={() => handleNavClick('catalog', activeCategory.name)}
+                            onClick={() => handleNavClick('catalog', activeCategory.name, null)}
                             className="inline-flex items-center gap-1 font-label text-label-md uppercase text-athletic-red hover:underline"
                           >
                             <span>View All {activeCategory.name}</span>
@@ -190,16 +193,19 @@ export default function Header({
                           </button>
                         </div>
                         <ul className="grid grid-cols-2 gap-x-6 gap-y-2.5">
-                          {activeCategory.subcategories.map((sub, sIdx) => (
-                            <li key={sIdx}>
-                              <button
-                                onClick={() => handleNavClick('catalog', activeCategory.name)}
-                                className="w-full text-left font-body text-body-md text-on-surface-dark-variant hover:text-athletic-red hover:translate-x-1 transition-all py-1"
-                              >
-                                {sub}
-                              </button>
-                            </li>
-                          ))}
+                          {(activeCategory.subcategories || []).map((sub, sIdx) => {
+                            const subName = typeof sub === 'string' ? sub : sub.name;
+                            return (
+                              <li key={sub.id || sIdx}>
+                                <button
+                                  onClick={() => handleNavClick('catalog', activeCategory.name, subName)}
+                                  className="w-full text-left font-body text-body-md text-on-surface-dark-variant hover:text-athletic-red hover:translate-x-1 transition-all py-1"
+                                >
+                                  {subName}
+                                </button>
+                              </li>
+                            );
+                          })}
                         </ul>
                       </div>
                       
@@ -265,8 +271,8 @@ export default function Header({
             <span className="material-symbols-outlined absolute left-3 text-on-surface-dark-variant text-base pointer-events-none" aria-hidden="true">search</span>
             <input 
               type="search" 
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              value={localSearch}
+              onChange={(e) => setLocalSearch(e.target.value)}
               placeholder="Search jerseys, 7v7..." 
               aria-label="Search products" 
               className="w-44 xl:w-56 pl-9 pr-3 py-1.5 rounded-full bg-surface-dark-elevated border border-outline-dark text-xs text-on-surface-dark placeholder:text-on-surface-dark-variant focus:border-athletic-red focus:outline-none transition-all"
@@ -303,7 +309,7 @@ export default function Header({
 
               <div className="border-y border-outline-dark/50 py-2">
                 <p className="font-label text-label-xs uppercase tracking-widest text-on-surface-dark-variant mb-2">Shop Categories</p>
-                {CATEGORY_TREE.map((category) => (
+                {categories.map((category) => (
                   <div key={category.id} className="py-1">
                     <button
                       type="button"
@@ -317,16 +323,19 @@ export default function Header({
                     </button>
                     {expandedMobileCat === category.id && (
                       <ul className="pl-4 py-1 flex flex-col gap-1 border-l border-outline-dark">
-                        {category.subcategories.map((sub, sIdx) => (
-                          <li key={sIdx}>
-                            <button
-                              onClick={() => handleNavClick('catalog', category.name)}
-                              className="text-left py-1 text-body-sm text-on-surface-dark-variant hover:text-athletic-red"
-                            >
-                              {sub}
-                            </button>
-                          </li>
-                        ))}
+                        {(category.subcategories || []).map((sub, sIdx) => {
+                          const subName = typeof sub === 'string' ? sub : sub.name;
+                          return (
+                            <li key={sub.id || sIdx}>
+                              <button
+                                onClick={() => handleNavClick('catalog', category.name, subName)}
+                                className="text-left py-1 text-body-sm text-on-surface-dark-variant hover:text-athletic-red"
+                              >
+                                {subName}
+                              </button>
+                            </li>
+                          );
+                        })}
                       </ul>
                     )}
                   </div>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import CartDrawer from './components/CartDrawer';
@@ -9,131 +9,436 @@ import CustomizerPage from './pages/CustomizerPage';
 import AboutPage from './pages/AboutPage';
 import ContactPage from './pages/ContactPage';
 import FaqsPage from './pages/FaqsPage';
-import { CATALOG_PRODUCTS } from './data/mockData';
+import AdminLoginPage from './pages/admin/AdminLoginPage';
+import AdminDashboardPage from './pages/admin/AdminDashboardPage';
+import { Api, fetchStorefrontBootstrap, getAdminToken } from './lib/api';
+
+const PAGE_TO_PATH = {
+  home: '/',
+  catalog: '/catalog',
+  customizer: '/customizer',
+  about: '/about',
+  contact: '/contact',
+  faqs: '/faqs',
+  'admin-login': '/admin/login',
+  admin: '/admin'
+};
+
+function parseRouteFromLocation() {
+  const pathname = (window.location.pathname || '/').replace(/\/+$/, '') || '/';
+  const params = new URLSearchParams(window.location.search || '');
+
+  if (pathname === '/admin/login') {
+    return { page: 'admin-login' };
+  }
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) {
+    return { page: getAdminToken() ? 'admin' : 'admin-login' };
+  }
+  if (pathname === '/catalog') {
+    return {
+      page: 'catalog',
+      category: params.get('category') || 'All',
+      subcategory: params.get('subcategory') || 'All',
+      search: params.get('q') || ''
+    };
+  }
+  if (pathname.startsWith('/product/')) {
+    const idSegment = decodeURIComponent(pathname.slice('/product/'.length));
+    return { page: 'product-details', productId: idSegment };
+  }
+  if (pathname === '/customizer') return { page: 'customizer' };
+  if (pathname === '/about') return { page: 'about' };
+  if (pathname === '/contact') return { page: 'contact' };
+  if (pathname === '/faqs') return { page: 'faqs' };
+
+  return { page: 'home' };
+}
+
+function buildUrlForRoute(page, opts = {}) {
+  if (page === 'product-details' && opts.productId) {
+    return `/product/${encodeURIComponent(String(opts.productId))}`;
+  }
+  if (page === 'catalog') {
+    const params = new URLSearchParams();
+    if (opts.category && opts.category !== 'All') params.set('category', opts.category);
+    if (opts.subcategory && opts.subcategory !== 'All') params.set('subcategory', opts.subcategory);
+    if (opts.search && opts.search.trim()) params.set('q', opts.search.trim());
+    const qs = params.toString();
+    return qs ? `/catalog?${qs}` : '/catalog';
+  }
+  return PAGE_TO_PATH[page] || '/';
+}
 
 export default function App() {
-  const [activePage, setActivePage] = useState('home');
-  const [selectedCategory, setSelectedCategory] = useState('7v7 Football');
-  const [selectedProduct, setSelectedProduct] = useState(CATALOG_PRODUCTS[0]);
-  const [cartCount, setCartCount] = useState(3);
+  const initialRoute = parseRouteFromLocation();
+
+  const [activePage, setActivePage] = useState(initialRoute.page);
+  const [selectedCategory, setSelectedCategory] = useState(initialRoute.category || 'All');
+  const [selectedSubcategory, setSelectedSubcategory] = useState(initialRoute.subcategory || 'All');
+  const [searchQuery, setSearchQuery] = useState(initialRoute.search || '');
+  const [routeProductId, setRouteProductId] = useState(initialRoute.productId || null);
+  const [selectedProduct, setSelectedProduct] = useState(null);
+
+  const [cartItems, setCartItems] = useState([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [edition, setEdition] = useState('standard'); // 'standard' | 'rounded-red'
-  const [toastMessage, setToastMessage] = useState(null);
+  const [edition, setEdition] = useState('global');
+  const [toastMessage, setToastMessage] = useState('');
 
-  const showToast = (msg) => {
-    setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3500);
-  };
+  const [storeData, setStoreData] = useState({
+    categories: [],
+    products: [],
+    heroCards: [],
+    runwayKits: [],
+    exploreCategories: [],
+    testimonials: [],
+    faqs: [],
+    settings: {}
+  });
+  const [loadingStore, setLoadingStore] = useState(true);
+  const [storeError, setStoreError] = useState('');
 
-  const handleNavigate = (page, category = null) => {
-    setActivePage(page);
-    if (category) {
-      setSelectedCategory(category);
+  const showToast = useCallback((message) => {
+    setToastMessage(message);
+    window.clearTimeout(window.__snowtopToastTimer);
+    window.__snowtopToastTimer = window.setTimeout(() => {
+      setToastMessage('');
+    }, 3200);
+  }, []);
+
+  const loadStorefront = useCallback(async ({ silent = false } = {}) => {
+    if (!silent) {
+      setLoadingStore(true);
+      setStoreError('');
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+    try {
+      const data = await fetchStorefrontBootstrap();
+      setStoreData(data);
+      setStoreError('');
+      return data;
+    } catch (err) {
+      setStoreError(err.message || 'Unable to connect to Neon PostgreSQL API.');
+      return null;
+    } finally {
+      if (!silent) {
+        setLoadingStore(false);
+      }
+    }
+  }, []);
 
-  const handleAddToCart = (item, openDrawer = true) => {
-    setCartCount((prev) => prev + 1);
-    showToast(
-      item.refCode
-        ? `Order ${item.refCode} submitted for ${item.qty}x ${item.title}!`
-        : `Added ${item.qty}x ${item.title} to team order!`
+  useEffect(() => {
+    loadStorefront();
+  }, [loadStorefront]);
+
+  // Resolve deep-linked product (/product/:id) once products finish loading or routeProductId changes
+  useEffect(() => {
+    if (activePage !== 'product-details' || !routeProductId) return;
+
+    const numericId = Number(routeProductId);
+    const localMatch = storeData.products.find(
+      (p) => String(p.id) === String(routeProductId) || p.slug === routeProductId || (!Number.isNaN(numericId) && p.id === numericId)
     );
-    if (openDrawer) {
-      setIsCartOpen(true);
+
+    if (localMatch) {
+      setSelectedProduct(localMatch);
+      return;
     }
-  };
 
-  return (
-    <div className={`min-h-screen flex flex-col ${edition === 'rounded-red' ? 'edition-rounded-red' : ''}`}>
-      {/* Toast Notification */}
-      {toastMessage && (
-        <div className="fixed top-20 right-6 z-50 bg-athletic-red text-pure-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 animate-fadeIn border border-white/20">
-          <span className="material-symbols-outlined">check_circle</span>
-          <span className="font-label text-xs uppercase tracking-wider">{toastMessage}</span>
-        </div>
-      )}
+    let cancelled = false;
+    Api.getProductById(routeProductId)
+      .then((fetched) => {
+        if (!cancelled && fetched) {
+          setSelectedProduct(fetched);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setSelectedProduct(null);
+        }
+      });
 
-      {/* Sticky Header with Mega Menu & Mobile Drawer */}
-      <Header
-        activePage={activePage}
-        setActivePage={setActivePage}
-        cartCount={cartCount}
-        setIsCartOpen={setIsCartOpen}
-        selectedCategory={selectedCategory}
-        setSelectedCategory={setSelectedCategory}
-        edition={edition}
-        setEdition={setEdition}
+    return () => {
+      cancelled = true;
+    };
+  }, [activePage, routeProductId, storeData.products]);
+
+  const navigate = useCallback(
+    (page, optionsOrCategory = {}) => {
+      const opts =
+        typeof optionsOrCategory === 'string'
+          ? { category: optionsOrCategory, subcategory: 'All' }
+          : optionsOrCategory || {};
+
+      let targetPage = page;
+      if (targetPage === 'admin' && !getAdminToken()) {
+        targetPage = 'admin-login';
+      }
+
+      let nextCategory = selectedCategory;
+      let nextSubcategory = selectedSubcategory;
+      let nextSearch = searchQuery;
+      let nextProductId = opts.productId ?? (opts.product ? opts.product.id : routeProductId);
+
+      if (targetPage === 'catalog') {
+        if (opts.category !== undefined) nextCategory = opts.category || 'All';
+        if (opts.subcategory !== undefined) {
+          nextSubcategory = opts.subcategory || 'All';
+        } else if (opts.category !== undefined) {
+          nextSubcategory = 'All';
+        }
+        if (opts.search !== undefined) nextSearch = opts.search || '';
+        setSelectedCategory(nextCategory);
+        setSelectedSubcategory(nextSubcategory);
+        setSearchQuery(nextSearch);
+      }
+
+      if (targetPage === 'product-details') {
+        if (opts.product) {
+          setSelectedProduct(opts.product);
+          nextProductId = opts.product.id;
+        }
+        setRouteProductId(nextProductId || null);
+      }
+
+      setActivePage(targetPage);
+
+      const targetUrl = buildUrlForRoute(targetPage, {
+        category: nextCategory,
+        subcategory: nextSubcategory,
+        search: nextSearch,
+        productId: nextProductId
+      });
+      if (window.location.pathname + window.location.search !== targetUrl) {
+        window.history.pushState({ page: targetPage }, '', targetUrl);
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [routeProductId, searchQuery, selectedCategory, selectedSubcategory]
+  );
+
+  // Support browser back/forward buttons cleanly
+  useEffect(() => {
+    const handlePopState = () => {
+      const parsed = parseRouteFromLocation();
+      setActivePage(parsed.page);
+      if (parsed.category !== undefined) setSelectedCategory(parsed.category);
+      if (parsed.subcategory !== undefined) setSelectedSubcategory(parsed.subcategory);
+      if (parsed.search !== undefined) setSearchQuery(parsed.search);
+      if (parsed.productId !== undefined) setRouteProductId(parsed.productId);
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const handleSelectProduct = useCallback(
+    (product) => {
+      if (!product) return;
+      navigate('product-details', { product, productId: product.id });
+    },
+    [navigate]
+  );
+
+  const handleAddToCart = useCallback(
+    (item, openDrawer = true) => {
+      if (!item) return;
+      setCartItems((prev) => [...prev, item]);
+      if (openDrawer) {
+        setIsCartOpen(true);
+      }
+      showToast(`Added ${item.title || 'kit'} (${item.qty || 1} pcs) to team order summary.`);
+    },
+    [showToast]
+  );
+
+  const handleRemoveCartItem = useCallback((idx) => {
+    setCartItems((prev) => prev.filter((_, i) => i !== idx));
+  }, []);
+
+  // Admin Login & Admin Portal render standalone without storefront Header/Footer chrome
+  if (activePage === 'admin-login') {
+    return (
+      <AdminLoginPage
+        onLoginSuccess={() => navigate('admin')}
+        onBackToStorefront={() => navigate('home')}
       />
+    );
+  }
 
-      {/* Main Page Content */}
-      <main className="flex-1 flex flex-col">
-        {activePage === 'home' && (
-          <HomePage 
-            onNavigate={handleNavigate}
-            onSelectProduct={setSelectedProduct}
-            edition={edition} 
-          />
-        )}
-        
-        {activePage === 'catalog' && (
-          <CatalogPage 
-            onNavigate={handleNavigate}
+  if (activePage === 'admin') {
+    return (
+      <AdminDashboardPage
+        onSessionExpired={() => navigate('admin-login')}
+        onOpenStorefront={() => navigate('home')}
+        onStorefrontRefresh={() => loadStorefront({ silent: true })}
+      />
+    );
+  }
+
+  const renderPublicContent = () => {
+    if (loadingStore) {
+      return (
+        <div className="min-h-[70vh] flex flex-col items-center justify-center bg-surface px-4 py-20 text-center">
+          <div className="w-12 h-12 rounded-full border-2 border-outline border-t-primary animate-spin mb-5" />
+          <p className="font-display font-bold uppercase tracking-widest text-sm text-on-surface">
+            Syncing Snowtop Studio
+          </p>
+          <p className="text-xs text-on-surface-variant mt-2">
+            Fetching live catalog & storefront telemetry from Neon PostgreSQL...
+          </p>
+        </div>
+      );
+    }
+
+    if (storeError) {
+      return (
+        <div className="min-h-[70vh] flex flex-col items-center justify-center bg-surface px-4 py-20 text-center">
+          <div className="max-w-md w-full bg-surface-container-high border border-primary/40 rounded-lg p-8 shadow-stadium">
+            <span className="material-symbols-outlined text-4xl text-primary mb-3">cloud_off</span>
+            <h1 className="font-display font-bold uppercase tracking-tight text-2xl text-on-surface mb-2">
+              Database Connection Required
+            </h1>
+            <p className="text-sm text-on-surface-variant mb-6 leading-relaxed">{storeError}</p>
+            <button
+              type="button"
+              onClick={() => loadStorefront()}
+              className="px-6 py-3 rounded-sm bg-primary hover:bg-primary-dim text-white font-display font-bold uppercase tracking-wider text-xs transition-colors"
+            >
+              Retry Live Connection
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    switch (activePage) {
+      case 'catalog':
+        return (
+          <CatalogPage
+            onNavigate={navigate}
+            categories={storeData.categories}
+            products={storeData.products}
             selectedCategory={selectedCategory}
             setSelectedCategory={setSelectedCategory}
-            onSelectProduct={setSelectedProduct}
+            selectedSubcategory={selectedSubcategory}
+            setSelectedSubcategory={setSelectedSubcategory}
+            initialSearch={searchQuery}
+            onSelectProduct={handleSelectProduct}
             edition={edition}
           />
-        )}
+        );
 
-        {activePage === 'product-details' && (
-          <ProductDetailsPage 
-            onNavigate={handleNavigate}
+      case 'product-details':
+        return (
+          <ProductDetailsPage
+            onNavigate={navigate}
             product={selectedProduct}
             onAddToCart={handleAddToCart}
             edition={edition}
           />
-        )}
+        );
 
-        {activePage === 'customizer' && (
-          <CustomizerPage 
-            onNavigate={handleNavigate}
+      case 'customizer':
+        return (
+          <CustomizerPage
+            products={storeData.products}
+            settings={storeData.settings}
             edition={edition}
           />
-        )}
+        );
 
-        {activePage === 'about' && (
-          <AboutPage 
-            onNavigate={handleNavigate}
+      case 'about':
+        return (
+          <AboutPage
+            onNavigate={navigate}
+            heroCards={storeData.heroCards}
+            settings={storeData.settings}
             edition={edition}
           />
-        )}
+        );
 
-        {activePage === 'contact' && (
-          <ContactPage 
-            onNavigate={handleNavigate}
+      case 'contact':
+        return (
+          <ContactPage
+            categories={storeData.categories}
+            settings={storeData.settings}
             edition={edition}
           />
-        )}
+        );
 
-        {activePage === 'faqs' && (
-          <FaqsPage 
-            onNavigate={handleNavigate}
+      case 'faqs':
+        return (
+          <FaqsPage
+            onNavigate={navigate}
+            faqs={storeData.faqs}
+            settings={storeData.settings}
             edition={edition}
           />
-        )}
-      </main>
+        );
 
-      {/* Cart Drawer */}
+      case 'home':
+      default:
+        return (
+          <HomePage
+            onNavigate={navigate}
+            onSelectProduct={handleSelectProduct}
+            categories={storeData.categories}
+            products={storeData.products}
+            heroCards={storeData.heroCards}
+            runwayKits={storeData.runwayKits}
+            exploreCategories={storeData.exploreCategories}
+            testimonials={storeData.testimonials}
+            settings={storeData.settings}
+            edition={edition}
+          />
+        );
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col bg-surface text-on-surface font-body selection:bg-primary selection:text-white">
+      {toastMessage && (
+        <div
+          role="status"
+          className="fixed bottom-6 right-6 z-50 bg-surface-container-highest border border-primary/50 text-on-surface px-5 py-3 rounded-sm shadow-stadium flex items-center gap-3 text-xs font-medium"
+        >
+          <span className="material-symbols-outlined text-primary text-lg">check_circle</span>
+          <span>{toastMessage}</span>
+        </div>
+      )}
+
+      <Header
+        activePage={activePage}
+        setActivePage={navigate}
+        categories={storeData.categories}
+        cartCount={cartItems.length}
+        setIsCartOpen={setIsCartOpen}
+        selectedCategory={selectedCategory}
+        setSelectedCategory={setSelectedCategory}
+        selectedSubcategory={selectedSubcategory}
+        setSelectedSubcategory={setSelectedSubcategory}
+        searchQuery={searchQuery}
+        setSearchQuery={setSearchQuery}
+        edition={edition}
+        setEdition={setEdition}
+      />
+
+      <main className="flex-1 flex flex-col">{renderPublicContent()}</main>
+
       <CartDrawer
         isOpen={isCartOpen}
         onClose={() => setIsCartOpen(false)}
-        onNavigateToCheckout={() => handleNavigate('contact')}
+        onNavigateToCheckout={() => navigate('contact')}
+        cartItems={cartItems}
+        onRemoveItem={handleRemoveCartItem}
+        settings={storeData.settings}
       />
 
-      {/* Footer */}
-      <Footer onNavigate={handleNavigate} />
+      <Footer
+        onNavigate={navigate}
+        categories={storeData.categories}
+        settings={storeData.settings}
+      />
     </div>
   );
 }

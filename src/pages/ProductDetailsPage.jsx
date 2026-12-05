@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Api } from '../lib/api';
 
 const FABRIC_OPTIONS = [
   { name: '4-Way Compression', spec: '260 GSM · Pro Fit', value: '4-Way Compression (260 GSM)' },
@@ -6,18 +7,7 @@ const FABRIC_OPTIONS = [
   { name: 'Wicking Interlock', spec: '230 GSM · Athletic', value: 'Wicking Interlock (230 GSM)' }
 ];
 
-const SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL'];
-
-function getBackVariantImage(frontImg) {
-  if (!frontImg) return '/images/jersey_7v7_back.jpg';
-  if (frontImg.includes('jersey_7v7_front')) return '/images/jersey_7v7_back.jpg';
-  if (frontImg.includes('jersey_basketball_front')) return '/images/jersey_basketball_back.png';
-  if (frontImg.includes('jersey_soccer_front')) return '/images/jersey_soccer_back.png';
-  if (frontImg.includes('jersey_compression_front')) return '/images/jersey_compression_back.png';
-  if (frontImg.includes('prod_baseball')) return '/images/jersey_compression_back.png';
-  if (frontImg.includes('prod_kit_cobalt')) return '/images/prod_kit_crimson.jpg';
-  return '/images/jersey_7v7_back.jpg';
-}
+const DEFAULT_SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL'];
 
 export default function ProductDetailsPage({
   onNavigate,
@@ -25,34 +15,32 @@ export default function ProductDetailsPage({
   onAddToCart,
   edition = 'standard'
 }) {
-  const activeProduct = product || {
-    id: 1,
-    name: 'Apex Pro 7v7 Sublimated Jersey',
-    category: '7v7 Football · 7v7 Jerseys',
-    badge: 'Best Seller',
-    image: '/images/jersey_7v7_front.jpg',
-    price: 38
-  };
+  const activeProduct = product || null;
+  const sizesList =
+    Array.isArray(activeProduct?.sizes_available) && activeProduct.sizes_available.length > 0
+      ? activeProduct.sizes_available
+      : DEFAULT_SIZES;
 
-  const primarySrc = activeProduct.image || '/images/jersey_7v7_front.jpg';
-  const backSrc = getBackVariantImage(primarySrc);
+  const primarySrc = activeProduct?.image || '';
+  const backSrc = activeProduct?.back_image || primarySrc;
 
   const galleryItems = [
-    { src: primarySrc, caption: 'Sublimated Front Panel', alt: `${activeProduct.name} front view`, mode: 'front' },
-    { src: backSrc, caption: 'Back Roster & Numbering', alt: `${activeProduct.name} back and fit view`, mode: 'back' },
+    { src: primarySrc, caption: 'Sublimated Front Panel', alt: `${activeProduct?.name || 'Product'} front view`, mode: 'front' },
+    { src: backSrc, caption: 'Back Roster & Numbering', alt: `${activeProduct?.name || 'Product'} back view`, mode: 'back' },
     { src: '/images/stitch_factory_jersey.jpg', caption: 'Flatlock Seam Construction', alt: 'Flatlock stitching detail', mode: 'detail' },
-    { src: '/images/prod_kit_crimson.jpg', caption: 'Interactive 3D Studio Preview', alt: '3D studio performance preview', mode: '3d' }
-  ];
+    { src: backSrc || primarySrc, caption: 'Interactive 3D Studio Preview', alt: '3D studio performance preview', mode: '3d' }
+  ].filter((item) => Boolean(item.src));
 
   const [thumbIdx, setThumbIdx] = useState(0);
   const [viewMode, setViewMode] = useState('front');
   const [isZoomed, setIsZoomed] = useState(false);
-  const [selectedFabric, setSelectedFabric] = useState(FABRIC_OPTIONS[0].value);
-  const [selectedSize, setSelectedSize] = useState('M');
+  const [selectedFabric, setSelectedFabric] = useState(activeProduct?.fabric || FABRIC_OPTIONS[0].value);
+  const [selectedSize, setSelectedSize] = useState(sizesList[2] || sizesList[0] || 'M');
   const [orderQty, setOrderQty] = useState(10);
   const [showSizeChart, setShowSizeChart] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
 
-  // Contact & Delivery Details State
   const [contactDetails, setContactDetails] = useState({
     fullName: '',
     phone: '',
@@ -66,36 +54,82 @@ export default function ProductDetailsPage({
     setViewMode('front');
     setIsZoomed(false);
     setSubmittedOrder(null);
-  }, [activeProduct?.id, activeProduct?.name]);
+    setSubmitError('');
+    if (activeProduct?.fabric) setSelectedFabric(activeProduct.fabric);
+  }, [activeProduct?.id, activeProduct?.name, activeProduct?.fabric]);
 
-  const activeMedia = galleryItems[thumbIdx] || galleryItems[0];
+  if (!activeProduct) {
+    return (
+      <div className="flex-1 bg-surface-container-low min-h-screen flex items-center justify-center p-8 text-center">
+        <div className="max-w-md bg-surface border border-outline rounded-3xl p-8 flex flex-col items-center gap-4">
+          <span className="material-symbols-outlined text-5xl text-athletic-red">inventory_2</span>
+          <h2 className="font-headline text-headline-md uppercase text-on-surface">No Product Selected</h2>
+          <p className="text-sm text-on-surface-variant">Browse the database catalogue to select a custom uniform.</p>
+          <button
+            type="button"
+            onClick={() => onNavigate('catalog')}
+            className="px-6 py-3 rounded-full bg-primary text-on-primary font-label text-label-md uppercase"
+          >
+            Browse Catalogue
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const activeMedia = galleryItems[thumbIdx] || galleryItems[0] || { src: '', alt: '', caption: '' };
 
   const handleSelectMode = (mode) => {
     setViewMode(mode);
     if (mode === 'front') setThumbIdx(0);
-    if (mode === 'back') setThumbIdx(1);
-    if (mode === '3d') setThumbIdx(3);
+    if (mode === 'back' && galleryItems[1]) setThumbIdx(1);
+    if (mode === '3d' && galleryItems[3]) setThumbIdx(3);
   };
 
-  const handleConfirmSubmit = (e) => {
+  const handleConfirmSubmit = async (e) => {
     e.preventDefault();
-    const orderSummary = {
-      id: activeProduct.id || 1,
-      refCode: `ST-${Math.floor(100000 + Math.random() * 900000)}`,
-      title: activeProduct.name,
-      qty: orderQty,
-      unitPrice: activeProduct.price || 38,
-      fabric: selectedFabric,
-      size: selectedSize,
-      ...contactDetails
-    };
-    setSubmittedOrder(orderSummary);
-    if (onAddToCart) {
-      onAddToCart(orderSummary, false);
+    setSubmitting(true);
+    setSubmitError('');
+
+    const unitPrice = Number(activeProduct.price) || 0;
+    try {
+      const saved = await Api.createOrder({
+        customer_name: contactDetails.fullName,
+        email: contactDetails.email,
+        phone: contactDetails.phone,
+        delivery_address: contactDetails.address,
+        sport: activeProduct.category,
+        product_id: activeProduct.id,
+        product_title: activeProduct.name,
+        fabric: selectedFabric,
+        size_summary: selectedSize,
+        items_count: orderQty,
+        total: Number((orderQty * unitPrice).toFixed(2)),
+        notes: `${activeProduct.name} · Size ${selectedSize} · ${selectedFabric}`
+      });
+
+      const orderSummary = {
+        id: activeProduct.id,
+        refCode: saved.order_number,
+        title: activeProduct.name,
+        sport: activeProduct.category,
+        qty: orderQty,
+        unitPrice,
+        image: primarySrc,
+        fabric: selectedFabric,
+        size: selectedSize,
+        ...contactDetails
+      };
+      setSubmittedOrder(orderSummary);
+      if (onAddToCart) onAddToCart(orderSummary, false);
+    } catch (err) {
+      setSubmitError(err.message || 'Could not submit order to server. Please try again.');
+    } finally {
+      setSubmitting(false);
     }
   };
 
-  const categoryBreadcrumb = (activeProduct.category || '7v7 Football · 7v7 Jerseys').split('·').map((s) => s.trim());
+  const categoryBreadcrumb = [activeProduct.category, activeProduct.subcategory].filter(Boolean);
 
   return (
     <div className="flex-1 bg-surface text-on-surface">
@@ -324,7 +358,7 @@ export default function ProductDetailsPage({
                     </button>
                   </div>
                   <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
-                    {SIZES.map((sz) => {
+                    {sizesList.map((sz) => {
                       const active = selectedSize === sz;
                       return (
                         <button
@@ -447,16 +481,23 @@ export default function ProductDetailsPage({
                   </label>
                 </div>
 
+                {submitError && (
+                  <div className="p-3.5 rounded-xl bg-error/10 border border-error text-error text-sm font-medium">
+                    {submitError}
+                  </div>
+                )}
+
                 {/* Primary CTA: Confirm Order / Submit */}
                 <div id="customize-route" className="pt-1">
                   <button
                     id="confirm-order-submit"
                     type="submit"
-                    className="w-full inline-flex items-center justify-center gap-2 px-7 py-4 rounded-full bg-primary text-on-primary font-label text-label-lg uppercase tracking-wider hover:bg-dark-red transition-colors duration-state-change"
+                    disabled={submitting}
+                    className="w-full inline-flex items-center justify-center gap-2 px-7 py-4 rounded-full bg-primary text-on-primary font-label text-label-lg uppercase tracking-wider hover:bg-dark-red disabled:opacity-60 transition-colors duration-state-change"
                     style={{ boxShadow: '0 10px 28px rgba(229,9,20,0.35)' }}
                   >
                     <span className="material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span>
-                    <span>Confirm Order &amp; Submit</span>
+                    <span>{submitting ? 'Submitting Order...' : 'Confirm Order & Submit'}</span>
                   </button>
                 </div>
               </>
