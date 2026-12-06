@@ -5,13 +5,22 @@ import { asyncHandler, parseId, slugify } from '../utils/slug.js';
 
 const router = express.Router();
 
+const DEFAULT_SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL'];
+
+function normalizeSizes(input, fallback = DEFAULT_SIZES) {
+  if (!Array.isArray(input)) return fallback;
+  const cleaned = [...new Set(input.map((s) => String(s || '').trim()).filter(Boolean))];
+  return cleaned;
+}
+
 function formatProductRow(row) {
   return {
     ...row,
     price: Number(row.price || 0),
+    show_sizes: row.show_sizes !== false,
     sizes_available: Array.isArray(row.sizes_available)
       ? row.sizes_available
-      : ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL']
+      : DEFAULT_SIZES
   };
 }
 
@@ -128,6 +137,7 @@ router.post(
       color,
       description,
       sizes_available,
+      show_sizes,
       show_in_carousel,
       sort_order
     } = req.body || {};
@@ -144,19 +154,19 @@ router.post(
     const cleanName = String(name).trim();
     const cleanSku = String(sku || '').trim() || `${slugify(cleanName, 'SKU').toUpperCase().slice(0, 8)}-${Date.now().toString().slice(-4)}`;
     const cleanPrice = Number.isFinite(Number(price)) ? Number(price) : 0;
-    const cleanSizes = Array.isArray(sizes_available) && sizes_available.length
-      ? sizes_available
-      : ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL'];
+    const cleanSizes = Array.isArray(sizes_available)
+      ? normalizeSizes(sizes_available, [])
+      : DEFAULT_SIZES;
 
     const inserted = await query(
       `INSERT INTO products (
         name, sku, category_id, subcategory_id, category, subcategory,
         badge, price, image, back_image, sleeve, fit, fabric, color,
-        description, sizes_available, show_in_carousel, sort_order, is_active
+        description, sizes_available, show_sizes, show_in_carousel, sort_order, is_active
       ) VALUES (
         $1, $2, $3, $4, $5, $6,
         $7, $8, $9, $10, $11, $12, $13, $14,
-        $15, $16::jsonb, $17, $18, true
+        $15, $16::jsonb, $17, $18, $19, true
       ) RETURNING *`,
       [
         cleanName,
@@ -175,6 +185,7 @@ router.post(
         String(color || '').trim(),
         String(description || '').trim(),
         JSON.stringify(cleanSizes),
+        show_sizes !== false,
         show_in_carousel !== false,
         Number.isFinite(Number(sort_order)) ? Number(sort_order) : 0
       ]
@@ -222,11 +233,12 @@ router.put(
            color = COALESCE($14, color),
            description = COALESCE($15, description),
            sizes_available = COALESCE($16::jsonb, sizes_available),
-           show_in_carousel = COALESCE($17, show_in_carousel),
-           sort_order = COALESCE($18, sort_order),
-           is_active = COALESCE($19, is_active),
+           show_sizes = COALESCE($17, show_sizes),
+           show_in_carousel = COALESCE($18, show_in_carousel),
+           sort_order = COALESCE($19, sort_order),
+           is_active = COALESCE($20, is_active),
            updated_at = CURRENT_TIMESTAMP
-       WHERE id = $20
+       WHERE id = $21
        RETURNING *`,
       [
         body.name !== undefined ? String(body.name).trim() : null,
@@ -244,7 +256,8 @@ router.put(
         body.fabric !== undefined ? String(body.fabric).trim() : null,
         body.color !== undefined ? String(body.color).trim() : null,
         body.description !== undefined ? String(body.description).trim() : null,
-        Array.isArray(body.sizes_available) ? JSON.stringify(body.sizes_available) : null,
+        Array.isArray(body.sizes_available) ? JSON.stringify(normalizeSizes(body.sizes_available, [])) : null,
+        body.show_sizes !== undefined ? Boolean(body.show_sizes) : null,
         body.show_in_carousel !== undefined ? Boolean(body.show_in_carousel) : null,
         body.sort_order !== undefined ? Number(body.sort_order) : null,
         body.is_active !== undefined ? Boolean(body.is_active) : null,

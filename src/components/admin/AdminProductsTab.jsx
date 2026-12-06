@@ -2,6 +2,10 @@ import React, { useState, useMemo } from 'react';
 import { Api } from '../../lib/api';
 import ImageField from './ImageField';
 
+const YOUTH_SIZES = ['YS', 'YM', 'YL', 'YXL'];
+const ADULT_SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL'];
+const ALL_PRESET_SIZES = [...YOUTH_SIZES, ...ADULT_SIZES];
+
 const EMPTY_PRODUCT = {
   name: '',
   sku: '',
@@ -15,6 +19,8 @@ const EMPTY_PRODUCT = {
   fabric: '4-Way Stretch',
   color: '',
   description: '',
+  sizes_available: ADULT_SIZES,
+  show_sizes: true,
   show_in_carousel: true
 };
 
@@ -24,6 +30,7 @@ export default function AdminProductsTab({ products = [], categories = [], onRef
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(EMPTY_PRODUCT);
+  const [customSizeInput, setCustomSizeInput] = useState('');
   const [saving, setSaving] = useState(false);
 
   const filtered = useMemo(() => {
@@ -45,12 +52,14 @@ export default function AdminProductsTab({ products = [], categories = [], onRef
     const firstCat = categories[0]?.name || '';
     const firstSub = categories[0]?.subcategories?.[0]?.name || '';
     setEditing(null);
+    setCustomSizeInput('');
     setForm({ ...EMPTY_PRODUCT, category: firstCat, subcategory: firstSub });
     setModalOpen(true);
   };
 
   const openEdit = (p) => {
     setEditing(p);
+    setCustomSizeInput('');
     setForm({
       name: p.name || '',
       sku: p.sku || '',
@@ -64,9 +73,34 @@ export default function AdminProductsTab({ products = [], categories = [], onRef
       fabric: p.fabric || '4-Way Stretch',
       color: p.color || '',
       description: p.description || '',
+      sizes_available: Array.isArray(p.sizes_available) ? p.sizes_available : ADULT_SIZES,
+      show_sizes: p.show_sizes !== false,
       show_in_carousel: p.show_in_carousel !== false
     });
     setModalOpen(true);
+  };
+
+  const toggleSize = (sizeLabel) => {
+    setForm((prev) => {
+      const current = Array.isArray(prev.sizes_available) ? prev.sizes_available : [];
+      const exists = current.includes(sizeLabel);
+      return {
+        ...prev,
+        sizes_available: exists ? current.filter((s) => s !== sizeLabel) : [...current, sizeLabel]
+      };
+    });
+  };
+
+  const addCustomSize = () => {
+    const cleaned = customSizeInput.trim();
+    if (!cleaned) return;
+    const parts = cleaned.split(',').map((s) => s.trim()).filter(Boolean);
+    if (!parts.length) return;
+    setForm((prev) => ({
+      ...prev,
+      sizes_available: [...new Set([...(prev.sizes_available || []), ...parts])]
+    }));
+    setCustomSizeInput('');
   };
 
   const handleSave = async (e) => {
@@ -145,6 +179,7 @@ export default function AdminProductsTab({ products = [], categories = [], onRef
               <th className="p-4">Product</th>
               <th className="p-4">Category / Subcategory</th>
               <th className="p-4">Specs</th>
+              <th className="p-4">Sizes</th>
               <th className="p-4">Home Carousel</th>
               <th className="p-4 text-right">Actions</th>
             </tr>
@@ -171,6 +206,17 @@ export default function AdminProductsTab({ products = [], categories = [], onRef
                 </td>
                 <td className="p-4 text-xs text-on-surface-dark-variant">
                   {[p.fit, p.fabric, p.sleeve].filter(Boolean).join(' · ')}
+                </td>
+                <td className="p-4 text-xs">
+                  {p.show_sizes === false ? (
+                    <span className="px-2 py-0.5 rounded-full bg-surface-dark border border-outline-dark text-[11px] font-label uppercase text-on-surface-dark-variant">
+                      Hidden
+                    </span>
+                  ) : (
+                    <span className="font-mono text-[11px] text-on-surface-dark">
+                      {(Array.isArray(p.sizes_available) ? p.sizes_available : ADULT_SIZES).join(', ') || 'None'}
+                    </span>
+                  )}
                 </td>
                 <td className="p-4">
                   <span
@@ -347,6 +393,88 @@ export default function AdminProductsTab({ products = [], categories = [], onRef
                 className="rounded-xl bg-surface-dark border border-outline-dark px-3.5 py-2 text-sm focus:border-athletic-red focus:outline-none"
               />
             </label>
+
+            {/* Available Sizes Configuration */}
+            <div className="rounded-2xl bg-surface-dark border border-outline-dark p-4 flex flex-col gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label className="inline-flex items-center gap-2 text-xs font-label uppercase tracking-wider text-on-surface-dark cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={form.show_sizes !== false}
+                    onChange={(e) => setForm({ ...form, show_sizes: e.target.checked })}
+                    className="rounded border-outline-dark bg-surface-dark text-athletic-red focus:ring-athletic-red"
+                  />
+                  <span>Show Available Sizes on Product Page &amp; Catalog</span>
+                </label>
+
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setForm({ ...form, sizes_available: ADULT_SIZES })}
+                    className="px-2.5 py-1 rounded-full bg-surface-dark-elevated border border-outline-dark hover:border-athletic-red text-[10px] font-label uppercase"
+                  >
+                    Adult (XS–4XL)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setForm({ ...form, sizes_available: ALL_PRESET_SIZES })}
+                    className="px-2.5 py-1 rounded-full bg-surface-dark-elevated border border-outline-dark hover:border-athletic-red text-[10px] font-label uppercase"
+                  >
+                    Youth + Adult
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setForm({ ...form, sizes_available: [] })}
+                    className="px-2.5 py-1 rounded-full bg-surface-dark-elevated border border-outline-dark hover:border-athletic-red text-[10px] font-label uppercase text-on-surface-dark-variant"
+                  >
+                    Clear
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-1.5">
+                {[...new Set([...ALL_PRESET_SIZES, ...(form.sizes_available || [])])].map((sz) => {
+                  const selected = (form.sizes_available || []).includes(sz);
+                  return (
+                    <button
+                      key={sz}
+                      type="button"
+                      onClick={() => toggleSize(sz)}
+                      className={`px-2.5 py-1 rounded-lg font-mono text-xs border transition-colors ${
+                        selected
+                          ? 'bg-primary border-athletic-red text-on-primary font-bold'
+                          : 'bg-surface-dark-elevated border-outline-dark text-on-surface-dark-variant hover:border-athletic-red'
+                      }`}
+                    >
+                      {sz}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  value={customSizeInput}
+                  onChange={(e) => setCustomSizeInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      addCustomSize();
+                    }
+                  }}
+                  placeholder="Add custom size (e.g. 5XL, OSFA, Tall-L)..."
+                  className="flex-1 rounded-xl bg-surface-dark-elevated border border-outline-dark px-3 py-1.5 text-xs font-mono focus:border-athletic-red focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={addCustomSize}
+                  className="px-3 py-1.5 rounded-xl bg-surface-dark-elevated border border-outline-dark hover:border-athletic-red text-xs font-label uppercase"
+                >
+                  + Add
+                </button>
+              </div>
+            </div>
 
             <label className="inline-flex items-center gap-2 text-sm cursor-pointer">
               <input

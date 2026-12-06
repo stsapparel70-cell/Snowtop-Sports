@@ -16,10 +16,11 @@ export default function ProductDetailsPage({
   edition = 'standard'
 }) {
   const activeProduct = product || null;
-  const sizesList =
-    Array.isArray(activeProduct?.sizes_available) && activeProduct.sizes_available.length > 0
-      ? activeProduct.sizes_available
-      : DEFAULT_SIZES;
+  const sizesList = Array.isArray(activeProduct?.sizes_available)
+    ? activeProduct.sizes_available
+    : DEFAULT_SIZES;
+  const showSizes = activeProduct?.show_sizes !== false && sizesList.length > 0;
+  const sizesKey = sizesList.join(',');
 
   const primarySrc = activeProduct?.image || '';
   const backSrc = activeProduct?.back_image || primarySrc;
@@ -35,7 +36,9 @@ export default function ProductDetailsPage({
   const [viewMode, setViewMode] = useState('front');
   const [isZoomed, setIsZoomed] = useState(false);
   const [selectedFabric, setSelectedFabric] = useState(activeProduct?.fabric || FABRIC_OPTIONS[0].value);
-  const [selectedSize, setSelectedSize] = useState(sizesList[2] || sizesList[0] || 'M');
+  const [selectedSize, setSelectedSize] = useState(
+    showSizes ? (sizesList.includes('M') ? 'M' : sizesList[0]) : 'Custom / Standard'
+  );
   const [orderQty, setOrderQty] = useState(10);
   const [showSizeChart, setShowSizeChart] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -56,7 +59,12 @@ export default function ProductDetailsPage({
     setSubmittedOrder(null);
     setSubmitError('');
     if (activeProduct?.fabric) setSelectedFabric(activeProduct.fabric);
-  }, [activeProduct?.id, activeProduct?.name, activeProduct?.fabric]);
+    setSelectedSize(
+      activeProduct?.show_sizes !== false && sizesList.length > 0
+        ? (sizesList.includes('M') ? 'M' : sizesList[0])
+        : 'Custom / Standard'
+    );
+  }, [activeProduct?.id, activeProduct?.name, activeProduct?.fabric, activeProduct?.show_sizes, sizesKey]);
 
   if (!activeProduct) {
     return (
@@ -344,39 +352,41 @@ export default function ProductDetailsPage({
                 </div>
 
                 {/* Available Sizes */}
-                <div>
-                  <div className="flex items-center justify-between mb-2.5">
-                    <span className="font-label text-label-md uppercase text-on-surface">
-                      Available Sizes (Adult &amp; Youth)
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setShowSizeChart(true)}
-                      className="font-label text-label-sm uppercase text-primary hover:underline"
-                    >
-                      View Size Chart
-                    </button>
+                {showSizes && (
+                  <div>
+                    <div className="flex items-center justify-between mb-2.5">
+                      <span className="font-label text-label-md uppercase text-on-surface">
+                        Available Sizes (Adult &amp; Youth)
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setShowSizeChart(true)}
+                        className="font-label text-label-sm uppercase text-primary hover:underline"
+                      >
+                        View Size Chart
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
+                      {sizesList.map((sz) => {
+                        const active = selectedSize === sz;
+                        return (
+                          <button
+                            key={sz}
+                            type="button"
+                            onClick={() => setSelectedSize(sz)}
+                            className={`py-2 rounded-DEFAULT font-mono text-label-md transition-colors ${
+                              active
+                                ? 'border-2 border-athletic-red bg-primary text-on-primary'
+                                : 'border border-outline hover:border-athletic-red text-on-surface'
+                            }`}
+                          >
+                            {sz}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
-                  <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
-                    {sizesList.map((sz) => {
-                      const active = selectedSize === sz;
-                      return (
-                        <button
-                          key={sz}
-                          type="button"
-                          onClick={() => setSelectedSize(sz)}
-                          className={`py-2 rounded-DEFAULT font-mono text-label-md transition-colors ${
-                            active
-                              ? 'border-2 border-athletic-red bg-primary text-on-primary'
-                              : 'border border-outline hover:border-athletic-red text-on-surface'
-                          }`}
-                        >
-                          {sz}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
+                )}
 
                 {/* Order Quantity Selector */}
                 <div className="bg-surface-container-low border border-outline rounded-md p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">

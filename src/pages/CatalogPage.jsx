@@ -404,6 +404,11 @@ export default function CatalogPage({
                         <p className="text-xs text-on-surface-variant mt-1">
                           {[p.fit, p.fabric].filter(Boolean).join(' • ')}
                         </p>
+                        {p.show_sizes !== false && Array.isArray(p.sizes_available) && p.sizes_available.length > 0 && (
+                          <p className="text-[11px] font-mono text-on-surface-variant mt-1.5 truncate">
+                            Sizes: {p.sizes_available.join(', ')}
+                          </p>
+                        )}
                       </header>
                     </div>
 

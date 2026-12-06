@@ -41,6 +41,7 @@ CREATE TABLE IF NOT EXISTS products (
   color VARCHAR(120) DEFAULT '',
   description TEXT DEFAULT '',
   sizes_available JSONB DEFAULT '["XS","S","M","L","XL","2XL","3XL","4XL"]',
+  show_sizes BOOLEAN DEFAULT TRUE,
   show_in_carousel BOOLEAN DEFAULT TRUE,
   sort_order INT DEFAULT 0,
   is_active BOOLEAN DEFAULT TRUE,
@@ -202,6 +203,7 @@ CREATE TABLE IF NOT EXISTS admin_users (
   created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
+ALTER TABLE products ADD COLUMN IF NOT EXISTS show_sizes BOOLEAN DEFAULT TRUE;
 CREATE INDEX IF NOT EXISTS idx_subcategories_cat ON subcategories(category_id);
 CREATE INDEX IF NOT EXISTS idx_products_cat ON products(category_id);
 CREATE INDEX IF NOT EXISTS idx_products_subcat ON products(subcategory_id);
