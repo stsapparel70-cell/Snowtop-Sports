@@ -4,6 +4,7 @@ const NAV_TABS = [
   { id: 'overview', label: 'Dashboard', icon: 'dashboard' },
   { id: 'categories', label: 'Categories & Subs', icon: 'category' },
   { id: 'products', label: 'Products', icon: 'checkroom' },
+  { id: 'runway', label: 'Athlete Runway', icon: 'accessibility_new' },
   { id: 'showcase', label: 'Home Showcase', icon: 'view_carousel' },
   { id: 'orders', label: 'Orders', icon: 'local_shipping' },
   { id: 'inquiries', label: 'Inquiries & Quotes', icon: 'forum' },

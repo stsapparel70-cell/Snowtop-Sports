@@ -82,15 +82,22 @@ export default function HomePage({
   const totalRunway = runwayList.length;
   const safeRunwayIdx = totalRunway > 0 ? rgCenterIdx % totalRunway : 0;
   const activeRashguard = runwayList[safeRunwayIdx] || {
+    series_label: '7V7 ARENA SERIES',
     pill_label: '',
     swatch_bg: '#E50914',
     title: '',
     description: '',
     fabric: '',
+    fit_profile: 'Pro Second-Skin 7v7 Fit',
+    stitching: '4-Needle Reinforced Flatlock',
     color: '',
+    target_category: '',
     image: '',
     alt_text: ''
   };
+  const runwayFingerprint = runwayList
+    .map((k) => `${k.id || ''}:${k.image || ''}:${k.title || ''}:${k.pill_label || ''}`)
+    .join('|');
   const runwayListRef = useRef(runwayList);
   runwayListRef.current = runwayList;
 
@@ -122,7 +129,7 @@ export default function HomePage({
     const roundedCurrent = Math.round(currentFloat);
     const currentKitMod = ((roundedCurrent % total) + total) % total;
     const diff = (targetIdx - currentKitMod + total) % total;
-    const signedSteps = diff === 2 ? -1 : diff;
+    const signedSteps = diff > total / 2 ? diff - total : diff;
     const targetFloat = roundedCurrent + signedSteps;
 
     rgCenterRef.current = targetIdx;
@@ -169,10 +176,11 @@ export default function HomePage({
           slotEl.dataset.kitIdx = String(kitIdx);
           slotEl.setAttribute('aria-label', kit.title);
         }
-        if (imgEl && imgEl.dataset.idx !== String(kitIdx)) {
+        if (imgEl && (imgEl.dataset.idx !== String(kitIdx) || imgEl.dataset.imgSrc !== kit.image)) {
           imgEl.src = kit.image;
           imgEl.alt = kit.alt_text || kit.title;
           imgEl.dataset.idx = String(kitIdx);
+          imgEl.dataset.imgSrc = kit.image || '';
         }
       });
     };
@@ -199,7 +207,9 @@ export default function HomePage({
         const scale = isNarrow
           ? Math.max(0.58, 0.96 - dist * 0.30)
           : Math.max(0.68, 1.06 - dist * 0.24);
-        const opacity = dist >= 1.85 ? 0 : Math.max(0, 1 - Math.max(0, dist - 0.85) * 1.15);
+        const opacity = curTotal === 1 && rel !== 0
+          ? 0
+          : dist >= 1.85 ? 0 : Math.max(0, 1 - Math.max(0, dist - 0.85) * 1.15);
         const zIndex = Math.round(30 - dist * 8);
 
         const slotEl = slotRefs.current[slotIdx];
@@ -288,7 +298,7 @@ export default function HomePage({
       window.removeEventListener('resize', handleResize);
       if (rafId) cancelAnimationFrame(rafId);
     };
-  }, [totalRunway]);
+  }, [totalRunway, runwayFingerprint]);
 
   // Auto-advance hero 3D carousel cards continuously one after another
   useEffect(() => {
@@ -903,7 +913,7 @@ export default function HomePage({
             <div className="lg:col-span-5 flex flex-col gap-6 lg:pr-2">
               <div className="flex items-center justify-between gap-3">
                 <span className="font-label text-label-md uppercase tracking-widest text-primary-container">
-                  7V7 ARENA SERIES
+                  {activeRashguard.series_label || '7V7 ARENA SERIES'}
                 </span>
                 <span className="font-mono text-label-md tracking-widest text-on-surface-dark-variant tabular-nums">
                   {String(safeRunwayIdx + 1).padStart(2, '0')} / {String(Math.max(1, runwayList.length)).padStart(2, '0')}
@@ -973,7 +983,7 @@ export default function HomePage({
                     Fit Profile
                   </p>
                   <p className="font-body text-body-md font-semibold text-on-surface-dark mt-1">
-                    Pro Second-Skin 7v7 Fit
+                    {activeRashguard.fit_profile || 'Pro Second-Skin 7v7 Fit'}
                   </p>
                 </div>
                 <div>
@@ -981,7 +991,7 @@ export default function HomePage({
                     Stitching Details
                   </p>
                   <p className="font-body text-body-md font-semibold text-on-surface-dark mt-1">
-                    4-Needle Reinforced Flatlock
+                    {activeRashguard.stitching || '4-Needle Reinforced Flatlock'}
                   </p>
                 </div>
                 <div>
@@ -998,7 +1008,11 @@ export default function HomePage({
               <div className="pt-2">
                 <button
                   type="button"
-                  onClick={() => onNavigate('catalog', { category: categories[0]?.name || '7v7 Football' })}
+                  onClick={() =>
+                    onNavigate('catalog', {
+                      category: activeRashguard.target_category || categories[0]?.name || 'All Sports'
+                    })
+                  }
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full bg-primary text-on-primary font-label text-label-lg uppercase tracking-wider hover:bg-dark-red transition-colors duration-state-change"
                   style={{ boxShadow: '0 12px 32px rgba(229,9,20,0.40)' }}
                 >

@@ -26,13 +26,18 @@ const COLLECTIONS = [
     subField: 'pill_label',
     imageField: 'image',
     fields: [
+      { key: 'series_label', label: 'Series Eyebrow', type: 'text', def: '7V7 ARENA SERIES' },
       { key: 'pill_label', label: 'Colorway Pill Label', type: 'text', required: true },
       { key: 'swatch_bg', label: 'Swatch Color (Hex)', type: 'color', def: '#E50914' },
       { key: 'title', label: 'Full Kit Heading', type: 'text', required: true },
       { key: 'fabric', label: 'Fabric Spec', type: 'text', def: '260 GSM 4-Way Compression' },
+      { key: 'fit_profile', label: 'Fit Profile', type: 'text', def: 'Pro Second-Skin 7v7 Fit' },
+      { key: 'stitching', label: 'Stitching Details', type: 'text', def: '4-Needle Reinforced Flatlock' },
       { key: 'color', label: 'Active Colorway Label', type: 'text' },
+      { key: 'target_category', label: 'Collection Target Sport', type: 'text' },
       { key: 'description', label: 'Description', type: 'textarea' },
       { key: 'sort_order', label: 'Order', type: 'number', def: 1 },
+      { key: 'is_active', label: 'Visible on Live Runway', type: 'checkbox', def: true },
       { key: 'image', label: 'Mannequin Image', type: 'image', required: true }
     ]
   },

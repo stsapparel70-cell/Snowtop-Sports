@@ -39,6 +39,13 @@ export default function AdminOverviewTab({
           >
             + Add Product
           </button>
+          <button
+            type="button"
+            onClick={() => onSelectTab('runway')}
+            className="px-4 py-2.5 rounded-full bg-surface-dark-elevated border border-outline-dark hover:border-athletic-red font-label text-xs uppercase"
+          >
+            + Runway Athlete
+          </button>
         </div>
       </div>
 

@@ -62,12 +62,16 @@ CREATE TABLE IF NOT EXISTS hero_cards (
 
 CREATE TABLE IF NOT EXISTS runway_kits (
   id SERIAL PRIMARY KEY,
+  series_label VARCHAR(120) NOT NULL DEFAULT '7V7 ARENA SERIES',
   pill_label VARCHAR(80) NOT NULL,
   swatch_bg VARCHAR(32) NOT NULL DEFAULT '#E50914',
   title VARCHAR(255) NOT NULL,
   description TEXT NOT NULL DEFAULT '',
   fabric VARCHAR(120) NOT NULL DEFAULT '',
+  fit_profile VARCHAR(120) NOT NULL DEFAULT 'Pro Second-Skin 7v7 Fit',
+  stitching VARCHAR(120) NOT NULL DEFAULT '4-Needle Reinforced Flatlock',
   color VARCHAR(120) NOT NULL DEFAULT '',
+  target_category VARCHAR(120) NOT NULL DEFAULT '',
   image TEXT NOT NULL,
   alt_text TEXT DEFAULT '',
   sort_order INT DEFAULT 0,
@@ -204,6 +208,10 @@ CREATE TABLE IF NOT EXISTS admin_users (
 );
 
 ALTER TABLE products ADD COLUMN IF NOT EXISTS show_sizes BOOLEAN DEFAULT TRUE;
+ALTER TABLE runway_kits ADD COLUMN IF NOT EXISTS series_label VARCHAR(120) NOT NULL DEFAULT '7V7 ARENA SERIES';
+ALTER TABLE runway_kits ADD COLUMN IF NOT EXISTS fit_profile VARCHAR(120) NOT NULL DEFAULT 'Pro Second-Skin 7v7 Fit';
+ALTER TABLE runway_kits ADD COLUMN IF NOT EXISTS stitching VARCHAR(120) NOT NULL DEFAULT '4-Needle Reinforced Flatlock';
+ALTER TABLE runway_kits ADD COLUMN IF NOT EXISTS target_category VARCHAR(120) NOT NULL DEFAULT '';
 CREATE INDEX IF NOT EXISTS idx_subcategories_cat ON subcategories(category_id);
 CREATE INDEX IF NOT EXISTS idx_products_cat ON products(category_id);
 CREATE INDEX IF NOT EXISTS idx_products_subcat ON products(subcategory_id);

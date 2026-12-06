@@ -4,6 +4,7 @@ import AdminLayout from '../../components/admin/AdminLayout';
 import AdminOverviewTab from '../../components/admin/AdminOverviewTab';
 import AdminCategoriesTab from '../../components/admin/AdminCategoriesTab';
 import AdminProductsTab from '../../components/admin/AdminProductsTab';
+import AdminRunwayTab from '../../components/admin/AdminRunwayTab';
 import AdminShowcaseTab from '../../components/admin/AdminShowcaseTab';
 import AdminOrdersTab from '../../components/admin/AdminOrdersTab';
 import AdminInquiriesTab from '../../components/admin/AdminInquiriesTab';
@@ -131,6 +132,14 @@ export default function AdminDashboardPage({ onSessionExpired, onOpenStorefront,
           )}
           {activeTab === 'products' && (
             <AdminProductsTab products={products} categories={categories} onRefresh={handleRefreshAndSync} showToast={showToast} />
+          )}
+          {activeTab === 'runway' && (
+            <AdminRunwayTab
+              runwayKits={storefront.runway_kits || []}
+              categories={categories}
+              onRefresh={handleRefreshAndSync}
+              showToast={showToast}
+            />
           )}
           {activeTab === 'showcase' && (
             <AdminShowcaseTab storefront={storefront} onRefresh={handleRefreshAndSync} showToast={showToast} />
