@@ -1080,7 +1080,7 @@ export default function HomePage({
                 className="group relative w-[260px] sm:w-[290px] h-[420px] sm:h-[460px] shrink-0 flex flex-col rounded-3xl overflow-hidden bg-primary-black border border-outline-dark transition-all duration-300 ease-out hover:scale-[1.06] hover:-translate-y-2 hover:z-20 hover:border-athletic-red"
                 style={{ boxShadow: '0 24px 48px -12px rgba(0,0,0,0.45), 0 12px 24px -8px rgba(0,0,0,0.28)' }}
               >
-                <div className="relative flex-1 min-h-0 w-full flex items-center justify-center p-3 overflow-hidden bg-primary-black">
+                <div className="relative flex-1 min-h-0 w-full overflow-hidden bg-primary-black">
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0"
@@ -1092,7 +1092,7 @@ export default function HomePage({
                     <img
                       src={p.image}
                       alt={p.name}
-                      className="relative z-10 w-full h-full object-contain object-center transition-transform duration-500 group-hover:scale-[1.03]"
+                      className="absolute inset-0 z-10 w-full h-full p-2.5 object-contain object-center transition-transform duration-500 group-hover:scale-[1.03]"
                     />
                   )}
                 </div>

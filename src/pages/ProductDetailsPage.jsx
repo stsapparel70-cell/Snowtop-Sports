@@ -179,13 +179,13 @@ export default function ProductDetailsPage({
                 edition === 'rounded-red' ? 'rounded-3xl' : 'rounded-md'
               } overflow-hidden border border-outline-dark bg-primary-black flex flex-col`}
             >
-              <div className="relative aspect-[4/5] w-full flex items-center justify-center p-3 sm:p-5 overflow-hidden bg-primary-black group">
+              <div className="relative h-[420px] sm:h-[540px] lg:h-[600px] w-full overflow-hidden bg-primary-black group">
                 <img
                   id="main-gallery-img"
                   src={activeMedia.src}
                   alt={activeMedia.alt}
                   style={{ transform: isZoomed ? 'scale(1.65)' : 'scale(1)' }}
-                  className="w-full h-full object-contain object-center transition-transform duration-carousel-rotate"
+                  className="absolute inset-0 w-full h-full p-3 sm:p-5 object-contain object-center transition-transform duration-carousel-rotate"
                 />
 
                 {/* Top Left Status Badge */}
@@ -248,13 +248,13 @@ export default function ProductDetailsPage({
                     setThumbIdx(idx);
                     setViewMode(item.mode);
                   }}
-                  className={`rounded-DEFAULT overflow-hidden aspect-square bg-primary-black p-1 transition-all flex items-center justify-center ${
+                  className={`relative rounded-DEFAULT overflow-hidden aspect-square bg-primary-black transition-all ${
                     thumbIdx === idx
                       ? 'border-2 border-athletic-red'
                       : 'border border-outline hover:border-athletic-red'
                   }`}
                 >
-                  <img src={item.src} alt={item.alt} className="w-full h-full object-contain object-center" />
+                  <img src={item.src} alt={item.alt} className="absolute inset-0 w-full h-full p-1 object-contain object-center" />
                 </button>
               ))}
             </div>
