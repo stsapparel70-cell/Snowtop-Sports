@@ -170,7 +170,7 @@ export default function AdminOverviewTab({
                     {p.category} {p.subcategory ? `· ${p.subcategory}` : ''}
                   </p>
                 </div>
-                <span className="font-mono text-xs text-athletic-red">${Number(p.price || 0).toFixed(0)}</span>
+                <span className="font-mono text-[11px] uppercase text-athletic-red">{p.badge || p.sku}</span>
               </div>
             ))}
           </div>

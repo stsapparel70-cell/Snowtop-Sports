@@ -8,7 +8,6 @@ const EMPTY_PRODUCT = {
   category: '',
   subcategory: '',
   badge: '',
-  price: '45',
   image: '',
   back_image: '',
   sleeve: 'Short Sleeve',
@@ -58,7 +57,6 @@ export default function AdminProductsTab({ products = [], categories = [], onRef
       category: p.category || '',
       subcategory: p.subcategory || '',
       badge: p.badge || '',
-      price: String(p.price ?? 0),
       image: p.image || '',
       back_image: p.back_image || '',
       sleeve: p.sleeve || 'Short Sleeve',
@@ -75,12 +73,11 @@ export default function AdminProductsTab({ products = [], categories = [], onRef
     e.preventDefault();
     setSaving(true);
     try {
-      const payload = { ...form, price: Number(form.price) || 0 };
       if (editing) {
-        await Api.updateProduct(editing.id, payload);
+        await Api.updateProduct(editing.id, form);
         showToast(`Product "${form.name}" updated.`);
       } else {
-        await Api.createProduct(payload);
+        await Api.createProduct(form);
         showToast(`Product "${form.name}" created.`);
       }
       setModalOpen(false);
@@ -148,7 +145,6 @@ export default function AdminProductsTab({ products = [], categories = [], onRef
               <th className="p-4">Product</th>
               <th className="p-4">Category / Subcategory</th>
               <th className="p-4">Specs</th>
-              <th className="p-4">Price</th>
               <th className="p-4">Home Carousel</th>
               <th className="p-4 text-right">Actions</th>
             </tr>
@@ -176,7 +172,6 @@ export default function AdminProductsTab({ products = [], categories = [], onRef
                 <td className="p-4 text-xs text-on-surface-dark-variant">
                   {[p.fit, p.fabric, p.sleeve].filter(Boolean).join(' · ')}
                 </td>
-                <td className="p-4 font-mono text-athletic-red font-bold">${Number(p.price || 0).toFixed(2)}</td>
                 <td className="p-4">
                   <span
                     className={`px-2.5 py-0.5 rounded-full text-[11px] font-label uppercase ${
@@ -251,7 +246,7 @@ export default function AdminProductsTab({ products = [], categories = [], onRef
               </label>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label className="flex flex-col gap-1">
                 <span className="font-label text-label-xs uppercase text-on-surface-dark-variant">Category *</span>
                 <select
@@ -286,18 +281,6 @@ export default function AdminProductsTab({ products = [], categories = [], onRef
                     <option key={sub.id} value={sub.name}>{sub.name}</option>
                   ))}
                 </select>
-              </label>
-
-              <label className="flex flex-col gap-1">
-                <span className="font-label text-label-xs uppercase text-on-surface-dark-variant">Price ($) *</span>
-                <input
-                  type="number"
-                  step="0.01"
-                  required
-                  value={form.price}
-                  onChange={(e) => setForm({ ...form, price: e.target.value })}
-                  className="rounded-xl bg-surface-dark border border-outline-dark px-3.5 py-2 text-sm font-mono focus:border-athletic-red focus:outline-none"
-                />
               </label>
             </div>
 

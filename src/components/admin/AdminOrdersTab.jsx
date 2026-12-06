@@ -66,7 +66,7 @@ export default function AdminOrdersTab({ orders = [], onRefresh, showToast }) {
               <th className="p-4">Order Ref</th>
               <th className="p-4">Customer / Contact</th>
               <th className="p-4">Uniform / Specs</th>
-              <th className="p-4">Qty / Total</th>
+              <th className="p-4">Qty</th>
               <th className="p-4">Tracking</th>
               <th className="p-4">Status</th>
               <th className="p-4 text-right">Actions</th>
@@ -94,7 +94,6 @@ export default function AdminOrdersTab({ orders = [], onRefresh, showToast }) {
                   </td>
                   <td className="p-4 font-mono text-xs whitespace-nowrap">
                     <span className="block">{o.items_count} units</span>
-                    <span className="text-athletic-red font-bold">${Number(o.total || 0).toFixed(2)}</span>
                   </td>
                   <td className="p-4 text-xs text-on-surface-dark-variant">
                     <span className="block">{o.tracking_carrier}</span>
