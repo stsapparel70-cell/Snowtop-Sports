@@ -175,42 +175,43 @@ export default function ProductDetailsPage({
           {/* LEFT: PRODUCT GALLERY, FRONT/BACK VIEW, ZOOM & THUMBNAILS */}
           <div className="lg:col-span-6 flex flex-col gap-4 lg:sticky lg:top-24">
             <div
-              className={`relative ${
+              className={`${
                 edition === 'rounded-red' ? 'rounded-3xl' : 'rounded-md'
-              } overflow-hidden border border-outline-dark bg-surface-dark aspect-[4/5] flex items-center justify-center group`}
+              } overflow-hidden border border-outline-dark bg-primary-black flex flex-col`}
             >
-              <img
-                id="main-gallery-img"
-                src={activeMedia.src}
-                alt={activeMedia.alt}
-                style={{ transform: isZoomed ? 'scale(1.65)' : 'scale(1)' }}
-                className="w-full h-full object-cover transition-transform duration-carousel-rotate"
-              />
-              <div className="absolute inset-0 pointer-events-none bg-gradient-to-t from-primary-black/60 via-transparent to-transparent"></div>
+              <div className="relative aspect-[4/5] w-full flex items-center justify-center p-3 sm:p-5 overflow-hidden bg-primary-black group">
+                <img
+                  id="main-gallery-img"
+                  src={activeMedia.src}
+                  alt={activeMedia.alt}
+                  style={{ transform: isZoomed ? 'scale(1.65)' : 'scale(1)' }}
+                  className="w-full h-full object-contain object-center transition-transform duration-carousel-rotate"
+                />
 
-              {/* Top Left Status Badge */}
-              <span className="absolute top-4 left-4 px-3 py-1 rounded-sm bg-primary text-on-primary font-label text-label-sm uppercase tracking-wider">
-                {activeProduct.badge || 'Best Seller'}
-              </span>
+                {/* Top Left Status Badge */}
+                <span className="absolute top-4 left-4 z-10 px-3 py-1 rounded-sm bg-primary text-on-primary font-label text-label-sm uppercase tracking-wider">
+                  {activeProduct.badge || 'Best Seller'}
+                </span>
 
-              {/* Top Right Zoom Toggle */}
-              <div className="absolute top-4 right-4 flex items-center gap-2">
-                <button
-                  id="zoom-toggle-btn"
-                  type="button"
-                  onClick={() => setIsZoomed((z) => !z)}
-                  aria-label="Toggle product zoom"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-dark-elevated/90 border border-outline-dark text-on-surface-dark font-label text-label-sm uppercase hover:border-athletic-red transition-colors"
-                >
-                  <span className="material-symbols-outlined text-title-md" aria-hidden="true">
-                    {isZoomed ? 'zoom_out' : 'zoom_in'}
-                  </span>
-                  <span>{isZoomed ? 'Reset' : 'Zoom'}</span>
-                </button>
+                {/* Top Right Zoom Toggle */}
+                <div className="absolute top-4 right-4 z-10 flex items-center gap-2">
+                  <button
+                    id="zoom-toggle-btn"
+                    type="button"
+                    onClick={() => setIsZoomed((z) => !z)}
+                    aria-label="Toggle product zoom"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-dark-elevated/90 border border-outline-dark text-on-surface-dark font-label text-label-sm uppercase hover:border-athletic-red transition-colors"
+                  >
+                    <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                      {isZoomed ? 'zoom_out' : 'zoom_in'}
+                    </span>
+                    <span>{isZoomed ? 'Reset' : 'Zoom'}</span>
+                  </button>
+                </div>
               </div>
 
-              {/* Bottom View Switcher */}
-              <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-3">
+              {/* Bottom View Switcher (Docked Below Image So Zero Image Overlap) */}
+              <div className="border-t border-outline-dark bg-surface-dark-container px-3 sm:px-4 py-3 flex flex-wrap items-center justify-between gap-3">
                 <div className="inline-flex items-center rounded-full bg-surface-dark-elevated border border-outline-dark p-1">
                   {[
                     { id: 'front', label: 'Front View' },
@@ -247,13 +248,13 @@ export default function ProductDetailsPage({
                     setThumbIdx(idx);
                     setViewMode(item.mode);
                   }}
-                  className={`rounded-DEFAULT overflow-hidden aspect-square bg-surface-dark transition-all ${
+                  className={`rounded-DEFAULT overflow-hidden aspect-square bg-primary-black p-1 transition-all flex items-center justify-center ${
                     thumbIdx === idx
                       ? 'border-2 border-athletic-red'
                       : 'border border-outline hover:border-athletic-red'
                   }`}
                 >
-                  <img src={item.src} alt={item.alt} className="w-full h-full object-cover" />
+                  <img src={item.src} alt={item.alt} className="w-full h-full object-contain object-center" />
                 </button>
               ))}
             </div>

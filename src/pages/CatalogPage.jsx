@@ -376,12 +376,12 @@ export default function CatalogPage({
                     } overflow-hidden flex flex-col justify-between transition-all duration-300 hover:border-athletic-red hover:shadow-xl group`}
                   >
                     <div>
-                      <div className="relative bg-surface-container-low aspect-[4/3] overflow-hidden">
+                      <div className="relative bg-primary-black aspect-[4/5] p-3 flex items-center justify-center overflow-hidden">
                         {p.image && (
                           <img
                             src={p.image}
                             alt={p.name}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                            className="w-full h-full object-contain object-center group-hover:scale-105 transition-transform duration-300"
                           />
                         )}
                         {p.badge && (

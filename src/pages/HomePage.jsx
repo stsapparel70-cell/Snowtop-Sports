@@ -1077,39 +1077,30 @@ export default function HomePage({
                 onMouseLeave={() => {
                   isGearHoveredRef.current = false;
                 }}
-                className="group relative w-[260px] sm:w-[290px] shrink-0 aspect-[3/4] rounded-3xl overflow-hidden bg-[#050609] border border-outline-dark transition-all duration-300 ease-out hover:scale-[1.06] hover:-translate-y-2 hover:z-20 hover:border-athletic-red"
+                className="group relative w-[260px] sm:w-[290px] h-[420px] sm:h-[460px] shrink-0 flex flex-col rounded-3xl overflow-hidden bg-primary-black border border-outline-dark transition-all duration-300 ease-out hover:scale-[1.06] hover:-translate-y-2 hover:z-20 hover:border-athletic-red"
                 style={{ boxShadow: '0 24px 48px -12px rgba(0,0,0,0.45), 0 12px 24px -8px rgba(0,0,0,0.28)' }}
               >
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0"
-                  style={{
-                    background: 'radial-gradient(circle at 50% 42%, rgba(229,9,20,0.12) 0%, rgba(5,6,9,0) 68%)'
-                  }}
-                ></div>
-                {p.image && (
-                  <img
-                    src={p.image}
-                    alt={p.name}
-                    className="absolute inset-0 w-full h-full object-contain object-center px-3 pt-2 pb-16 transition-transform duration-500 group-hover:scale-[1.03]"
+                <div className="relative flex-1 min-h-0 w-full flex items-center justify-center p-3 overflow-hidden bg-primary-black">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0"
                     style={{
-                      WebkitMaskImage: 'radial-gradient(ellipse 92% 90% at 50% 45%, black 65%, transparent 100%)',
-                      maskImage: 'radial-gradient(ellipse 92% 90% at 50% 45%, black 65%, transparent 100%)'
+                      background: 'radial-gradient(circle at 50% 45%, rgba(229,9,20,0.14) 0%, rgba(0,0,0,0) 70%)'
                     }}
-                  />
-                )}
+                  ></div>
+                  {p.image && (
+                    <img
+                      src={p.image}
+                      alt={p.name}
+                      className="relative z-10 w-full h-full object-contain object-center transition-transform duration-500 group-hover:scale-[1.03]"
+                    />
+                  )}
+                </div>
                 <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5"
-                  style={{
-                    background: 'linear-gradient(to top, rgba(0,0,0,0.20) 0%, rgba(0,0,0,0.05) 55%, transparent 100%)'
-                  }}
-                ></div>
-                <div
-                  className="absolute inset-x-0 bottom-0 p-4 flex items-end justify-between gap-2.5 border-t border-pure-white/25"
+                  className="relative shrink-0 p-4 flex items-end justify-between gap-2.5 border-t border-pure-white/25"
                   style={{
                     background:
-                      'linear-gradient(180deg, rgba(229,9,20,0.14) 0%, rgba(18,10,14,0.24) 48%, rgba(8,8,12,0.36) 100%)',
+                      'linear-gradient(180deg, rgba(229,9,20,0.14) 0%, rgba(18,10,14,0.88) 48%, rgba(8,8,12,0.96) 100%)',
                     backdropFilter: 'blur(10px) saturate(165%)',
                     WebkitBackdropFilter: 'blur(10px) saturate(165%)',
                     boxShadow: '0 -14px 30px rgba(0,0,0,0.50), inset 0 1px 0 rgba(255,255,255,0.28)'
