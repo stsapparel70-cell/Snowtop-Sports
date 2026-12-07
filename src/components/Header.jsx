@@ -55,37 +55,6 @@ export default function Header({
 
   return (
     <header className="sticky top-0 z-50 bg-primary-black text-on-surface-dark border-b border-outline-dark">
-      {/* Top Banner / Edition Switcher Ribbon */}
-      <div className="bg-surface-dark-elevated border-b border-outline-dark/60 py-1.5 px-4 text-xs">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-2 text-on-surface-dark-variant">
-            <span className="inline-block w-2 h-2 rounded-full bg-athletic-red animate-pulse"></span>
-            <span className="font-label uppercase tracking-widest text-[11px] text-on-surface-dark hidden sm:inline">
-              Factory Direct Custom Teamwear • 7–10 Days Turnaround • Free 3D Proofs
-            </span>
-            <span className="font-label uppercase tracking-widest text-[11px] text-on-surface-dark sm:hidden">
-              Factory Direct Teamwear
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <span className="text-on-surface-dark-variant hidden md:inline text-[11px]">Design Edition:</span>
-            <button
-              onClick={() => setEdition(edition === 'standard' ? 'rounded-red' : 'standard')}
-              className={`px-2.5 py-0.5 rounded-full text-[11px] font-label uppercase tracking-wider transition-all duration-state-change flex items-center gap-1.5 ${
-                edition === 'rounded-red' 
-                  ? 'bg-athletic-red text-pure-white font-bold shadow-sm' 
-                  : 'bg-surface-dark border border-outline-dark text-on-surface-dark hover:border-athletic-red'
-              }`}
-              title="Toggle between standard dark and Stitch's Rounded & Red edition"
-            >
-              <span className="material-symbols-outlined text-sm">palette</span>
-              <span>{edition === 'rounded-red' ? 'Rounded & Red Active' : 'Standard Edition'}</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
       {/* Main Header Bar */}
       <div className="max-w-7xl mx-auto px-4 md:px-6 h-16 md:h-20 flex items-center justify-between gap-3 relative">
         {/* Left: Logo + Mobile Menu Trigger */}
@@ -148,7 +117,7 @@ export default function Header({
             {/* Desktop Mega Menu Panel */}
             {isMegaOpen && activeCategory && (
               <div 
-                className="fixed left-0 right-0 top-[110px] bg-surface-dark-container border-b border-outline-dark shadow-2xl z-40 animate-fadeIn"
+                className="fixed left-0 right-0 top-[81px] bg-surface-dark-container border-b border-outline-dark shadow-2xl z-40 animate-fadeIn"
                 style={{ backdropFilter: 'blur(16px)' }}
               >
                 <div className="max-w-7xl mx-auto px-6 py-8 grid grid-cols-12 gap-8">
