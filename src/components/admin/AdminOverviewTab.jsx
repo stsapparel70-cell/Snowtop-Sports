@@ -9,7 +9,7 @@ export default function AdminOverviewTab({
   onSelectTab
 }) {
   const kpis = [
-    { label: 'Active Products', value: stats?.totalProducts ?? 0, icon: 'checkroom', sub: 'Neon catalogue items', tab: 'products' },
+    { label: 'Active Products', value: stats?.totalProducts ?? 0, icon: 'checkroom', sub: 'Active catalogue items', tab: 'products' },
     { label: 'Sport Categories', value: stats?.activeCategories ?? 0, icon: 'category', sub: `${stats?.activeSubcategories ?? 0} subcategories`, tab: 'categories' },
     { label: 'Team Orders', value: stats?.totalOrders ?? 0, icon: 'local_shipping', sub: 'Active & archived shipments', tab: 'orders' },
     { label: 'Leads & 3D Quotes', value: (stats?.totalInquiries ?? 0) + (stats?.totalArtworkRequests ?? 0), icon: 'forum', sub: `${stats?.newInquiries ?? 0} unread inquiries`, tab: 'inquiries' }
@@ -19,7 +19,7 @@ export default function AdminOverviewTab({
     <div className="flex flex-col gap-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <p className="font-label text-label-sm uppercase tracking-widest text-athletic-red">NEON LIVE TELEMETRY</p>
+          <p className="font-label text-label-sm uppercase tracking-widest text-athletic-red">STORE OVERVIEW</p>
           <h1 className="font-display text-display-lg-mobile md:text-headline-lg uppercase text-on-surface-dark mt-1">
             DASHBOARD OVERVIEW
           </h1>
@@ -60,13 +60,13 @@ export default function AdminOverviewTab({
           <div>
             <p className="font-title text-sm text-on-surface-dark">
               {health?.database_connected
-                ? `Connected directly to ${health.provider}`
-                : 'Neon PostgreSQL connection error'}
+                ? 'Storefront connected'
+                : 'Storefront connection error'}
             </p>
             <p className="text-xs text-on-surface-dark-variant">
               {health?.database_connected
-                ? 'Zero hardcoded fallback data — all storefront sections read directly from PostgreSQL.'
-                : health?.last_error || 'Verify DATABASE_URL configuration.'}
+                ? 'All storefront sections synced live with the store backend.'
+                : health?.last_error || 'Verify backend configuration.'}
             </p>
           </div>
         </div>

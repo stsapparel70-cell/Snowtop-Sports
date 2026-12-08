@@ -72,7 +72,7 @@ export default function AdminLayout({
                     health.database_connected ? 'bg-green-400 animate-pulse' : 'bg-red-400'
                   }`}
                 ></span>
-                <span>{health.database_connected ? health.provider : 'DB Disconnected'}</span>
+                <span>{health.database_connected ? 'Online' : 'Offline'}</span>
               </span>
             )}
 

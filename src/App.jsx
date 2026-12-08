@@ -118,7 +118,7 @@ export default function App() {
       setStoreError('');
       return data;
     } catch (err) {
-      setStoreError(err.message || 'Unable to connect to Neon PostgreSQL API.');
+      setStoreError(err.message || 'Unable to load storefront right now. Please try again.');
       return null;
     } finally {
       if (!silent) {
@@ -285,10 +285,10 @@ export default function App() {
         <div className="min-h-[70vh] flex flex-col items-center justify-center bg-surface-dark px-4 py-20 text-center text-on-surface-dark">
           <div className="w-12 h-12 rounded-full border-2 border-outline-dark border-t-athletic-red animate-spin mb-5" />
           <p className="font-display font-bold uppercase tracking-widest text-sm text-on-surface-dark">
-            Syncing Snowtop Studio
+            Snowtop Sports
           </p>
           <p className="text-xs text-on-surface-dark-variant mt-2">
-            Fetching live catalog &amp; storefront telemetry from Neon PostgreSQL...
+            Loading custom teamwear collection...
           </p>
         </div>
       );
@@ -300,7 +300,7 @@ export default function App() {
           <div className="max-w-md w-full bg-surface-dark-container border border-athletic-red/40 rounded-2xl p-8 shadow-2xl">
             <span className="material-symbols-outlined text-4xl text-athletic-red mb-3">cloud_off</span>
             <h1 className="font-display font-bold uppercase tracking-tight text-2xl text-on-surface-dark mb-2">
-              Database Connection Required
+              Unable to Load Storefront
             </h1>
             <p className="text-sm text-on-surface-dark-variant mb-6 leading-relaxed">{storeError}</p>
             <button
@@ -308,7 +308,7 @@ export default function App() {
               onClick={() => loadStorefront()}
               className="px-6 py-3 rounded-full bg-primary hover:bg-dark-red text-white font-display font-bold uppercase tracking-wider text-xs transition-colors"
             >
-              Retry Live Connection
+              Try Again
             </button>
           </div>
         </div>

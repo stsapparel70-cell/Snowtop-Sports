@@ -50,7 +50,7 @@ export default function AdminLoginPage({ onLoginSuccess, onBackToStorefront }) {
             ADMINISTRATOR SIGN IN
           </h1>
           <p className="font-body text-body-sm text-on-surface-dark-variant mt-1">
-            Manage Neon PostgreSQL categories, subcategories, products, showcase kits, orders &amp; leads.
+            Manage categories, subcategories, products, showcase kits, orders &amp; leads.
           </p>
         </div>
 

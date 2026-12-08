@@ -124,7 +124,7 @@ export default function AdminProductsTab({ products = [], categories = [], onRef
   };
 
   const handleDelete = async (p) => {
-    if (!window.confirm(`Delete "${p.name}" from Neon database?`)) return;
+    if (!window.confirm(`Delete "${p.name}" from store catalog?`)) return;
     try {
       await Api.deleteProduct(p.id);
       showToast(`Deleted "${p.name}".`);

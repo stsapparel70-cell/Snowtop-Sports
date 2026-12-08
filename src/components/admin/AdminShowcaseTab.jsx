@@ -154,7 +154,7 @@ export default function AdminShowcaseTab({ storefront = {}, onRefresh, showToast
   };
 
   const handleDelete = async (item) => {
-    if (!window.confirm(`Delete "${item[cfg.titleField]}" from Neon DB?`)) return;
+    if (!window.confirm(`Delete "${item[cfg.titleField]}"?`)) return;
     try {
       await Api.deleteStorefrontItem(cfg.id, item.id);
       showToast('Item deleted.');

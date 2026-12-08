@@ -36,7 +36,7 @@ export default function CatalogPage({
     if (!selectedSport || selectedSport === 'All Sports') {
       return {
         name: 'All Sports',
-        caption: 'Complete factory-direct collection from our Neon PostgreSQL catalogue.',
+        caption: 'Complete factory-direct sublimated teamwear & custom athletic collection.',
         image: categories[0]?.image || products[0]?.image || '',
         subcategories: []
       };

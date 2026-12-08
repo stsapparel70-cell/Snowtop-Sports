@@ -113,7 +113,7 @@ export default function AdminDashboardPage({ onSessionExpired, onOpenStorefront,
       {loading ? (
         <div className="py-24 flex flex-col items-center justify-center gap-3 text-on-surface-dark-variant">
           <div className="w-10 h-10 rounded-full border-2 border-athletic-red border-t-transparent animate-spin"></div>
-          <p className="font-mono text-xs uppercase tracking-widest">Connecting to Neon PostgreSQL...</p>
+          <p className="font-mono text-xs uppercase tracking-widest">Loading Admin Dashboard...</p>
         </div>
       ) : (
         <>

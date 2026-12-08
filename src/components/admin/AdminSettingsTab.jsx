@@ -18,7 +18,7 @@ export default function AdminSettingsTab({ settings = {}, onRefresh, showToast }
     setSavingSettings(true);
     try {
       await Api.updateSettings(form);
-      showToast('Site settings updated in Neon PostgreSQL.');
+      showToast('Site settings updated successfully.');
       await onRefresh();
     } catch (err) {
       showToast(err.message, true);
