@@ -3,30 +3,20 @@ import { Api } from '../lib/api';
 import { compressImageToDataUrl } from '../lib/imageCompression';
 
 export default function CustomizerPage({ products = [], settings = {}, edition = 'standard' }) {
-  // 3D Viewport State
-  const [camAngle, setCamAngle] = useState(0);
-  const [zoomLevel, setZoomLevel] = useState(1);
-  const [isFullscreen, setIsFullscreen] = useState(false);
+  // Active preview side ('front' | 'back') & zoom
+  const [previewSide, setPreviewSide] = useState('front');
+  const [isZoomed, setIsZoomed] = useState(false);
 
-  // Jersey Styling State
-  const [bodyColor, setBodyColor] = useState('#080A0F');
-  const [sleeveColor, setSleeveColor] = useState('#111111');
-  const [secondaryColor, setSecondaryColor] = useState('#E50914');
-  const [accentColor, setAccentColor] = useState('#A80710');
-  const [collarColor, setCollarColor] = useState('#E50914');
-  const [textColor, setTextColor] = useState('#FFFFFF');
+  // Uploaded Front & Back images
+  const [frontImage, setFrontImage] = useState('');
+  const [frontFileName, setFrontFileName] = useState('');
+  const [uploadingFront, setUploadingFront] = useState(false);
 
-  // Text on Jersey
-  const [teamName, setTeamName] = useState('SNOWTOP ELITE');
-  const [playerNumber, setPlayerNumber] = useState('12');
-  const [playerName, setPlayerName] = useState('JACKSON');
+  const [backImage, setBackImage] = useState('');
+  const [backFileName, setBackFileName] = useState('');
+  const [uploadingBack, setUploadingBack] = useState(false);
 
-  // File Upload
-  const [uploadedLogo, setUploadedLogo] = useState(null);
-  const [uploadedFileName, setUploadedFileName] = useState('');
-  const [uploadingLogo, setUploadingLogo] = useState(false);
-
-  // Form Fields
+  // Inquiry Form Fields
   const [custName, setCustName] = useState('');
   const [custContact, setCustContact] = useState('');
   const [custProduct, setCustProduct] = useState(products[0]?.name || 'Custom Team Kit');
@@ -42,32 +32,55 @@ export default function CustomizerPage({ products = [], settings = {}, edition =
     }
   }, [products, custProduct]);
 
-  const isBackView = camAngle >= 90 && camAngle <= 270;
-
-  const handleFileUpload = async (e) => {
+  const handleUploadSide = async (side, e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    setUploadingLogo(true);
+
+    const setBusy = side === 'front' ? setUploadingFront : setUploadingBack;
+    setBusy(true);
     setSubmitError('');
+
     try {
-      const compressed = await compressImageToDataUrl(file, { maxDim: 800, quality: 0.82 });
+      const compressed = await compressImageToDataUrl(file, { maxDim: 1000, quality: 0.85 });
       const res = await Api.uploadImage(file.name, compressed);
-      setUploadedFileName(res.filename || file.name);
-      setUploadedLogo(res.url || compressed);
+      const url = res.url || compressed;
+      const cleanName = res.filename || file.name;
+
+      if (side === 'front') {
+        setFrontImage(url);
+        setFrontFileName(cleanName);
+        setPreviewSide('front');
+      } else {
+        setBackImage(url);
+        setBackFileName(cleanName);
+        setPreviewSide('back');
+      }
+      setIsZoomed(false);
     } catch (err) {
-      setSubmitError(err.message || 'Logo upload failed.');
+      setSubmitError(err.message || `Could not upload ${side} image.`);
     } finally {
-      setUploadingLogo(false);
+      setBusy(false);
+      e.target.value = '';
     }
   };
 
-  const handleRemoveUpload = () => {
-    setUploadedLogo(null);
-    setUploadedFileName('');
+  const handleRemoveSide = (side) => {
+    if (side === 'front') {
+      setFrontImage('');
+      setFrontFileName('');
+    } else {
+      setBackImage('');
+      setBackFileName('');
+    }
+    setIsZoomed(false);
   };
 
   const handleSubmitQuote = async (e) => {
     e.preventDefault();
+    if (!frontImage && !backImage) {
+      setSubmitError('Please upload at least your Front or Back design image (both recommended).');
+      return;
+    }
     setSubmitting(true);
     setSubmitError('');
     try {
@@ -76,30 +89,23 @@ export default function CustomizerPage({ products = [], settings = {}, edition =
         contact_info: custContact,
         product_name: custProduct,
         qty: custQty,
-        team_name: teamName,
-        player_number: playerNumber,
-        player_name: playerName,
-        colors_json: { bodyColor, sleeveColor, secondaryColor, accentColor, collarColor, textColor },
-        logo_data: uploadedLogo || '',
-        logo_filename: uploadedFileName || '',
+        logo_data: frontImage,
+        logo_filename: frontFileName,
+        back_logo_data: backImage,
+        back_logo_filename: backFileName,
         notes: custMessage
       });
       setSubmittedRequest(saved);
     } catch (err) {
-      setSubmitError(err.message || 'Could not save artwork request.');
+      setSubmitError(err.message || 'Could not save custom inquiry.');
     } finally {
       setSubmitting(false);
     }
   };
 
   const waDigits = String(settings.whatsapp || settings.phone || '').replace(/[^\d]/g, '');
-
-  const presetColorways = [
-    { name: 'Athletic Red / Black', body: '#080A0F', sleeves: '#111111', sec: '#E50914', acc: '#A80710' },
-    { name: 'Stealth Carbon / Gold', body: '#111111', sleeves: '#191B21', sec: '#D97706', acc: '#F59E0B' },
-    { name: 'Royal Navy / White', body: '#0F172A', sleeves: '#1E293B', sec: '#FFFFFF', acc: '#38BDF8' },
-    { name: 'Volt Green / Dark', body: '#080A0F', sleeves: '#111111', sec: '#84CC16', acc: '#4D7C0F' }
-  ];
+  const activePreviewUrl = previewSide === 'front' ? frontImage : backImage;
+  const activePreviewLabel = previewSide === 'front' ? 'Front View' : 'Back View';
 
   return (
     <div className="flex-1 bg-surface-container-low min-h-screen pb-20">
@@ -107,9 +113,9 @@ export default function CustomizerPage({ products = [], settings = {}, edition =
         {/* HEADER BAR */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
           <div>
-            <p className="font-label text-label-sm uppercase tracking-widest text-primary">INTERACTIVE STUDIO</p>
+            <p className="font-label text-label-sm uppercase tracking-widest text-primary">CUSTOM TEAMWEAR STUDIO</p>
             <h1 className="font-headline text-headline-lg-mobile md:text-headline-lg uppercase text-on-surface">
-              3D UNIFORM CUSTOMIZER
+              UPLOAD CUSTOM DESIGN &amp; GET 3D PROOF
             </h1>
           </div>
           <span className="font-mono text-body-sm tabular-nums bg-surface border border-outline px-3.5 py-1.5 rounded-full text-on-surface flex items-center gap-2">
@@ -119,386 +125,258 @@ export default function CustomizerPage({ products = [], settings = {}, edition =
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* LEFT COLUMN: INTERACTIVE 3D JERSEY VIEWPORT */}
-          <div className={`lg:col-span-6 lg:sticky lg:top-24 bg-surface-dark text-on-surface-dark border border-outline-dark ${
-            edition === 'rounded-red' ? 'rounded-3xl' : 'rounded-2xl'
-          } overflow-hidden flex flex-col shadow-xl`}>
-            {/* Viewport Top Toolbar */}
+          {/* LEFT COLUMN: FRONT & BACK DESIGN PREVIEW STAGE */}
+          <div
+            className={`lg:col-span-6 lg:sticky lg:top-24 bg-surface-dark text-on-surface-dark border border-outline-dark ${
+              edition === 'rounded-red' ? 'rounded-3xl' : 'rounded-2xl'
+            } overflow-hidden flex flex-col shadow-xl`}
+          >
+            {/* Preview Header Bar */}
             <div className="px-4 py-3 border-b border-outline-dark flex flex-wrap items-center justify-between gap-2 bg-surface-dark-elevated">
-              {/* Angle Presets */}
               <div className="inline-flex items-center rounded-full bg-surface-dark border border-outline-dark p-1">
                 <button
                   type="button"
-                  onClick={() => setCamAngle(0)}
-                  className={`px-3 py-1 rounded-full font-label text-label-sm uppercase transition-colors ${
-                    camAngle === 0 ? 'bg-primary text-on-primary' : 'text-on-surface-dark hover:text-athletic-red'
-                  }`}
-                >
-                  Front
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setCamAngle(180)}
-                  className={`px-3 py-1 rounded-full font-label text-label-sm uppercase transition-colors ${
-                    camAngle === 180 ? 'bg-primary text-on-primary' : 'text-on-surface-dark hover:text-athletic-red'
-                  }`}
-                >
-                  Back
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setCamAngle(35)}
-                  className={`px-3 py-1 rounded-full font-label text-label-sm uppercase transition-colors ${
-                    camAngle === 35 ? 'bg-primary text-on-primary' : 'text-on-surface-dark hover:text-athletic-red'
-                  }`}
-                >
-                  Side
-                </button>
-              </div>
-
-              {/* Zoom & Camera Buttons */}
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  aria-label="Zoom in"
-                  onClick={() => setZoomLevel(Math.min(1.4, zoomLevel + 0.1))}
-                  className="w-8 h-8 rounded-full bg-surface-dark border border-outline-dark inline-flex items-center justify-center hover:border-athletic-red text-on-surface-dark"
-                >
-                  <span className="material-symbols-outlined text-title-md">zoom_in</span>
-                </button>
-                <button
-                  type="button"
-                  aria-label="Zoom out"
-                  onClick={() => setZoomLevel(Math.max(0.7, zoomLevel - 0.1))}
-                  className="w-8 h-8 rounded-full bg-surface-dark border border-outline-dark inline-flex items-center justify-center hover:border-athletic-red text-on-surface-dark"
-                >
-                  <span className="material-symbols-outlined text-title-md">zoom_out</span>
-                </button>
-                <button
-                  type="button"
-                  aria-label="Reset camera"
                   onClick={() => {
-                    setCamAngle(0);
-                    setZoomLevel(1);
+                    setPreviewSide('front');
+                    setIsZoomed(false);
                   }}
-                  className="px-2.5 h-8 rounded-full bg-surface-dark border border-outline-dark font-label text-label-sm uppercase hover:border-athletic-red text-on-surface-dark"
+                  className={`px-3.5 py-1 rounded-full font-label text-label-sm uppercase transition-colors ${
+                    previewSide === 'front' ? 'bg-primary text-on-primary' : 'text-on-surface-dark hover:text-athletic-red'
+                  }`}
                 >
-                  Reset
+                  Front View {frontImage ? '✓' : ''}
                 </button>
                 <button
                   type="button"
-                  aria-label="Fullscreen preview"
-                  onClick={() => setIsFullscreen(!isFullscreen)}
-                  className="w-8 h-8 rounded-full bg-surface-dark border border-outline-dark inline-flex items-center justify-center hover:border-athletic-red text-on-surface-dark"
+                  onClick={() => {
+                    setPreviewSide('back');
+                    setIsZoomed(false);
+                  }}
+                  className={`px-3.5 py-1 rounded-full font-label text-label-sm uppercase transition-colors ${
+                    previewSide === 'back' ? 'bg-primary text-on-primary' : 'text-on-surface-dark hover:text-athletic-red'
+                  }`}
                 >
-                  <span className="material-symbols-outlined text-title-md">
-                    {isFullscreen ? 'fullscreen_exit' : 'fullscreen'}
-                  </span>
+                  Back View {backImage ? '✓' : ''}
                 </button>
               </div>
-            </div>
 
-            {/* 3D Jersey Stage */}
-            <div className={`viewport-3d relative ${
-              isFullscreen ? 'h-[620px]' : 'h-[440px] md:h-[500px]'
-            } flex items-center justify-center bg-gradient-to-b from-primary-black via-surface-dark to-surface-dark-container overflow-hidden p-6 select-none`}>
-              <div className="absolute w-72 h-72 rounded-full bg-athletic-red/15 blur-3xl pointer-events-none"></div>
-
-              {/* Jersey 3D Model Stage Container */}
-              <div
-                style={{
-                  transform: `rotateY(${camAngle}deg) scale(${zoomLevel})`,
-                  transformStyle: 'preserve-3d',
-                  transition: 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1)'
-                }}
-                className="jersey-stage relative w-64 md:w-80 flex flex-col items-center justify-center cursor-grab active:cursor-grabbing"
-              >
-                <svg
-                  viewBox="0 0 320 360"
-                  className="w-full h-auto drop-shadow-2xl"
-                  role="img"
-                  aria-label="Live custom jersey 3D preview"
+              {activePreviewUrl && (
+                <button
+                  type="button"
+                  onClick={() => setIsZoomed((z) => !z)}
+                  className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-surface-dark border border-outline-dark text-xs font-label uppercase hover:border-athletic-red text-on-surface-dark"
                 >
-                  {/* Sleeves */}
-                  <path d="M62 66 L18 118 L54 152 L84 114 Z" fill={sleeveColor} stroke="#2E3036" strokeWidth="2" />
-                  <path d="M258 66 L302 118 L266 152 L236 114 Z" fill={sleeveColor} stroke="#2E3036" strokeWidth="2" />
-                  
-                  {/* Main Torso */}
-                  <path d="M84 52 L124 44 Q160 66 196 44 L236 52 L258 66 L236 124 L236 332 Q160 342 84 332 L84 124 L62 66 Z" fill={bodyColor} stroke="#2E3036" strokeWidth="2" />
-                  
-                  {/* Side Accent Panels */}
-                  <path d="M84 124 L102 128 L102 334 L84 332 Z" fill={secondaryColor} />
-                  <path d="M236 124 L218 128 L218 334 L236 332 Z" fill={secondaryColor} />
-                  
-                  {/* Accent Stripe */}
-                  <path d="M84 268 L236 268 L236 280 L84 280 Z" fill={accentColor} />
-                  
-                  {/* Collar */}
-                  <path d="M124 44 Q160 76 196 44 L190 54 Q160 88 130 54 Z" fill={collarColor} />
-
-                  {/* FRONT VIEW ELEMENTS */}
-                  {!isBackView ? (
-                    <>
-                      {/* Team Name on Chest */}
-                      <text
-                        x="160"
-                        y="128"
-                        textAnchor="middle"
-                        fill={textColor}
-                        fontFamily="Anton, sans-serif"
-                        fontSize="22"
-                        letterSpacing="1.5"
-                      >
-                        {teamName || 'SNOWTOP'}
-                      </text>
-                      
-                      {/* Front Player Number */}
-                      <text
-                        x="160"
-                        y="222"
-                        textAnchor="middle"
-                        fill={textColor}
-                        fontFamily="Anton, sans-serif"
-                        fontSize="80"
-                        fontWeight="bold"
-                      >
-                        {playerNumber || '12'}
-                      </text>
-
-                      {/* Sponsor / Team Crest Mockup Badge */}
-                      {uploadedLogo ? (
-                        <image
-                          href={uploadedLogo}
-                          x="135"
-                          y="142"
-                          width="50"
-                          height="50"
-                          preserveAspectRatio="xMidYMid meet"
-                        />
-                      ) : (
-                        <g transform="translate(148, 142)">
-                          <polygon points="12,0 24,6 24,18 12,24 0,18 0,6" fill={secondaryColor} opacity="0.8" />
-                          <text x="12" y="16" textAnchor="middle" fill="#FFFFFF" fontSize="9" fontFamily="sans-serif">★</text>
-                        </g>
-                      )}
-                    </>
-                  ) : (
-                    /* BACK VIEW ELEMENTS (Flipped 180 deg) */
-                    <g transform="scale(-1, 1) translate(-320, 0)">
-                      {/* Back Player Name Plate */}
-                      <text
-                        x="160"
-                        y="108"
-                        textAnchor="middle"
-                        fill={textColor}
-                        fontFamily="Anton, sans-serif"
-                        fontSize="18"
-                        letterSpacing="2"
-                      >
-                        {playerName || 'PLAYER'}
-                      </text>
-
-                      {/* Large Back Number */}
-                      <text
-                        x="160"
-                        y="225"
-                        textAnchor="middle"
-                        fill={textColor}
-                        fontFamily="Anton, sans-serif"
-                        fontSize="96"
-                        fontWeight="bold"
-                      >
-                        {playerNumber || '12'}
-                      </text>
-                    </g>
-                  )}
-                </svg>
-              </div>
-
-              {/* View Angle Pill Indicator */}
-              <div className="absolute bottom-4 left-4 px-3 py-1 rounded-full bg-primary-black/75 border border-outline-dark text-[11px] font-mono text-on-surface-dark-variant">
-                Angle: <span className="text-athletic-red font-bold">{camAngle}°</span> • View: <span className="text-pure-white font-bold">{isBackView ? 'Back Numberplate' : 'Front Chest'}</span>
-              </div>
+                  <span className="material-symbols-outlined text-sm">{isZoomed ? 'zoom_out' : 'zoom_in'}</span>
+                  <span>{isZoomed ? 'Reset' : 'Zoom'}</span>
+                </button>
+              )}
             </div>
 
-            {/* Slider to Rotate 360 Degrees */}
-            <div className="px-5 py-3 border-t border-outline-dark bg-surface-dark-elevated flex items-center gap-4">
-              <span className="material-symbols-outlined text-title-sm text-on-surface-dark-variant">rotate_right</span>
-              <input
-                type="range"
-                min="0"
-                max="360"
-                value={camAngle}
-                onChange={(e) => setCamAngle(parseInt(e.target.value))}
-                className="w-full accent-athletic-red h-1.5 bg-surface-dark rounded-lg cursor-pointer"
+            {/* Stage Canvas (Full Contain Image Preview) */}
+            <div className="relative h-[400px] sm:h-[480px] bg-primary-black flex items-center justify-center overflow-hidden p-4">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  background: 'radial-gradient(circle at 50% 45%, rgba(229,9,20,0.14) 0%, rgba(0,0,0,0) 70%)'
+                }}
               />
-              <span className="font-mono text-xs tabular-nums text-on-surface-dark w-12 text-right">{camAngle}°</span>
+
+              {activePreviewUrl ? (
+                <img
+                  src={activePreviewUrl}
+                  alt={`Uploaded ${activePreviewLabel}`}
+                  style={{ transform: isZoomed ? 'scale(1.5)' : 'scale(1)' }}
+                  className="relative z-10 w-full h-full object-contain object-center transition-transform duration-300"
+                />
+              ) : (
+                <label className="relative z-10 w-full h-full border-2 border-dashed border-outline-dark hover:border-athletic-red rounded-2xl flex flex-col items-center justify-center gap-3 p-6 text-center cursor-pointer transition-colors">
+                  <span className="w-16 h-16 rounded-2xl bg-surface-dark-elevated border border-outline-dark flex items-center justify-center text-athletic-red">
+                    <span className="material-symbols-outlined text-4xl">cloud_upload</span>
+                  </span>
+                  <div>
+                    <p className="font-headline text-xl uppercase text-on-surface-dark">
+                      Upload {activePreviewLabel} Image
+                    </p>
+                    <p className="text-xs text-on-surface-dark-variant mt-1 max-w-xs">
+                      Click here or use the upload boxes on the right to attach your {previewSide} uniform mockup or logo.
+                    </p>
+                  </div>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => handleUploadSide(previewSide, e)}
+                    className="sr-only"
+                  />
+                </label>
+              )}
+            </div>
+
+            {/* Side-by-Side Front & Back Thumbnail Switcher */}
+            <div className="p-4 border-t border-outline-dark bg-surface-dark-elevated grid grid-cols-2 gap-3">
+              {[
+                { key: 'front', label: 'Front Design', url: frontImage, name: frontFileName },
+                { key: 'back', label: 'Back Design', url: backImage, name: backFileName }
+              ].map((slot) => (
+                <button
+                  key={slot.key}
+                  type="button"
+                  onClick={() => {
+                    setPreviewSide(slot.key);
+                    setIsZoomed(false);
+                  }}
+                  className={`p-2 rounded-xl border flex items-center gap-3 text-left transition-all ${
+                    previewSide === slot.key
+                      ? 'border-athletic-red bg-surface-dark'
+                      : 'border-outline-dark bg-surface-dark/60 hover:border-athletic-red/60'
+                  }`}
+                >
+                  <div className="w-12 h-12 rounded-lg bg-primary-black border border-outline-dark overflow-hidden flex items-center justify-center shrink-0 p-1">
+                    {slot.url ? (
+                      <img src={slot.url} alt={slot.label} className="w-full h-full object-contain" />
+                    ) : (
+                      <span className="material-symbols-outlined text-on-surface-dark-variant text-lg">image</span>
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <span className="font-label text-[11px] uppercase tracking-wider text-on-surface-dark block">
+                      {slot.label}
+                    </span>
+                    <span className="text-[11px] font-mono text-on-surface-dark-variant truncate block">
+                      {slot.url ? slot.name || 'Uploaded ✓' : 'Not uploaded yet'}
+                    </span>
+                  </div>
+                </button>
+              ))}
             </div>
           </div>
 
-          {/* RIGHT COLUMN: IMPRESSIVE QUOTE + UPLOAD IMAGE + DETAILS & SEND MESSAGE */}
+          {/* RIGHT COLUMN: UPLOAD FRONT/BACK + TEAM INQUIRY FORM */}
           <div className="lg:col-span-6 flex flex-col gap-5">
-            {/* Impressive Quote */}
-            <div className={`bg-surface-dark text-on-surface-dark border-l-4 border-athletic-red ${
-              edition === 'rounded-red' ? 'rounded-2xl' : 'rounded-md'
-            } p-6 shadow-md`}>
-              <p className="font-label text-label-sm uppercase tracking-widest text-primary-container mb-1.5">CUSTOM TEAMWEAR STUDIO</p>
+            <div
+              className={`bg-surface-dark text-on-surface-dark border-l-4 border-athletic-red ${
+                edition === 'rounded-red' ? 'rounded-2xl' : 'rounded-md'
+              } p-6 shadow-md`}
+            >
+              <p className="font-label text-label-sm uppercase tracking-widest text-primary-container mb-1.5">
+                FACTORY 3D PROOF DESK
+              </p>
               <blockquote className="font-headline text-headline-md uppercase text-on-surface-dark leading-tight">
-                "YOUR VISION. OUR STITCH. BUILT TO OWN THE FIELD."
+                &quot;SEND YOUR FRONT &amp; BACK DESIGN. GET A FREE 3D PROOF IN 24 HOURS.&quot;
               </blockquote>
               <p className="font-body text-body-md text-on-surface-dark-variant mt-2">
-                Every championship kit starts with a single idea. Upload your team logo, sketch, or jersey mockup below and send us your details for a free 3D proof.
+                Upload your front and back jersey mockups, team sketches, or artwork images below and submit your inquiry directly to our factory floor.
               </p>
             </div>
 
-            {/* LIVE CUSTOMIZER CONTROLS */}
-            <div className={`bg-surface border border-outline ${
-              edition === 'rounded-red' ? 'rounded-3xl' : 'rounded-2xl'
-            } p-6 flex flex-col gap-5 shadow-sm`}>
-              <h2 className="font-headline text-headline-sm uppercase text-on-surface">1. Customize Colors &amp; Roster Info</h2>
-
-              {/* Colorway Presets */}
+            <form
+              onSubmit={handleSubmitQuote}
+              className={`bg-surface border border-outline ${
+                edition === 'rounded-red' ? 'rounded-3xl' : 'rounded-2xl'
+              } p-6 flex flex-col gap-5 shadow-sm`}
+            >
+              {/* STEP 1: FRONT & BACK IMAGE UPLOADS */}
               <div>
-                <span className="block font-label text-xs uppercase tracking-wider text-on-surface-variant mb-2">Preset Colorways</span>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  {presetColorways.map((cw, idx) => (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => {
-                        setBodyColor(cw.body);
-                        setSleeveColor(cw.sleeves);
-                        setSecondaryColor(cw.sec);
-                        setAccentColor(cw.acc);
-                        setCollarColor(cw.sec);
-                      }}
-                      className="p-2 rounded-xl border border-outline hover:border-athletic-red text-left transition-all text-xs font-label uppercase flex flex-col gap-1.5 bg-surface-container-low"
-                    >
-                      <div className="flex h-3 rounded-full overflow-hidden w-full">
-                        <div style={{ backgroundColor: cw.body }} className="w-1/3 h-full"></div>
-                        <div style={{ backgroundColor: cw.sec }} className="w-1/3 h-full"></div>
-                        <div style={{ backgroundColor: cw.acc }} className="w-1/3 h-full"></div>
+                <h2 className="font-headline text-headline-sm uppercase text-on-surface mb-3">
+                  1. Upload Front &amp; Back Images
+                </h2>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {/* Front Image Upload Box */}
+                  <div className="flex flex-col gap-1.5">
+                    <span className="font-label text-label-xs uppercase tracking-wider text-on-surface-variant">
+                      Front Design Image
+                    </span>
+                    {!frontImage ? (
+                      <label className="flex flex-col items-center justify-center gap-2 border-2 border-dashed border-outline rounded-2xl p-5 text-center cursor-pointer bg-surface-container-low hover:border-athletic-red transition-colors min-h-[148px]">
+                        <span className="material-symbols-outlined text-primary text-3xl">add_photo_alternate</span>
+                        <span className="font-label text-xs uppercase text-on-surface">
+                          {uploadingFront ? 'Uploading Front...' : 'Upload Front Image'}
+                        </span>
+                        <span className="text-[11px] text-on-surface-variant">PNG, JPG, WEBP, SVG</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          disabled={uploadingFront}
+                          onChange={(e) => handleUploadSide('front', e)}
+                          className="sr-only"
+                        />
+                      </label>
+                    ) : (
+                      <div className="rounded-2xl border border-outline bg-surface-container-low p-3 flex flex-col gap-2.5">
+                        <div className="h-28 w-full rounded-xl bg-primary-black border border-outline overflow-hidden flex items-center justify-center p-1.5">
+                          <img src={frontImage} alt="Front upload preview" className="w-full h-full object-contain" />
+                        </div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-mono text-on-surface truncate">
+                            {frontFileName || 'front-design'}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveSide('front')}
+                            className="shrink-0 text-xs font-label uppercase text-athletic-red hover:underline"
+                          >
+                            Remove
+                          </button>
+                        </div>
                       </div>
-                      <span className="truncate text-[11px]">{cw.name}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Individual Color Pickers */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
-                <div>
-                  <label className="block text-[11px] font-label uppercase text-on-surface-variant mb-1">Body Color</label>
-                  <div className="flex items-center gap-2 border border-outline rounded-xl p-1 bg-surface-container-low">
-                    <input type="color" value={bodyColor} onChange={(e) => setBodyColor(e.target.value)} className="w-6 h-6 rounded border-0 cursor-pointer" />
-                    <span className="font-mono text-xs">{bodyColor}</span>
+                    )}
                   </div>
-                </div>
 
-                <div>
-                  <label className="block text-[11px] font-label uppercase text-on-surface-variant mb-1">Trim / Stripes</label>
-                  <div className="flex items-center gap-2 border border-outline rounded-xl p-1 bg-surface-container-low">
-                    <input type="color" value={secondaryColor} onChange={(e) => setSecondaryColor(e.target.value)} className="w-6 h-6 rounded border-0 cursor-pointer" />
-                    <span className="font-mono text-xs">{secondaryColor}</span>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-label uppercase text-on-surface-variant mb-1">Sleeve Color</label>
-                  <div className="flex items-center gap-2 border border-outline rounded-xl p-1 bg-surface-container-low">
-                    <input type="color" value={sleeveColor} onChange={(e) => setSleeveColor(e.target.value)} className="w-6 h-6 rounded border-0 cursor-pointer" />
-                    <span className="font-mono text-xs">{sleeveColor}</span>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-label uppercase text-on-surface-variant mb-1">Font Color</label>
-                  <div className="flex items-center gap-2 border border-outline rounded-xl p-1 bg-surface-container-low">
-                    <input type="color" value={textColor} onChange={(e) => setTextColor(e.target.value)} className="w-6 h-6 rounded border-0 cursor-pointer" />
-                    <span className="font-mono text-xs">{textColor}</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Team Name, Number & Player Name */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-                <div>
-                  <label className="block text-xs font-label uppercase text-on-surface-variant mb-1">Team Name (Chest)</label>
-                  <input
-                    type="text"
-                    value={teamName}
-                    onChange={(e) => setTeamName(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-outline bg-surface-container-low font-bold uppercase text-sm focus:border-athletic-red focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-label uppercase text-on-surface-variant mb-1">Player Number</label>
-                  <input
-                    type="text"
-                    maxLength={3}
-                    value={playerNumber}
-                    onChange={(e) => setPlayerNumber(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-outline bg-surface-container-low font-mono font-bold text-sm focus:border-athletic-red focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-label uppercase text-on-surface-variant mb-1">Player Name (Back)</label>
-                  <input
-                    type="text"
-                    value={playerName}
-                    onChange={(e) => setPlayerName(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-outline bg-surface-container-low font-bold uppercase text-sm focus:border-athletic-red focus:outline-none"
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* UPLOAD & TEAM QUOTE FORM */}
-            <form onSubmit={handleSubmitQuote} className={`bg-surface border border-outline ${
-              edition === 'rounded-red' ? 'rounded-3xl' : 'rounded-2xl'
-            } p-6 flex flex-col gap-5 shadow-sm`}>
-              {/* Image Upload Zone */}
-              <div>
-                <span className="block font-headline text-headline-sm uppercase text-on-surface mb-2">
-                  2. Upload Your Team Crest / Logo
-                </span>
-                
-                {!uploadedLogo ? (
-                  <label className="flex flex-col items-center justify-center gap-2 border-2 border-dashed border-outline rounded-2xl p-6 text-center cursor-pointer bg-surface-container-low hover:border-athletic-red transition-colors">
-                    <span className="material-symbols-outlined text-primary text-4xl" aria-hidden="true">cloud_upload</span>
-                    <span className="font-label text-label-md uppercase text-on-surface">Click to Upload Image or Mockup</span>
-                    <span className="font-body text-xs text-on-surface-variant">Supports PNG, JPG, SVG, AI, or PDF (Max 25MB)</span>
-                    <input type="file" accept="image/*,.svg,.ai,.eps,.pdf" onChange={handleFileUpload} className="sr-only" />
-                  </label>
-                ) : (
-                  <div className="p-3 rounded-2xl border border-outline bg-surface-container-low flex items-center justify-between gap-3 animate-fadeIn">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <img src={uploadedLogo} alt="Uploaded logo" className="w-12 h-12 rounded-xl object-contain border border-outline bg-primary-black shrink-0 p-1" />
-                      <div className="min-w-0">
-                        <p className="font-label text-label-sm text-on-surface truncate">{uploadedFileName || 'team-logo.png'}</p>
-                        <p className="font-body text-xs text-green-600 font-semibold">Mounted on jersey chest preview</p>
+                  {/* Back Image Upload Box */}
+                  <div className="flex flex-col gap-1.5">
+                    <span className="font-label text-label-xs uppercase tracking-wider text-on-surface-variant">
+                      Back Design Image
+                    </span>
+                    {!backImage ? (
+                      <label className="flex flex-col items-center justify-center gap-2 border-2 border-dashed border-outline rounded-2xl p-5 text-center cursor-pointer bg-surface-container-low hover:border-athletic-red transition-colors min-h-[148px]">
+                        <span className="material-symbols-outlined text-primary text-3xl">add_photo_alternate</span>
+                        <span className="font-label text-xs uppercase text-on-surface">
+                          {uploadingBack ? 'Uploading Back...' : 'Upload Back Image'}
+                        </span>
+                        <span className="text-[11px] text-on-surface-variant">PNG, JPG, WEBP, SVG</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          disabled={uploadingBack}
+                          onChange={(e) => handleUploadSide('back', e)}
+                          className="sr-only"
+                        />
+                      </label>
+                    ) : (
+                      <div className="rounded-2xl border border-outline bg-surface-container-low p-3 flex flex-col gap-2.5">
+                        <div className="h-28 w-full rounded-xl bg-primary-black border border-outline overflow-hidden flex items-center justify-center p-1.5">
+                          <img src={backImage} alt="Back upload preview" className="w-full h-full object-contain" />
+                        </div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-mono text-on-surface truncate">
+                            {backFileName || 'back-design'}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveSide('back')}
+                            className="shrink-0 text-xs font-label uppercase text-athletic-red hover:underline"
+                          >
+                            Remove
+                          </button>
+                        </div>
                       </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={handleRemoveUpload}
-                      className="w-8 h-8 rounded-full border border-outline flex items-center justify-center hover:border-athletic-red hover:text-athletic-red shrink-0"
-                    >
-                      <span className="material-symbols-outlined text-sm">close</span>
-                    </button>
+                    )}
                   </div>
-                )}
+                </div>
               </div>
 
-              {/* Customer & Team Details */}
-              <div className="flex flex-col gap-4">
-                <h2 className="font-headline text-headline-sm uppercase text-on-surface">3. Team Contact &amp; Production Details</h2>
-                
+              {/* STEP 2: TEAM CONTACT & INQUIRY DETAILS */}
+              <div className="flex flex-col gap-4 border-t border-outline pt-5">
+                <h2 className="font-headline text-headline-sm uppercase text-on-surface">
+                  2. Team Details &amp; Submit Inquiry
+                </h2>
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <label className="flex flex-col gap-1">
-                    <span className="font-label text-label-xs uppercase text-on-surface-variant">Your Name / Team Name</span>
+                    <span className="font-label text-label-xs uppercase text-on-surface-variant">
+                      Your Name / Team Name *
+                    </span>
                     <input
                       type="text"
                       required
@@ -510,7 +388,9 @@ export default function CustomizerPage({ products = [], settings = {}, edition =
                   </label>
 
                   <label className="flex flex-col gap-1">
-                    <span className="font-label text-label-xs uppercase text-on-surface-variant">Email or WhatsApp</span>
+                    <span className="font-label text-label-xs uppercase text-on-surface-variant">
+                      Email or WhatsApp *
+                    </span>
                     <input
                       type="text"
                       required
@@ -524,7 +404,7 @@ export default function CustomizerPage({ products = [], settings = {}, edition =
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <label className="flex flex-col gap-1">
-                    <span className="font-label text-label-xs uppercase text-on-surface-variant">Selected Product Style</span>
+                    <span className="font-label text-label-xs uppercase text-on-surface-variant">Product Style</span>
                     <select
                       value={custProduct}
                       onChange={(e) => setCustProduct(e.target.value)}
@@ -545,19 +425,21 @@ export default function CustomizerPage({ products = [], settings = {}, edition =
                       type="number"
                       min="10"
                       value={custQty}
-                      onChange={(e) => setCustQty(parseInt(e.target.value) || 10)}
+                      onChange={(e) => setCustQty(parseInt(e.target.value, 10) || 10)}
                       className="rounded-xl border border-outline px-3.5 py-2.5 font-mono text-sm bg-surface-container-low focus:border-athletic-red focus:outline-none"
                     />
                   </label>
                 </div>
 
                 <label className="flex flex-col gap-1">
-                  <span className="font-label text-label-xs uppercase text-on-surface-variant">Message / Roster Notes</span>
+                  <span className="font-label text-label-xs uppercase text-on-surface-variant">
+                    Notes / Sizes / Instructions
+                  </span>
                   <textarea
                     rows="3"
                     value={custMessage}
                     onChange={(e) => setCustMessage(e.target.value)}
-                    placeholder="Share player names/numbers, size breakdown, PMS colors, or any tournament deadlines..."
+                    placeholder="Share fabric preference, size breakdown, tournament deadlines, or design notes..."
                     className="rounded-xl border border-outline px-3.5 py-2.5 text-sm bg-surface-container-low focus:border-athletic-red focus:outline-none"
                   ></textarea>
                 </label>
@@ -573,16 +455,16 @@ export default function CustomizerPage({ products = [], settings = {}, edition =
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
                 <button
                   type="submit"
-                  disabled={submitting || uploadingLogo}
+                  disabled={submitting || uploadingFront || uploadingBack}
                   className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-primary text-on-primary font-label text-label-lg uppercase tracking-wider hover:bg-dark-red disabled:opacity-60 transition-all shadow-md"
                 >
                   <span className="material-symbols-outlined text-sm">send</span>
-                  <span>{submitting ? 'Saving 3D Proof...' : 'Submit for Free 3D Proof'}</span>
+                  <span>{submitting ? 'Submitting Inquiry...' : 'Submit Inquiry & Get 3D Proof'}</span>
                 </button>
 
                 {waDigits && (
                   <a
-                    href={`https://wa.me/${waDigits}?text=${encodeURIComponent(`Hello ${settings.site_name || 'Snowtop Sports'}! I designed a jersey in the 3D Customizer: Team ${teamName}, Product: ${custProduct}, Qty: ${custQty}. Please send me a proof.`)}`}
+                    href={`https://wa.me/${waDigits}?text=${encodeURIComponent(`Hello ${settings.site_name || 'Snowtop Sports'}! I am submitting custom Front/Back uniform designs (${custProduct}, Qty: ${custQty}).`)}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="px-6 py-3.5 rounded-full border border-whatsapp-green text-whatsapp-green font-label text-label-md uppercase tracking-wider hover:bg-whatsapp-green hover:text-black transition-all text-center flex items-center justify-center gap-1.5"
@@ -593,16 +475,15 @@ export default function CustomizerPage({ products = [], settings = {}, edition =
                 )}
               </div>
 
-              {/* Success Notification */}
               {submittedRequest && (
                 <div className="p-4 rounded-2xl bg-green-500/10 border border-green-500/40 text-green-700 animate-fadeIn flex items-center gap-3">
                   <span className="material-symbols-outlined text-2xl">task_alt</span>
                   <div>
                     <h4 className="font-headline uppercase text-sm font-bold">
-                      Request Saved ({submittedRequest.request_number})!
+                      Inquiry Saved ({submittedRequest.request_number})!
                     </h4>
                     <p className="text-xs">
-                      Your 3D customizer colors, logo, and roster notes are now in our production database for {submittedRequest.customer_name}.
+                      Your uploaded Front &amp; Back designs and order inquiry have been received for {submittedRequest.customer_name}.
                     </p>
                   </div>
                 </div>

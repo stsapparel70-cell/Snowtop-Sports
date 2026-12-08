@@ -171,6 +171,8 @@ CREATE TABLE IF NOT EXISTS artwork_requests (
   colors_json JSONB DEFAULT '{}',
   logo_data TEXT DEFAULT '',
   logo_filename VARCHAR(255) DEFAULT '',
+  back_logo_data TEXT DEFAULT '',
+  back_logo_filename VARCHAR(255) DEFAULT '',
   notes TEXT DEFAULT '',
   status VARCHAR(60) DEFAULT 'Designer Assigned',
   created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
@@ -222,6 +224,8 @@ ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS about_step1_img TEXT DEFAULT 
 ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS about_step2_img TEXT DEFAULT '';
 ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS about_step3_img TEXT DEFAULT '';
 ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS about_step4_img TEXT DEFAULT '';
+ALTER TABLE artwork_requests ADD COLUMN IF NOT EXISTS back_logo_data TEXT DEFAULT '';
+ALTER TABLE artwork_requests ADD COLUMN IF NOT EXISTS back_logo_filename VARCHAR(255) DEFAULT '';
 CREATE INDEX IF NOT EXISTS idx_subcategories_cat ON subcategories(category_id);
 CREATE INDEX IF NOT EXISTS idx_products_cat ON products(category_id);
 CREATE INDEX IF NOT EXISTS idx_products_subcat ON products(subcategory_id);

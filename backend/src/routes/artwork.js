@@ -31,12 +31,12 @@ router.post(
     const inserted = await query(
       `INSERT INTO artwork_requests (
         request_number, customer_name, contact_info, product_name, qty,
-        team_name, player_number, player_name, colors_json, logo_data,
-        logo_filename, notes, status
+        team_name, player_number, player_name, colors_json,
+        logo_data, logo_filename, back_logo_data, back_logo_filename, notes, status
       ) VALUES (
         $1, $2, $3, $4, $5,
-        $6, $7, $8, $9::jsonb, $10,
-        $11, $12, 'Designer Assigned'
+        $6, $7, $8, $9::jsonb,
+        $10, $11, $12, $13, $14, 'Designer Assigned'
       ) RETURNING *`,
       [
         requestNumber,
@@ -50,6 +50,8 @@ router.post(
         JSON.stringify(colorsJson),
         String(b.logo_data || '').trim(),
         String(b.logo_filename || '').trim(),
+        String(b.back_logo_data || '').trim(),
+        String(b.back_logo_filename || '').trim(),
         String(b.notes || '').trim()
       ]
     );

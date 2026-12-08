@@ -184,36 +184,66 @@ export default function AdminInquiriesTab({ inquiries = [], artworkRequests = []
                   <p>
                     <strong className="text-on-surface-dark">Style:</strong> {art.product_name} · <strong className="text-on-surface-dark">Qty:</strong> {art.qty}
                   </p>
-                  <p>
-                    <strong className="text-on-surface-dark">Roster Mockup:</strong> {art.team_name} · #{art.player_number} {art.player_name}
-                  </p>
+                  {(art.team_name || art.player_number || art.player_name) && (
+                    <p>
+                      <strong className="text-on-surface-dark">Roster Mockup:</strong>{' '}
+                      {[art.team_name, art.player_number ? `#${art.player_number}` : '', art.player_name].filter(Boolean).join(' · ')}
+                    </p>
+                  )}
                   {art.notes && <p><strong className="text-on-surface-dark">Notes:</strong> {art.notes}</p>}
                 </div>
 
-                {art.colors_json && Object.keys(art.colors_json).length > 0 && (
-                  <div className="flex flex-wrap items-center gap-2 pt-1">
-                    {Object.entries(art.colors_json).map(([k, hex]) => (
-                      <span key={k} className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-surface-dark border border-outline-dark text-[10px] font-mono">
-                        <span className="w-3 h-3 rounded-full border border-white/30" style={{ backgroundColor: hex }}></span>
-                        <span>{k.replace('Color', '')}</span>
-                      </span>
-                    ))}
-                  </div>
-                )}
+                {(art.logo_data || art.back_logo_data) && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {art.logo_data && (
+                      <div className="flex items-center gap-3 p-2.5 rounded-xl bg-surface-dark border border-outline-dark">
+                        <img
+                          src={art.logo_data}
+                          alt={art.logo_filename || 'Uploaded front design'}
+                          className="w-14 h-14 rounded-lg object-contain bg-primary-black border border-outline-dark shrink-0"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <span className="font-label text-[10px] uppercase tracking-wider text-primary-container block">
+                            Front Design
+                          </span>
+                          <p className="text-xs font-mono text-on-surface-dark truncate">
+                            {art.logo_filename || 'front-design'}
+                          </p>
+                          <a
+                            href={art.logo_data}
+                            download={art.logo_filename || 'front-design'}
+                            className="text-[11px] font-label uppercase text-athletic-red hover:underline"
+                          >
+                            Download Front
+                          </a>
+                        </div>
+                      </div>
+                    )}
 
-                {art.logo_data && (
-                  <div className="flex items-center gap-3 p-2.5 rounded-xl bg-surface-dark border border-outline-dark">
-                    <img src={art.logo_data} alt={art.logo_filename || 'Uploaded crest'} className="w-12 h-12 rounded-lg object-contain bg-primary-black" />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-mono text-on-surface-dark truncate">{art.logo_filename || 'Uploaded Crest'}</p>
-                      <a
-                        href={art.logo_data}
-                        download={art.logo_filename || 'team-logo'}
-                        className="text-[11px] font-label uppercase text-athletic-red hover:underline"
-                      >
-                        Download Uploaded Logo
-                      </a>
-                    </div>
+                    {art.back_logo_data && (
+                      <div className="flex items-center gap-3 p-2.5 rounded-xl bg-surface-dark border border-outline-dark">
+                        <img
+                          src={art.back_logo_data}
+                          alt={art.back_logo_filename || 'Uploaded back design'}
+                          className="w-14 h-14 rounded-lg object-contain bg-primary-black border border-outline-dark shrink-0"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <span className="font-label text-[10px] uppercase tracking-wider text-primary-container block">
+                            Back Design
+                          </span>
+                          <p className="text-xs font-mono text-on-surface-dark truncate">
+                            {art.back_logo_filename || 'back-design'}
+                          </p>
+                          <a
+                            href={art.back_logo_data}
+                            download={art.back_logo_filename || 'back-design'}
+                            className="text-[11px] font-label uppercase text-athletic-red hover:underline"
+                          >
+                            Download Back
+                          </a>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
