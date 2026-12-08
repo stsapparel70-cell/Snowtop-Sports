@@ -99,7 +99,6 @@ export default function ProductDetailsPage({
     setSubmitting(true);
     setSubmitError('');
 
-    const unitPrice = Number(activeProduct.price) || 0;
     try {
       const saved = await Api.createOrder({
         customer_name: contactDetails.fullName,
@@ -112,7 +111,7 @@ export default function ProductDetailsPage({
         fabric: selectedFabric,
         size_summary: selectedSize,
         items_count: orderQty,
-        total: Number((orderQty * unitPrice).toFixed(2)),
+        total: 0,
         notes: `${activeProduct.name} · Size ${selectedSize} · ${selectedFabric}`
       });
 
@@ -122,7 +121,6 @@ export default function ProductDetailsPage({
         title: activeProduct.name,
         sport: activeProduct.category,
         qty: orderQty,
-        unitPrice,
         image: primarySrc,
         fabric: selectedFabric,
         size: selectedSize,

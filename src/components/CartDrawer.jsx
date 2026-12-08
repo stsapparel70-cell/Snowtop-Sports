@@ -10,9 +10,7 @@ export default function CartDrawer({
 }) {
   if (!isOpen) return null;
 
-  const subtotal = cartItems.reduce((acc, item) => acc + item.qty * item.unitPrice, 0);
-  const factoryDiscount = subtotal * 0.1;
-  const finalTotal = subtotal - factoryDiscount;
+  const totalUnits = cartItems.reduce((acc, item) => acc + (Number(item.qty) || 0), 0);
   const waDigits = String(settings.whatsapp || settings.phone || '').replace(/[^\d]/g, '');
 
   return (
@@ -72,9 +70,11 @@ export default function CartDrawer({
                   </p>
                   <div className="flex items-center justify-between mt-2">
                     <span className="text-xs font-mono text-on-surface-dark">Qty: {item.qty}</span>
-                    <span className="font-mono text-sm text-athletic-red font-bold">
-                      ${(item.qty * item.unitPrice).toFixed(2)}
-                    </span>
+                    {item.refCode && (
+                      <span className="font-mono text-xs text-athletic-red font-bold">
+                        {item.refCode}
+                      </span>
+                    )}
                   </div>
                 </div>
                 {onRemoveItem && (
@@ -94,16 +94,12 @@ export default function CartDrawer({
 
         <div className="border-t border-outline-dark pt-4 space-y-2 mt-4 text-sm font-body">
           <div className="flex justify-between text-on-surface-dark-variant">
-            <span>Roster Subtotal</span>
-            <span className="font-mono">${subtotal.toFixed(2)}</span>
-          </div>
-          <div className="flex justify-between text-athletic-red">
-            <span>Factory Team Discount (10%)</span>
-            <span className="font-mono">-${factoryDiscount.toFixed(2)}</span>
+            <span>Selected Styles</span>
+            <span className="font-mono">{cartItems.length}</span>
           </div>
           <div className="flex justify-between text-base font-bold text-on-surface-dark pt-2 border-t border-outline-dark">
-            <span className="font-headline uppercase">Estimated Total</span>
-            <span className="font-mono text-athletic-red text-lg">${finalTotal.toFixed(2)}</span>
+            <span className="font-headline uppercase">Total Units</span>
+            <span className="font-mono text-athletic-red text-lg">{totalUnits} pcs</span>
           </div>
         </div>
 

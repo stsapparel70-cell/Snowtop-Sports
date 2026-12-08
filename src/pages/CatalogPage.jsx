@@ -85,8 +85,6 @@ export default function CatalogPage({
       return true;
     });
 
-    if (sortBy === 'price-low') return [...prods].sort((a, b) => Number(a.price) - Number(b.price));
-    if (sortBy === 'price-high') return [...prods].sort((a, b) => Number(b.price) - Number(a.price));
     if (sortBy === 'name') return [...prods].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
     return prods;
   }, [products, selectedSport, selectedSub, selectedFabric, selectedFit, searchQuery, sortBy]);
@@ -344,8 +342,6 @@ export default function CatalogPage({
                     className="px-3 py-2 rounded-xl bg-surface-container-low border border-outline text-xs font-label uppercase text-on-surface focus:border-athletic-red focus:outline-none cursor-pointer"
                   >
                     <option value="featured">Featured First</option>
-                    <option value="price-low">Price: Low to High</option>
-                    <option value="price-high">Price: High to Low</option>
                     <option value="name">Alphabetical</option>
                   </select>
                 </div>
@@ -389,9 +385,6 @@ export default function CatalogPage({
                             {p.badge}
                           </span>
                         )}
-                        <div className="absolute top-3 right-3 px-2.5 py-1 rounded-md bg-primary-black/80 backdrop-blur-sm text-pure-white font-mono text-xs font-bold">
-                          ${Number(p.price || 0).toFixed(2)}
-                        </div>
                       </div>
 
                       <header className="px-5 pt-4 pb-2">
