@@ -1,12 +1,12 @@
 import React from 'react';
 
 export default function AboutPage({ onNavigate, heroCards = [], settings = {}, edition = 'standard' }) {
-  const bannerImg = heroCards[0]?.front_img || '/images/stitch_factory_jersey.jpg';
+  const bannerImg = settings.about_banner_img || heroCards[0]?.front_img || '/images/stitch_factory_jersey.jpg';
   const stepImages = [
-    heroCards[0]?.front_img || '/images/jersey_7v7_front.jpg',
-    heroCards[1]?.front_img || '/images/stitch_factory_jersey.jpg',
-    heroCards[2]?.back_img || '/images/jersey_compression_back.png',
-    heroCards[3]?.front_img || '/images/jersey_7v7_back.jpg'
+    settings.about_step1_img || heroCards[0]?.front_img || '/images/jersey_7v7_front.jpg',
+    settings.about_step2_img || heroCards[1]?.front_img || '/images/stitch_factory_jersey.jpg',
+    settings.about_step3_img || heroCards[2]?.back_img || '/images/jersey_compression_back.png',
+    settings.about_step4_img || heroCards[3]?.front_img || '/images/jersey_7v7_back.jpg'
   ];
 
   const steps = [
@@ -105,8 +105,12 @@ export default function AboutPage({ onNavigate, heroCards = [], settings = {}, e
                   edition === 'rounded-red' ? 'rounded-3xl' : 'rounded-2xl'
                 } overflow-hidden flex flex-col shadow-sm hover:shadow-md transition-shadow`}
               >
-                <div className="w-full h-44 overflow-hidden bg-primary-black">
-                  <img src={s.image} alt={s.title} className="w-full h-full object-cover hover:scale-105 transition-transform duration-300" />
+                <div className="relative w-full h-48 overflow-hidden bg-primary-black">
+                  <img
+                    src={s.image}
+                    alt={s.title}
+                    className="absolute inset-0 w-full h-full p-2 object-contain object-center hover:scale-105 transition-transform duration-300"
+                  />
                 </div>
                 <div className="p-5 flex flex-col gap-2">
                   <span className="font-mono text-label-sm uppercase text-primary font-bold">{s.step}</span>

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Api } from '../../lib/api';
+import ImageField from './ImageField';
 
 export default function AdminSettingsTab({ settings = {}, onRefresh, showToast }) {
   const [form, setForm] = useState(settings);
@@ -127,6 +128,52 @@ export default function AdminSettingsTab({ settings = {}, onRefresh, showToast }
             className="rounded-xl bg-surface-dark border border-outline-dark px-3.5 py-2 text-sm focus:border-athletic-red focus:outline-none"
           />
         </label>
+
+        {/* About Us Page Images */}
+        <div className="border-t border-outline-dark pt-5 flex flex-col gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="font-headline text-base uppercase text-on-surface-dark">About Us Page Images</h3>
+              <p className="text-xs text-on-surface-dark-variant">
+                Customize the top hero banner and all 4 manufacturing step images shown on the About Us page.
+              </p>
+            </div>
+          </div>
+
+          <ImageField
+            label="About Us Hero Banner Image"
+            value={form.about_banner_img || ''}
+            onChange={(val) => setForm({ ...form, about_banner_img: val })}
+            placeholder="/images/stitch_factory_jersey.jpg"
+          />
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <ImageField
+              label="Step 01 · Free 3D Uniform Proof Image"
+              value={form.about_step1_img || ''}
+              onChange={(val) => setForm({ ...form, about_step1_img: val })}
+              placeholder="/images/jersey_7v7_front.jpg"
+            />
+            <ImageField
+              label="Step 02 · HD Dye Sublimation Image"
+              value={form.about_step2_img || ''}
+              onChange={(val) => setForm({ ...form, about_step2_img: val })}
+              placeholder="/images/stitch_factory_jersey.jpg"
+            />
+            <ImageField
+              label="Step 03 · Flatlock Construction Image"
+              value={form.about_step3_img || ''}
+              onChange={(val) => setForm({ ...form, about_step3_img: val })}
+              placeholder="/images/jersey_compression_back.png"
+            />
+            <ImageField
+              label="Step 04 · QC & Global Dispatch Image"
+              value={form.about_step4_img || ''}
+              onChange={(val) => setForm({ ...form, about_step4_img: val })}
+              placeholder="/images/jersey_7v7_back.jpg"
+            />
+          </div>
+        </div>
 
         <div className="flex justify-end">
           <button

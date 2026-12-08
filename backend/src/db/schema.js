@@ -189,6 +189,11 @@ CREATE TABLE IF NOT EXISTS site_settings (
   support_hours VARCHAR(255) DEFAULT '',
   dispatch_info VARCHAR(255) DEFAULT '',
   about_text TEXT DEFAULT '',
+  about_banner_img TEXT DEFAULT '',
+  about_step1_img TEXT DEFAULT '',
+  about_step2_img TEXT DEFAULT '',
+  about_step3_img TEXT DEFAULT '',
+  about_step4_img TEXT DEFAULT '',
   turnaround_badge VARCHAR(100) DEFAULT '',
   factory_badge VARCHAR(100) DEFAULT '',
   proofs_badge VARCHAR(100) DEFAULT '',
@@ -212,6 +217,11 @@ ALTER TABLE runway_kits ADD COLUMN IF NOT EXISTS series_label VARCHAR(120) NOT N
 ALTER TABLE runway_kits ADD COLUMN IF NOT EXISTS fit_profile VARCHAR(120) NOT NULL DEFAULT 'Pro Second-Skin 7v7 Fit';
 ALTER TABLE runway_kits ADD COLUMN IF NOT EXISTS stitching VARCHAR(120) NOT NULL DEFAULT '4-Needle Reinforced Flatlock';
 ALTER TABLE runway_kits ADD COLUMN IF NOT EXISTS target_category VARCHAR(120) NOT NULL DEFAULT '';
+ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS about_banner_img TEXT DEFAULT '';
+ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS about_step1_img TEXT DEFAULT '';
+ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS about_step2_img TEXT DEFAULT '';
+ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS about_step3_img TEXT DEFAULT '';
+ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS about_step4_img TEXT DEFAULT '';
 CREATE INDEX IF NOT EXISTS idx_subcategories_cat ON subcategories(category_id);
 CREATE INDEX IF NOT EXISTS idx_products_cat ON products(category_id);
 CREATE INDEX IF NOT EXISTS idx_products_subcat ON products(subcategory_id);

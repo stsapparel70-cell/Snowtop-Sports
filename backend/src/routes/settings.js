@@ -42,12 +42,14 @@ router.put(
       `INSERT INTO site_settings (
          id, site_name, phone, whatsapp, email, address, worldwide_shipping,
          working_hours_weekday, working_hours_weekend, support_hours, dispatch_info,
-         about_text, turnaround_badge, factory_badge, proofs_badge, min_order_badge, copyright_text
+         about_text, turnaround_badge, factory_badge, proofs_badge, min_order_badge, copyright_text,
+         about_banner_img, about_step1_img, about_step2_img, about_step3_img, about_step4_img
        ) VALUES (
          1, COALESCE($1, 'Snowtop Sports'), COALESCE($2, ''), COALESCE($3, ''), COALESCE($4, ''),
          COALESCE($5, ''), COALESCE($6, ''), COALESCE($7, ''), COALESCE($8, ''), COALESCE($9, ''),
          COALESCE($10, ''), COALESCE($11, ''), COALESCE($12, ''), COALESCE($13, ''), COALESCE($14, ''),
-         COALESCE($15, ''), COALESCE($16, '')
+         COALESCE($15, ''), COALESCE($16, ''), COALESCE($17, ''), COALESCE($18, ''), COALESCE($19, ''),
+         COALESCE($20, ''), COALESCE($21, '')
        )
        ON CONFLICT (id) DO UPDATE SET
          site_name = COALESCE($1, site_settings.site_name),
@@ -66,6 +68,11 @@ router.put(
          proofs_badge = COALESCE($14, site_settings.proofs_badge),
          min_order_badge = COALESCE($15, site_settings.min_order_badge),
          copyright_text = COALESCE($16, site_settings.copyright_text),
+         about_banner_img = COALESCE($17, site_settings.about_banner_img),
+         about_step1_img = COALESCE($18, site_settings.about_step1_img),
+         about_step2_img = COALESCE($19, site_settings.about_step2_img),
+         about_step3_img = COALESCE($20, site_settings.about_step3_img),
+         about_step4_img = COALESCE($21, site_settings.about_step4_img),
          updated_at = CURRENT_TIMESTAMP
        RETURNING *`,
       [
@@ -84,7 +91,12 @@ router.put(
         b.factory_badge ?? null,
         b.proofs_badge ?? null,
         b.min_order_badge ?? null,
-        b.copyright_text ?? null
+        b.copyright_text ?? null,
+        b.about_banner_img ?? null,
+        b.about_step1_img ?? null,
+        b.about_step2_img ?? null,
+        b.about_step3_img ?? null,
+        b.about_step4_img ?? null
       ]
     );
 
