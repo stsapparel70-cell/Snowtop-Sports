@@ -936,45 +936,6 @@ export default function HomePage({
                 </p>
               </div>
 
-              {/* Colorway Selectors */}
-              <div className="flex flex-col gap-1 sm:gap-2.5">
-                <span className="font-label text-[8px] sm:text-label-sm uppercase tracking-widest text-on-surface-dark-variant">
-                  Colorway
-                </span>
-                <div
-                  className="flex flex-wrap items-center gap-1 sm:gap-3"
-                  role="tablist"
-                  aria-label="Select 7v7 Colorway"
-                  onMouseEnter={() => setRgPaused(true)}
-                  onMouseLeave={() => setRgPaused(false)}
-                >
-                  {runwayList.map((kit, idx) => {
-                    const isSelected = idx === safeRunwayIdx;
-                    return (
-                      <button
-                        key={kit.id || idx}
-                        type="button"
-                        onClick={() => rotateToKit(idx)}
-                        className={`rashguard-pill inline-flex items-center gap-1 sm:gap-2 px-2 py-1 sm:px-3.5 sm:py-2 rounded-full font-label text-[8px] sm:text-label-sm uppercase tracking-wider transition-all duration-state-change ${
-                          isSelected
-                            ? 'bg-primary text-on-surface-dark'
-                            : 'bg-surface-dark-elevated text-on-surface-dark-variant hover:text-on-surface-dark'
-                        }`}
-                      >
-                        <span
-                          className={`w-2 h-2 sm:w-3.5 sm:h-3.5 rounded-full shrink-0 ${
-                            isSelected ? 'ring-1 sm:ring-2 ring-pure-white' : 'ring-1 ring-pure-white/40'
-                          }`}
-                          style={{ backgroundColor: kit.swatch_bg }}
-                          aria-hidden="true"
-                        ></span>
-                        <span>{kit.pill_label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
               {/* Clean Futuristic Spec List */}
               <div className="border-t border-outline-dark pt-2 sm:pt-5 grid grid-cols-2 gap-x-2 gap-y-2 sm:gap-x-6 sm:gap-y-5">
                 <div>
