@@ -30,7 +30,6 @@ export default function HomePage({
   // 3D Carousel State
   const [heroIndex, setHeroIndex] = useState(0);
   const [isBackView, setIsBackView] = useState(false);
-  const [isAutoPlayEnabled, setIsAutoPlayEnabled] = useState(true);
   const [isMobileViewport, setIsMobileViewport] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth < 640 : false
   );
@@ -77,7 +76,6 @@ export default function HomePage({
 
   const totalHero = heroList.length;
   const safeHeroIdx = totalHero > 0 ? heroIndex % totalHero : 0;
-  const activeHero = heroList[safeHeroIdx] || { name: '', tag: '', front_img: '', back_img: '' };
 
   const totalRunway = runwayList.length;
   const safeRunwayIdx = totalRunway > 0 ? rgCenterIdx % totalRunway : 0;
@@ -309,12 +307,12 @@ export default function HomePage({
 
   // Auto-advance hero 3D carousel cards continuously one after another
   useEffect(() => {
-    if (!isAutoPlayEnabled || isBackView || totalHero <= 1) return undefined;
+    if (isBackView || totalHero <= 1) return undefined;
     const timer = setInterval(() => {
       setHeroIndex((prev) => (prev + 1) % totalHero);
     }, 2400);
     return () => clearInterval(timer);
-  }, [isAutoPlayEnabled, isBackView, totalHero, heroIndex]);
+  }, [isBackView, totalHero, heroIndex]);
 
   useEffect(() => {
     isGearAutoPlayRef.current = isGearAutoPlay;
@@ -416,18 +414,6 @@ export default function HomePage({
       startTime: performance.now(),
       duration: 360
     };
-  };
-
-  const handlePrevHero = () => {
-    if (!totalHero) return;
-    setIsBackView(false);
-    setHeroIndex((prev) => (prev - 1 + totalHero) % totalHero);
-  };
-
-  const handleNextHero = () => {
-    if (!totalHero) return;
-    setIsBackView(false);
-    setHeroIndex((prev) => (prev + 1) % totalHero);
   };
 
   const activeCategory = categories.find((c) => c.id === activeSportId);
@@ -623,81 +609,6 @@ export default function HomePage({
                       </button>
                     );
                   })}
-                </div>
-
-                {/* Frosted Glass Carousel Controls (Clean Responsive Single/Two-Row Without Overlap) */}
-                <div className="mt-2 sm:mt-4 w-full max-w-md flex flex-col gap-1 sm:gap-2 bg-white/[0.06] backdrop-blur-xl border border-white/15 rounded-xl sm:rounded-full px-2 py-1.5 sm:px-3.5 sm:py-2 shadow-[0_8px_30px_rgba(0,0,0,0.5)]">
-                  <div className="flex sm:hidden items-center justify-center w-full pb-1 border-b border-white/10">
-                    <span className="font-label text-[7px] uppercase tracking-normal text-on-surface-dark truncate max-w-full">
-                      {activeHero.name} ({isBackView ? 'Back' : 'Front'})
-                    </span>
-                  </div>
-
-                  <div className="w-full flex items-center justify-between gap-1 sm:gap-2 min-w-0">
-                    <button
-                      type="button"
-                      aria-label="Previous jersey"
-                      onClick={handlePrevHero}
-                      className="w-5 h-5 sm:w-8 sm:h-8 rounded-full bg-black/40 border border-white/15 text-on-surface-dark inline-flex items-center justify-center hover:border-athletic-red hover:text-athletic-red transition-colors duration-state-change shrink-0"
-                    >
-                      <span className="material-symbols-outlined text-xs sm:text-title-md" aria-hidden="true">chevron_left</span>
-                    </button>
-
-                    <div className="flex flex-col items-center gap-0.5 sm:gap-1 flex-1 min-w-0">
-                      <span className="hidden sm:block font-label text-label-sm uppercase tracking-wider text-on-surface-dark truncate max-w-full">
-                        {activeHero.name} ({isBackView ? 'Back' : 'Front'})
-                      </span>
-                      <div className="flex items-center gap-1 sm:gap-1.5">
-                        {heroList.map((_, dotIdx) => (
-                          <button
-                            key={dotIdx}
-                            type="button"
-                            onClick={() => {
-                              setIsBackView(false);
-                              setHeroIndex(dotIdx);
-                            }}
-                            aria-label={`Slide ${dotIdx + 1}`}
-                            className={`h-1 sm:h-1.5 rounded-full transition-all duration-300 ${
-                              safeHeroIdx === dotIdx ? 'w-3 sm:w-6 bg-athletic-red shadow-[0_0_8px_rgba(229,9,20,0.8)]' : 'w-1 sm:w-2 bg-white/25 hover:bg-white/50'
-                            }`}
-                          />
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
-                      <button
-                        type="button"
-                        aria-label={isAutoPlayEnabled ? 'Pause auto rotation' : 'Resume auto rotation'}
-                        onClick={() => setIsAutoPlayEnabled(!isAutoPlayEnabled)}
-                        title={isAutoPlayEnabled ? 'Pause auto-slide' : 'Play auto-slide'}
-                        className="w-5 h-5 sm:w-8 sm:h-8 rounded-full bg-black/40 border border-white/15 text-on-surface-dark inline-flex items-center justify-center hover:border-athletic-red hover:text-athletic-red transition-colors"
-                      >
-                        <span className="material-symbols-outlined text-[11px] sm:text-sm" aria-hidden="true">
-                          {isAutoPlayEnabled && !isBackView ? 'pause' : 'play_arrow'}
-                        </span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setIsBackView(!isBackView)}
-                        className={`px-1.5 py-0.5 sm:px-3 sm:py-1.5 rounded-full border font-label text-[8px] sm:text-label-sm uppercase transition-colors ${
-                          isBackView
-                            ? 'bg-athletic-red border-athletic-red text-pure-white'
-                            : 'bg-black/40 border-white/15 text-on-surface-dark hover:border-athletic-red'
-                        }`}
-                      >
-                        Flip
-                      </button>
-                      <button
-                        type="button"
-                        aria-label="Next jersey"
-                        onClick={handleNextHero}
-                        className="w-5 h-5 sm:w-8 sm:h-8 rounded-full bg-black/40 border border-white/15 text-on-surface-dark inline-flex items-center justify-center hover:border-athletic-red hover:text-athletic-red transition-colors duration-state-change"
-                      >
-                        <span className="material-symbols-outlined text-xs sm:text-title-md" aria-hidden="true">chevron_right</span>
-                      </button>
-                    </div>
-                  </div>
                 </div>
               </div>
             </div>
