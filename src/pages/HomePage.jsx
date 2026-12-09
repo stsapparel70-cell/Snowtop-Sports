@@ -1016,66 +1016,66 @@ export default function HomePage({
       </section>
 
       {/* BENEFITS & FACTORY DIRECT SECTION */}
-      <section id="factory-benefits" className="bg-surface text-on-surface py-16 border-b border-outline">
-        <div className="max-w-7xl mx-auto px-4 md:px-6">
-          <div className="max-w-2xl mb-10">
-            <p className="font-label text-label-md uppercase tracking-widest text-primary mb-1">MANUFACTURER ADVANTAGE</p>
-            <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg uppercase text-on-surface">FACTORY DIRECT PRECISION</h2>
+      <section id="factory-benefits" className="bg-surface text-on-surface py-8 sm:py-16 border-b border-outline">
+        <div className="max-w-7xl mx-auto px-2.5 sm:px-4 md:px-6">
+          <div className="max-w-2xl mb-4 sm:mb-10">
+            <p className="font-label text-[9px] sm:text-label-md uppercase tracking-widest text-primary mb-0.5 sm:mb-1">MANUFACTURER ADVANTAGE</p>
+            <h2 className="font-headline text-[22px] leading-tight sm:text-headline-lg-mobile md:text-headline-lg uppercase text-on-surface">FACTORY DIRECT PRECISION</h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-3 gap-2 sm:gap-4 md:gap-6">
             <article className={`bg-surface text-on-surface border border-outline ${
-              edition === 'rounded-red' ? 'rounded-3xl' : 'rounded-2xl'
-            } p-6 flex flex-col gap-3 shadow-sm hover:shadow-md transition-shadow`}>
-              <header className="flex items-center gap-3">
-                <span className="material-symbols-outlined text-primary text-headline-sm" aria-hidden="true">precision_manufacturing</span>
-                <div>
-                  <h3 className="font-title text-title-lg text-on-surface">Factory Direct Manufacturing</h3>
-                  <p className="font-body text-body-sm text-on-surface-variant">Direct-from-floor pricing</p>
+              edition === 'rounded-red' ? 'rounded-2xl sm:rounded-3xl' : 'rounded-xl sm:rounded-2xl'
+            } p-2.5 sm:p-5 md:p-6 flex flex-col gap-1.5 sm:gap-3 shadow-sm hover:shadow-md transition-shadow min-w-0`}>
+              <header className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3">
+                <span className="material-symbols-outlined text-primary text-base sm:text-headline-sm shrink-0" aria-hidden="true">precision_manufacturing</span>
+                <div className="min-w-0">
+                  <h3 className="font-title text-[10.5px] leading-tight sm:text-title-lg text-on-surface">Factory Direct Manufacturing</h3>
+                  <p className="font-body text-[8px] leading-tight sm:text-body-sm text-on-surface-variant mt-0.5 sm:mt-0">Direct-from-floor pricing</p>
                 </div>
               </header>
-              <p className="font-body text-body-md text-on-surface-variant">
+              <p className="font-body text-[8.5px] leading-[11.5px] sm:text-body-md text-on-surface-variant">
                 Every jersey, compression top, and team short is cut, printed, and sewn in-house with zero broker markups.
               </p>
             </article>
 
             <article className={`bg-surface text-on-surface border border-outline ${
-              edition === 'rounded-red' ? 'rounded-3xl' : 'rounded-2xl'
-            } p-6 flex flex-col gap-3 shadow-sm hover:shadow-md transition-shadow`}>
-              <header className="flex items-center gap-3">
-                <span className="material-symbols-outlined text-primary text-headline-sm" aria-hidden="true">palette</span>
-                <div>
-                  <h3 className="font-title text-title-lg text-on-surface">Sublimation Quality</h3>
-                  <p className="font-body text-body-sm text-on-surface-variant">Crack-proof &amp; fade-resistant</p>
+              edition === 'rounded-red' ? 'rounded-2xl sm:rounded-3xl' : 'rounded-xl sm:rounded-2xl'
+            } p-2.5 sm:p-5 md:p-6 flex flex-col gap-1.5 sm:gap-3 shadow-sm hover:shadow-md transition-shadow min-w-0`}>
+              <header className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3">
+                <span className="material-symbols-outlined text-primary text-base sm:text-headline-sm shrink-0" aria-hidden="true">palette</span>
+                <div className="min-w-0">
+                  <h3 className="font-title text-[10.5px] leading-tight sm:text-title-lg text-on-surface">Sublimation Quality</h3>
+                  <p className="font-body text-[8px] leading-tight sm:text-body-sm text-on-surface-variant mt-0.5 sm:mt-0">Crack-proof &amp; fade-resistant</p>
                 </div>
               </header>
-              <p className="font-body text-body-md text-on-surface-variant">
+              <p className="font-body text-[8.5px] leading-[11.5px] sm:text-body-md text-on-surface-variant">
                 High-density dye sublimation fuses artwork directly into moisture-wicking fibers so colors stay sharp wash after wash.
               </p>
             </article>
 
             <article className={`bg-surface text-on-surface border border-outline ${
-              edition === 'rounded-red' ? 'rounded-3xl' : 'rounded-2xl'
-            } p-6 flex flex-col gap-3 shadow-sm hover:shadow-md transition-shadow`}>
-              <header className="flex items-center gap-3">
-                <span className="material-symbols-outlined text-primary text-headline-sm" aria-hidden="true">support_agent</span>
-                <div>
-                  <h3 className="font-title text-title-lg text-on-surface">Dedicated Team Support</h3>
-                  <p className="font-body text-body-sm text-on-surface-variant">Roster &amp; artwork specialists</p>
+              edition === 'rounded-red' ? 'rounded-2xl sm:rounded-3xl' : 'rounded-xl sm:rounded-2xl'
+            } p-2.5 sm:p-5 md:p-6 flex flex-col gap-1.5 sm:gap-3 shadow-sm hover:shadow-md transition-shadow min-w-0`}>
+              <header className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3">
+                <span className="material-symbols-outlined text-primary text-base sm:text-headline-sm shrink-0" aria-hidden="true">support_agent</span>
+                <div className="min-w-0">
+                  <h3 className="font-title text-[10.5px] leading-tight sm:text-title-lg text-on-surface">Dedicated Team Support</h3>
+                  <p className="font-body text-[8px] leading-tight sm:text-body-sm text-on-surface-variant mt-0.5 sm:mt-0">Roster &amp; artwork specialists</p>
                 </div>
               </header>
-              <p className="font-body text-body-md text-on-surface-variant">
+              <p className="font-body text-[8.5px] leading-[11.5px] sm:text-body-md text-on-surface-variant">
                 From vector logo cleanup to multi-size player rosters, a dedicated coordinator guides your order from 3D proof to delivery.
               </p>
             </article>
           </div>
 
           {/* Trust Indicators Strip */}
-          <div className="mt-8 pt-6 border-t border-outline grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+          <div className="mt-4 sm:mt-8 pt-4 sm:pt-6 border-t border-outline grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-4">
             {trustBadges.map((b, idx) => (
-              <div key={idx} className="flex items-center gap-2 text-on-surface">
-                <span className="material-symbols-outlined text-primary text-title-md" aria-hidden="true">{b.icon}</span>
-                <span className="font-label text-label-md uppercase">{b.label}</span>
+              <div key={idx} className="flex items-center gap-1.5 sm:gap-2 text-on-surface min-w-0">
+                <span className="material-symbols-outlined text-primary text-sm sm:text-title-md shrink-0" aria-hidden="true">{b.icon}</span>
+                <span className="font-label text-[9px] sm:text-label-md uppercase truncate">{b.label}</span>
               </div>
             ))}
           </div>
@@ -1083,30 +1083,30 @@ export default function HomePage({
       </section>
 
       {/* EXPLORE ALL CATEGORIES (8-Card Full-Width 4x2 Directory Grid) */}
-      <section id="all-categories" className="py-16 bg-surface-dark border-b border-outline-dark overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 md:px-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+      <section id="all-categories" className="py-8 sm:py-16 bg-surface-dark border-b border-outline-dark overflow-hidden">
+        <div className="max-w-7xl mx-auto px-2.5 sm:px-4 md:px-6">
+          <div className="flex items-end justify-between gap-3 mb-5 sm:mb-10">
             <div>
-              <p className="font-label text-label-sm uppercase tracking-widest text-on-surface-dark-variant">
+              <p className="font-label text-[8.5px] sm:text-label-sm uppercase tracking-widest text-on-surface-dark-variant">
                 FIND YOUR GEAR. DEFINE YOUR PERFORMANCE.
               </p>
-              <h2 className="font-display text-display-lg-mobile lg:text-display-lg uppercase text-on-surface-dark mt-1">
+              <h2 className="font-display text-[24px] leading-tight sm:text-display-lg-mobile lg:text-display-lg uppercase text-on-surface-dark mt-0.5 sm:mt-1">
                 EXPLORE ALL <span className="text-athletic-red">CATEGORIES</span>
               </h2>
-              <div className="w-20 h-1 bg-athletic-red mt-3"></div>
+              <div className="w-12 sm:w-20 h-0.5 sm:h-1 bg-athletic-red mt-1.5 sm:mt-3"></div>
             </div>
             <button
               type="button"
               onClick={() => onNavigate('catalog', { category: 'All Sports', subcategory: '', search: '' })}
-              className="inline-flex items-center gap-1.5 font-label text-label-sm uppercase tracking-wider text-on-surface-dark-variant hover:text-athletic-red transition-colors duration-state-change"
+              className="inline-flex items-center gap-1 sm:gap-1.5 font-label text-[9px] sm:text-label-sm uppercase tracking-wider text-on-surface-dark-variant hover:text-athletic-red transition-colors duration-state-change shrink-0 whitespace-nowrap"
             >
               <span>Full Catalog</span>
-              <span className="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+              <span className="material-symbols-outlined text-sm sm:text-title-md" aria-hidden="true">arrow_forward</span>
             </button>
           </div>
         </div>
 
-        <div id="all-categories-grid" className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5">
+        <div id="all-categories-grid" className="w-full px-2.5 sm:px-0 grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 lg:gap-5">
           {exploreList.slice(0, 8).map((cat) => (
               <button
                 key={cat.id || cat.code}
@@ -1116,7 +1116,7 @@ export default function HomePage({
               >
                 <div className="relative w-full">
                   {cat.cutout ? (
-                    <div className="relative h-56 w-full overflow-hidden bg-surface-dark flex items-center justify-center">
+                    <div className="relative h-32 sm:h-56 w-full overflow-hidden bg-surface-dark flex items-center justify-center">
                       <div
                         className="absolute inset-0 pointer-events-none opacity-70 group-hover:opacity-100 transition-opacity duration-300"
                         style={{
@@ -1126,35 +1126,35 @@ export default function HomePage({
                       <img
                         src={cat.image}
                         alt={cat.name}
-                        className="relative z-10 h-full w-auto object-contain pt-3 group-hover:scale-105 transition-transform duration-carousel-rotate"
+                        className="relative z-10 h-full w-auto object-contain pt-2 sm:pt-3 group-hover:scale-105 transition-transform duration-carousel-rotate"
                       />
                       <div
-                        className="absolute inset-x-0 bottom-0 h-16 pointer-events-none z-20"
+                        className="absolute inset-x-0 bottom-0 h-10 sm:h-16 pointer-events-none z-20"
                         style={{
                           background: 'linear-gradient(to top, #111111 0%, transparent 100%)'
                         }}
                       ></div>
                     </div>
                   ) : cat.cover ? (
-                    <div className="relative h-56 w-full overflow-hidden bg-surface-dark">
+                    <div className="relative h-32 sm:h-56 w-full overflow-hidden bg-surface-dark">
                       <img
                         src={cat.image}
                         alt={cat.name}
                         className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-carousel-rotate"
                       />
                       <div
-                        className="absolute inset-x-0 bottom-0 h-16 pointer-events-none"
+                        className="absolute inset-x-0 bottom-0 h-10 sm:h-16 pointer-events-none"
                         style={{
                           background: 'linear-gradient(to top, #111111 0%, transparent 100%)'
                         }}
                       ></div>
                     </div>
                   ) : (
-                    <div className="relative h-56 w-full overflow-hidden bg-[#040507] flex items-center justify-center">
+                    <div className="relative h-32 sm:h-56 w-full overflow-hidden bg-[#040507] flex items-center justify-center">
                       <img
                         src={cat.image}
                         alt={cat.name}
-                        className="relative z-10 w-full h-full object-contain py-2 group-hover:scale-105 transition-transform duration-carousel-rotate"
+                        className="relative z-10 w-full h-full object-contain py-1.5 sm:py-2 group-hover:scale-105 transition-transform duration-carousel-rotate"
                         style={{
                           WebkitMaskImage: 'radial-gradient(ellipse 65% 86% at 50% 48%, black 52%, transparent 92%)',
                           maskImage: 'radial-gradient(ellipse 65% 86% at 50% 48%, black 52%, transparent 92%)'
@@ -1167,7 +1167,7 @@ export default function HomePage({
                         }}
                       ></div>
                       <div
-                        className="absolute inset-x-0 bottom-0 h-16 pointer-events-none z-20"
+                        className="absolute inset-x-0 bottom-0 h-10 sm:h-16 pointer-events-none z-20"
                         style={{
                           background: 'linear-gradient(to top, #111111 0%, transparent 100%)'
                         }}
@@ -1175,25 +1175,25 @@ export default function HomePage({
                     </div>
                   )}
 
-                  <span className="absolute top-3 left-3 z-20 px-2 py-0.5 rounded-sm bg-surface-dark/90 border border-outline-dark font-mono text-label-sm text-on-surface-dark-variant group-hover:border-athletic-red group-hover:text-athletic-red transition-colors duration-300">
+                  <span className="absolute top-2 left-2 sm:top-3 sm:left-3 z-20 px-1.5 py-0.5 sm:px-2 rounded-sm bg-surface-dark/90 border border-outline-dark font-mono text-[9px] sm:text-label-sm text-on-surface-dark-variant group-hover:border-athletic-red group-hover:text-athletic-red transition-colors duration-300">
                     {cat.code}
                   </span>
                 </div>
 
-                <div className="p-5 w-full flex items-end justify-between gap-3 border-t border-outline-dark group-hover:border-athletic-red/60 transition-colors duration-300 bg-surface-dark-container">
+                <div className="p-2.5 sm:p-5 w-full flex items-end justify-between gap-2 sm:gap-3 border-t border-outline-dark group-hover:border-athletic-red/60 transition-colors duration-300 bg-surface-dark-container">
                   <div className="min-w-0">
-                    <span className="font-label text-label-sm uppercase tracking-wider text-primary-container block">
+                    <span className="font-label text-[8px] sm:text-label-sm uppercase tracking-wider text-primary-container block truncate">
                       {cat.division}
                     </span>
-                    <h3 className="font-display text-headline-sm uppercase text-on-surface-dark group-hover:text-athletic-red transition-colors duration-300 mt-0.5">
+                    <h3 className="font-display text-[13px] leading-tight sm:text-headline-sm uppercase text-on-surface-dark group-hover:text-athletic-red transition-colors duration-300 mt-0.5">
                       {cat.name}
                     </h3>
-                    <p className="font-body text-body-sm text-on-surface-dark-variant mt-1 truncate">
+                    <p className="font-body text-[9.5px] sm:text-body-sm text-on-surface-dark-variant mt-0.5 sm:mt-1 truncate">
                       {cat.description}
                     </p>
                   </div>
-                  <span className="w-9 h-9 rounded-sm bg-surface-dark border border-outline-dark group-hover:bg-athletic-red group-hover:border-athletic-red text-on-surface-dark flex items-center justify-center shrink-0 transition-colors duration-300">
-                    <span className="material-symbols-outlined text-title-md" aria-hidden="true">north_east</span>
+                  <span className="w-6 h-6 sm:w-9 sm:h-9 rounded-sm bg-surface-dark border border-outline-dark group-hover:bg-athletic-red group-hover:border-athletic-red text-on-surface-dark flex items-center justify-center shrink-0 transition-colors duration-300">
+                    <span className="material-symbols-outlined text-xs sm:text-title-md" aria-hidden="true">north_east</span>
                   </span>
                 </div>
               </button>
