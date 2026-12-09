@@ -192,8 +192,13 @@ export default function HomePage({
       const frac = stepFloat - floorStep;
       const stageEl = runwayStageRef.current;
       const width = stageEl ? stageEl.clientWidth : 640;
+      const isCompactStage = width < 320;
       const isNarrow = width < 640;
-      const spacing = isNarrow ? Math.round(width * 0.265) : Math.min(285, Math.round(width * 0.32));
+      const spacing = isCompactStage
+        ? Math.round(width * 0.275)
+        : isNarrow
+          ? Math.round(width * 0.265)
+          : Math.min(285, Math.round(width * 0.32));
 
       if (lastFloorRef.current !== floorStep) {
         lastFloorRef.current = floorStep;
@@ -204,9 +209,11 @@ export default function HomePage({
         const relOffset = rel - frac;
         const x = relOffset * spacing;
         const dist = Math.abs(relOffset);
-        const scale = isNarrow
-          ? Math.max(0.58, 0.96 - dist * 0.30)
-          : Math.max(0.68, 1.06 - dist * 0.24);
+        const scale = isCompactStage
+          ? Math.max(0.55, 0.94 - dist * 0.28)
+          : isNarrow
+            ? Math.max(0.58, 0.96 - dist * 0.30)
+            : Math.max(0.68, 1.06 - dist * 0.24);
         const opacity = curTotal === 1 && rel !== 0
           ? 0
           : dist >= 1.85 ? 0 : Math.max(0, 1 - Math.max(0, dist - 0.85) * 1.15);
@@ -433,62 +440,62 @@ export default function HomePage({
         <div className="absolute inset-0 pointer-events-none bg-gradient-to-br from-primary-black via-surface-dark to-surface-dark-container"></div>
         <div className="absolute -right-24 top-1/2 -translate-y-1/2 w-[540px] h-[540px] rounded-full bg-athletic-red/15 blur-3xl pointer-events-none"></div>
 
-        <div className="relative w-full px-3 sm:px-5 lg:px-8 pt-8 pb-10 md:py-20 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <div className="relative w-full px-2.5 sm:px-5 lg:px-8 pt-4 pb-6 sm:pt-8 sm:pb-10 md:py-20 grid grid-cols-12 gap-2.5 sm:gap-6 lg:gap-12 items-center">
           {/* Left: Brand Label, Headline, Copy, Dual CTAs */}
-          <div className="lg:col-span-6 flex flex-col items-start gap-5">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-dark-elevated border border-outline-dark">
-              <span className="w-2 h-2 rounded-full bg-athletic-red" aria-hidden="true"></span>
-              <span className="font-label text-label-sm uppercase tracking-widest text-on-surface-dark">
+          <div className="col-span-6 flex flex-col items-start gap-2 sm:gap-5 min-w-0">
+            <div className="inline-flex items-center gap-1 sm:gap-2 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full bg-surface-dark-elevated border border-outline-dark max-w-full">
+              <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-athletic-red shrink-0" aria-hidden="true"></span>
+              <span className="font-label text-[6.5px] sm:text-label-sm uppercase tracking-normal sm:tracking-widest text-on-surface-dark whitespace-nowrap">
                 CUSTOM PERFORMANCE TEAMWEAR
               </span>
             </div>
 
-            <h1 className="font-display text-display-xl-mobile md:text-display-xl uppercase text-on-surface-dark text-balance leading-none">
+            <h1 className="font-display text-[19px] leading-[21px] sm:text-display-xl-mobile md:text-display-xl uppercase text-on-surface-dark text-balance sm:leading-none">
               BUILT FOR THE GAME. <span className="text-athletic-red">DESIGNED TO STAND OUT.</span>
             </h1>
 
-            <p className="font-body text-body-lg text-on-surface-dark-variant max-w-prose text-pretty">
+            <p className="font-body text-[9.5px] leading-[13px] sm:text-body-lg text-on-surface-dark-variant max-w-prose text-pretty">
               Factory-direct sublimated jerseys, 7v7 football uniforms, compression gear, and complete team kits engineered with pro-grade moisture-wicking fabrics and fade-proof ink.
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 sm:gap-4 pt-2">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-1.5 sm:gap-4 pt-1 sm:pt-2 w-full sm:w-auto">
               <button 
                 onClick={() => onNavigate('customizer')}
-                className={`inline-flex items-center justify-center gap-2 px-6 sm:px-7 py-3 sm:py-3.5 ${
-                  edition === 'rounded-red' ? 'rounded-2xl shadow-[0_0_20px_rgba(229,9,20,0.4)]' : 'rounded-full'
-                } bg-primary text-on-primary font-label text-label-md sm:text-label-lg uppercase tracking-wider transition-all duration-state-change hover:bg-dark-red hover:scale-105`}
+                className={`inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-7 py-2 sm:py-3.5 ${
+                  edition === 'rounded-red' ? 'rounded-xl sm:rounded-2xl shadow-[0_0_20px_rgba(229,9,20,0.4)]' : 'rounded-full'
+                } bg-primary text-on-primary font-label text-[9.5px] sm:text-label-md md:text-label-lg uppercase tracking-wider transition-all duration-state-change hover:bg-dark-red hover:scale-105`}
               >
                 <span>START YOUR TEAM ORDER</span>
               </button>
               
               <button 
                 onClick={() => onNavigate('catalog', { category: 'All Sports', subcategory: '', search: '' })}
-                className={`inline-flex items-center justify-center gap-2 px-6 sm:px-7 py-3 sm:py-3.5 ${
-                  edition === 'rounded-red' ? 'rounded-2xl' : 'rounded-full'
-                } bg-surface-dark-elevated text-on-surface-dark border border-outline-dark font-label text-label-md sm:text-label-lg uppercase tracking-wider transition-all duration-state-change hover:border-athletic-red hover:text-athletic-red`}
+                className={`inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-7 py-2 sm:py-3.5 ${
+                  edition === 'rounded-red' ? 'rounded-xl sm:rounded-2xl' : 'rounded-full'
+                } bg-surface-dark-elevated text-on-surface-dark border border-outline-dark font-label text-[9.5px] sm:text-label-md md:text-label-lg uppercase tracking-wider transition-all duration-state-change hover:border-athletic-red hover:text-athletic-red`}
               >
                 <span>EXPLORE CATALOGUE</span>
               </button>
             </div>
 
-            <div className="pt-4 grid grid-cols-3 gap-3 sm:gap-6 border-t border-outline-dark w-full max-w-lg">
+            <div className="pt-2 sm:pt-4 grid grid-cols-3 gap-1.5 sm:gap-6 border-t border-outline-dark w-full max-w-lg">
               <div>
-                <p className="font-mono text-title-md sm:text-title-lg tabular-nums text-on-surface-dark">
+                <p className="font-mono text-[10px] leading-tight sm:text-title-md md:text-title-lg tabular-nums text-on-surface-dark">
                   {settings.turnaround_badge || '7-10 DAYS'}
                 </p>
-                <p className="font-body text-body-sm text-on-surface-dark-variant">Turnaround</p>
+                <p className="font-body text-[8px] leading-tight sm:text-body-sm text-on-surface-dark-variant">Turnaround</p>
               </div>
               <div>
-                <p className="font-mono text-title-md sm:text-title-lg tabular-nums text-on-surface-dark">
+                <p className="font-mono text-[10px] leading-tight sm:text-title-md md:text-title-lg tabular-nums text-on-surface-dark">
                   {settings.proofs_badge || 'FREE 3D'}
                 </p>
-                <p className="font-body text-body-sm text-on-surface-dark-variant">Uniform Proofs</p>
+                <p className="font-body text-[8px] leading-tight sm:text-body-sm text-on-surface-dark-variant">Uniform Proofs</p>
               </div>
               <div>
-                <p className="font-mono text-title-md sm:text-title-lg tabular-nums text-on-surface-dark">
+                <p className="font-mono text-[10px] leading-tight sm:text-title-md md:text-title-lg tabular-nums text-on-surface-dark">
                   {settings.min_order_badge || '10+ KITS'}
                 </p>
-                <p className="font-body text-body-sm text-on-surface-dark-variant">
+                <p className="font-body text-[8px] leading-tight sm:text-body-sm text-on-surface-dark-variant">
                   {settings.factory_badge || 'Factory Direct'}
                 </p>
               </div>
@@ -496,19 +503,19 @@ export default function HomePage({
           </div>
 
           {/* Right: Interactive 3D Perspective Jersey Carousel */}
-          <div className="lg:col-span-6 flex flex-col items-center w-full">
+          <div className="col-span-6 flex flex-col items-center w-full min-w-0">
             <div
-              className="w-full bg-primary-black/80 backdrop-blur-xl p-3.5 sm:p-5 md:p-6 rounded-3xl border border-white/10 shadow-[0_24px_80px_rgba(0,0,0,0.85)] relative overflow-clip"
+              className="w-full bg-primary-black/80 backdrop-blur-xl p-2 sm:p-5 md:p-6 rounded-2xl sm:rounded-3xl border border-white/10 shadow-[0_24px_80px_rgba(0,0,0,0.85)] relative overflow-clip"
             >
               {/* Ambient Red Stadium Glow & Spotlight */}
               <div className="absolute inset-0 z-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-dark-red/40 via-primary-black/90 to-primary-black pointer-events-none"></div>
-              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-0 w-64 h-64 rounded-full bg-athletic-red/20 blur-3xl pointer-events-none"></div>
+              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-0 w-36 h-36 sm:w-64 sm:h-64 rounded-full bg-athletic-red/20 blur-3xl pointer-events-none"></div>
 
               <div className="relative z-10 flex flex-col items-center">
                 {/* 3D Stacked Carousel Stage */}
-                <div className="carousel-3d-stage relative w-full h-[320px] sm:h-[420px] flex items-center justify-center select-none">
+                <div className="carousel-3d-stage relative w-full h-[185px] sm:h-[360px] md:h-[420px] flex items-center justify-center select-none">
                   {/* Subtle Stadium Floor Reflection Ellipse */}
-                  <div className="absolute bottom-2 left-1/2 -translate-x-1/2 w-48 sm:w-56 h-6 rounded-full bg-athletic-red/25 blur-xl pointer-events-none"></div>
+                  <div className="absolute bottom-1 sm:bottom-2 left-1/2 -translate-x-1/2 w-28 sm:w-48 md:w-56 h-4 sm:h-6 rounded-full bg-athletic-red/25 blur-xl pointer-events-none"></div>
 
                   {heroList.map((item, idx) => {
                     const offset = (idx - safeHeroIdx + totalHero) % totalHero;
@@ -524,16 +531,16 @@ export default function HomePage({
                       opacityClass = 'opacity-100';
                     } else if (offset === 1) {
                       transformStyle = isMobileViewport
-                        ? 'translate3d(32%, 6px, 0px) scale(0.74) rotateY(-10deg)'
+                        ? 'translate3d(40%, 4px, 0px) scale(0.72) rotateY(-12deg)'
                         : 'translate3d(42%, 6px, 0px) scale(0.84) rotateY(-14deg)';
                       zClass = 'z-20';
-                      opacityClass = isMobileViewport ? 'opacity-60' : 'opacity-70';
+                      opacityClass = isMobileViewport ? 'opacity-65' : 'opacity-70';
                     } else if (offset === totalHero - 1) {
                       transformStyle = isMobileViewport
-                        ? 'translate3d(-32%, 6px, 0px) scale(0.74) rotateY(10deg)'
+                        ? 'translate3d(-40%, 4px, 0px) scale(0.72) rotateY(12deg)'
                         : 'translate3d(-42%, 6px, 0px) scale(0.84) rotateY(14deg)';
                       zClass = 'z-20';
-                      opacityClass = isMobileViewport ? 'opacity-60' : 'opacity-70';
+                      opacityClass = isMobileViewport ? 'opacity-65' : 'opacity-70';
                     } else {
                       transformStyle = 'translate3d(0, 18px, -40px) scale(0.68)';
                       zClass = 'z-10';
@@ -561,7 +568,7 @@ export default function HomePage({
                           transform: transformStyle,
                           transitionDuration: '520ms'
                         }}
-                        className={`jersey-card-3d group absolute w-[196px] sm:w-72 h-[292px] sm:h-[385px] rounded-3xl overflow-hidden border ${
+                        className={`jersey-card-3d group absolute w-[94px] sm:w-64 md:w-72 h-[146px] sm:h-[350px] md:h-[385px] rounded-2xl sm:rounded-3xl overflow-hidden border ${
                           isActive
                             ? 'border-athletic-red/90 shadow-[0_24px_60px_-8px_rgba(229,9,20,0.45),0_0_0_1px_rgba(255,255,255,0.16)]'
                             : 'border-white/15 shadow-2xl'
@@ -576,7 +583,7 @@ export default function HomePage({
 
                         {/* Frosted Glass Edge Highlight & Specular Sheen */}
                         <div className="absolute inset-0 bg-gradient-to-br from-white/[0.16] via-transparent to-black/30 pointer-events-none"></div>
-                        <div className="absolute inset-0 rounded-3xl ring-1 ring-inset ring-white/20 pointer-events-none"></div>
+                        <div className="absolute inset-0 rounded-2xl sm:rounded-3xl ring-1 ring-inset ring-white/20 pointer-events-none"></div>
                         <div className="absolute inset-0 bg-gradient-to-t from-primary-black/95 via-primary-black/25 to-transparent pointer-events-none"></div>
 
                         {/* Animated Glass Light Sweep on Active Card */}
@@ -588,10 +595,10 @@ export default function HomePage({
                         {isActive && (
                           <div
                             style={{ transform: isFlippedActive ? 'rotateY(180deg)' : 'none' }}
-                            className="absolute top-3 right-3 sm:top-3.5 sm:right-3.5 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full bg-black/45 backdrop-blur-md border border-white/20 flex items-center gap-1.5 shadow-lg pointer-events-none"
+                            className="absolute top-1.5 right-1.5 sm:top-3.5 sm:right-3.5 px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full bg-black/45 backdrop-blur-md border border-white/20 flex items-center gap-1 sm:gap-1.5 shadow-lg pointer-events-none"
                           >
-                            <span className="w-1.5 h-1.5 rounded-full bg-athletic-red animate-pulse"></span>
-                            <span className="font-mono text-[10px] uppercase tracking-widest text-white/90">
+                            <span className="w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full bg-athletic-red animate-pulse"></span>
+                            <span className="font-mono text-[7px] sm:text-[10px] uppercase tracking-widest text-white/90">
                               {isFlippedActive ? 'BACK' : 'FRONT'}
                             </span>
                           </div>
@@ -600,16 +607,16 @@ export default function HomePage({
                         {/* Frosted Glass Bottom HUD Panel */}
                         <div
                           style={{ transform: isFlippedActive ? 'rotateY(180deg)' : 'none' }}
-                          className={`absolute bottom-2.5 left-2.5 right-2.5 sm:bottom-3.5 sm:left-3.5 sm:right-3.5 rounded-2xl px-3 py-2 sm:px-3.5 sm:py-3 border transition-all duration-300 ${
+                          className={`absolute bottom-1.5 left-1.5 right-1.5 sm:bottom-3.5 sm:left-3.5 sm:right-3.5 rounded-xl sm:rounded-2xl px-2 py-1 sm:px-3.5 sm:py-3 border transition-all duration-300 ${
                             isActive
                               ? 'opacity-100 bg-black/50 backdrop-blur-xl border-white/20 border-t-white/30 shadow-[0_8px_32px_rgba(0,0,0,0.65)]'
                               : 'opacity-0 sm:opacity-100 bg-black/45 backdrop-blur-md border-white/10'
                           }`}
                         >
-                          <span className="inline-block px-2 py-0.5 sm:px-2.5 rounded-full bg-athletic-red/90 backdrop-blur-sm border border-white/20 text-on-primary font-label text-[10px] sm:text-label-sm uppercase mb-1 sm:mb-1.5 shadow-[0_0_12px_rgba(229,9,20,0.45)]">
+                          <span className="inline-block px-1.5 py-0.5 sm:px-2.5 rounded-full bg-athletic-red/90 backdrop-blur-sm border border-white/20 text-on-primary font-label text-[6.5px] sm:text-label-sm uppercase tracking-normal sm:tracking-wider mb-0.5 sm:mb-1.5 shadow-[0_0_12px_rgba(229,9,20,0.45)] max-w-full truncate">
                             {item.tag}
                           </span>
-                          <p className="font-headline text-title-md sm:text-headline-sm uppercase text-white tracking-wide leading-tight drop-shadow">
+                          <p className="font-headline text-[10px] sm:text-headline-sm uppercase text-white tracking-wide leading-tight drop-shadow line-clamp-2">
                             {item.name}
                           </p>
                         </div>
@@ -619,28 +626,28 @@ export default function HomePage({
                 </div>
 
                 {/* Frosted Glass Carousel Controls (Clean Responsive Single/Two-Row Without Overlap) */}
-                <div className="mt-4 w-full max-w-md flex flex-col gap-2 bg-white/[0.06] backdrop-blur-xl border border-white/15 rounded-2xl sm:rounded-full px-3.5 py-2.5 sm:py-2 shadow-[0_8px_30px_rgba(0,0,0,0.5)]">
-                  <div className="flex sm:hidden items-center justify-center w-full pb-1.5 border-b border-white/10">
-                    <span className="font-label text-label-sm uppercase tracking-wider text-on-surface-dark truncate">
+                <div className="mt-2 sm:mt-4 w-full max-w-md flex flex-col gap-1 sm:gap-2 bg-white/[0.06] backdrop-blur-xl border border-white/15 rounded-xl sm:rounded-full px-2 py-1.5 sm:px-3.5 sm:py-2 shadow-[0_8px_30px_rgba(0,0,0,0.5)]">
+                  <div className="flex sm:hidden items-center justify-center w-full pb-1 border-b border-white/10">
+                    <span className="font-label text-[7px] uppercase tracking-normal text-on-surface-dark truncate max-w-full">
                       {activeHero.name} ({isBackView ? 'Back' : 'Front'})
                     </span>
                   </div>
 
-                  <div className="w-full flex items-center justify-between gap-2 min-w-0">
+                  <div className="w-full flex items-center justify-between gap-1 sm:gap-2 min-w-0">
                     <button
                       type="button"
                       aria-label="Previous jersey"
                       onClick={handlePrevHero}
-                      className="w-8 h-8 rounded-full bg-black/40 border border-white/15 text-on-surface-dark inline-flex items-center justify-center hover:border-athletic-red hover:text-athletic-red transition-colors duration-state-change shrink-0"
+                      className="w-5 h-5 sm:w-8 sm:h-8 rounded-full bg-black/40 border border-white/15 text-on-surface-dark inline-flex items-center justify-center hover:border-athletic-red hover:text-athletic-red transition-colors duration-state-change shrink-0"
                     >
-                      <span className="material-symbols-outlined text-title-md" aria-hidden="true">chevron_left</span>
+                      <span className="material-symbols-outlined text-xs sm:text-title-md" aria-hidden="true">chevron_left</span>
                     </button>
 
-                    <div className="flex flex-col items-center gap-1 flex-1 min-w-0">
+                    <div className="flex flex-col items-center gap-0.5 sm:gap-1 flex-1 min-w-0">
                       <span className="hidden sm:block font-label text-label-sm uppercase tracking-wider text-on-surface-dark truncate max-w-full">
                         {activeHero.name} ({isBackView ? 'Back' : 'Front'})
                       </span>
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-1 sm:gap-1.5">
                         {heroList.map((_, dotIdx) => (
                           <button
                             key={dotIdx}
@@ -650,30 +657,30 @@ export default function HomePage({
                               setHeroIndex(dotIdx);
                             }}
                             aria-label={`Slide ${dotIdx + 1}`}
-                            className={`h-1.5 rounded-full transition-all duration-300 ${
-                              safeHeroIdx === dotIdx ? 'w-6 bg-athletic-red shadow-[0_0_8px_rgba(229,9,20,0.8)]' : 'w-2 bg-white/25 hover:bg-white/50'
+                            className={`h-1 sm:h-1.5 rounded-full transition-all duration-300 ${
+                              safeHeroIdx === dotIdx ? 'w-3 sm:w-6 bg-athletic-red shadow-[0_0_8px_rgba(229,9,20,0.8)]' : 'w-1 sm:w-2 bg-white/25 hover:bg-white/50'
                             }`}
                           />
                         ))}
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-1.5 shrink-0">
+                    <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
                       <button
                         type="button"
                         aria-label={isAutoPlayEnabled ? 'Pause auto rotation' : 'Resume auto rotation'}
                         onClick={() => setIsAutoPlayEnabled(!isAutoPlayEnabled)}
                         title={isAutoPlayEnabled ? 'Pause auto-slide' : 'Play auto-slide'}
-                        className="w-8 h-8 rounded-full bg-black/40 border border-white/15 text-on-surface-dark inline-flex items-center justify-center hover:border-athletic-red hover:text-athletic-red transition-colors"
+                        className="w-5 h-5 sm:w-8 sm:h-8 rounded-full bg-black/40 border border-white/15 text-on-surface-dark inline-flex items-center justify-center hover:border-athletic-red hover:text-athletic-red transition-colors"
                       >
-                        <span className="material-symbols-outlined text-sm" aria-hidden="true">
+                        <span className="material-symbols-outlined text-[11px] sm:text-sm" aria-hidden="true">
                           {isAutoPlayEnabled && !isBackView ? 'pause' : 'play_arrow'}
                         </span>
                       </button>
                       <button
                         type="button"
                         onClick={() => setIsBackView(!isBackView)}
-                        className={`px-3 py-1.5 rounded-full border font-label text-label-sm uppercase transition-colors ${
+                        className={`px-1.5 py-0.5 sm:px-3 sm:py-1.5 rounded-full border font-label text-[8px] sm:text-label-sm uppercase transition-colors ${
                           isBackView
                             ? 'bg-athletic-red border-athletic-red text-pure-white'
                             : 'bg-black/40 border-white/15 text-on-surface-dark hover:border-athletic-red'
@@ -685,9 +692,9 @@ export default function HomePage({
                         type="button"
                         aria-label="Next jersey"
                         onClick={handleNextHero}
-                        className="w-8 h-8 rounded-full bg-black/40 border border-white/15 text-on-surface-dark inline-flex items-center justify-center hover:border-athletic-red hover:text-athletic-red transition-colors duration-state-change"
+                        className="w-5 h-5 sm:w-8 sm:h-8 rounded-full bg-black/40 border border-white/15 text-on-surface-dark inline-flex items-center justify-center hover:border-athletic-red hover:text-athletic-red transition-colors duration-state-change"
                       >
-                        <span className="material-symbols-outlined text-title-md" aria-hidden="true">chevron_right</span>
+                        <span className="material-symbols-outlined text-xs sm:text-title-md" aria-hidden="true">chevron_right</span>
                       </button>
                     </div>
                   </div>
@@ -812,12 +819,12 @@ export default function HomePage({
       {/* 3D ATHLETE FASHION RUNWAY SHOWCASE */}
       <section
         id="rashguard-carousel-section"
-        className="relative bg-surface-dark text-on-surface-dark py-10 md:py-24 border-b border-outline-dark overflow-x-clip"
+        className="relative bg-surface-dark text-on-surface-dark py-6 sm:py-10 md:py-24 border-b border-outline-dark overflow-x-clip"
       >
-        <div className="relative z-10 w-full px-3 sm:px-5 lg:px-6">
-          <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-4 items-center">
+        <div className="relative z-10 w-full px-2.5 sm:px-5 lg:px-6">
+          <div className="w-full grid grid-cols-12 gap-2 sm:gap-4 items-center">
             {/* Left: Stitch 3D Athlete Fashion Runway Stage (Flush Left, Centered Internally) */}
-            <div className="lg:col-span-6 relative min-h-[370px] sm:min-h-[600px] flex flex-col justify-between items-center overflow-clip">
+            <div className="col-span-6 relative min-h-[245px] sm:min-h-[500px] md:min-h-[600px] flex flex-col justify-between items-center overflow-clip">
               {/* Dramatic Studio Spotlight & Depth (Smoothly Feathered) */}
               <div
                 aria-hidden="true"
@@ -831,20 +838,20 @@ export default function HomePage({
               {/* Dark Matte 3D Runway Floor (Under-foot circles kept on each athlete slot) */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-6 sm:bottom-10 h-40 sm:h-56 z-10 flex items-end justify-center overflow-hidden"
+                className="pointer-events-none absolute inset-x-0 bottom-3 sm:bottom-10 h-24 sm:h-56 z-10 flex items-end justify-center overflow-hidden"
                 style={{
                   WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%)',
                   maskImage: 'linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%)'
                 }}
               >
-                <div className="runway-floor-plane w-full max-w-5xl h-48 sm:h-64 relative"></div>
+                <div className="runway-floor-plane w-full max-w-5xl h-28 sm:h-64 relative"></div>
               </div>
 
               {/* 5-Slot Infinite Sequential Conveyor (60fps RAF Driven) */}
               <div
                 ref={runwayStageRef}
                 id="runway-flow-stage"
-                className="runway-perspective relative z-20 isolate w-full h-[320px] sm:h-[550px] flex items-end justify-center"
+                className="runway-perspective relative z-20 isolate w-full h-[210px] sm:h-[460px] md:h-[550px] flex items-end justify-center"
               >
                 {runwayList.length > 0 && RUNWAY_SLOTS.map((offset, slotIdx) => {
                   const initialIdx = ((1 + offset) % runwayList.length + runwayList.length) % runwayList.length;
@@ -862,7 +869,7 @@ export default function HomePage({
                         rotateToKit(clickedKitIdx);
                       }}
                       aria-label={initialKit.title}
-                      className="runway-athlete-layer absolute bottom-5 sm:bottom-8 h-[240px] sm:h-[455px] flex flex-col items-center justify-end bg-transparent border-0 p-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-athletic-red"
+                      className="runway-athlete-layer absolute bottom-3 sm:bottom-8 h-[180px] sm:h-[390px] md:h-[455px] flex flex-col items-center justify-end bg-transparent border-0 p-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-athletic-red"
                     >
                       <img
                         ref={(el) => {
@@ -877,7 +884,7 @@ export default function HomePage({
                         ref={(el) => {
                           slotShadowRefs.current[slotIdx] = el;
                         }}
-                        className="w-28 sm:w-44 h-3.5 sm:h-5 -mt-1.5 sm:-mt-2 rounded-full pointer-events-none"
+                        className="w-16 sm:w-32 md:w-44 h-2.5 sm:h-4 md:h-5 -mt-1 sm:-mt-2 rounded-full pointer-events-none"
                         style={{
                           background:
                             'radial-gradient(ellipse at center, rgba(0,0,0,0.92) 0%, rgba(229,9,20,0.28) 52%, transparent 78%)'
@@ -889,15 +896,15 @@ export default function HomePage({
               </div>
 
               {/* Runway Position Indicators */}
-              <div className="relative z-20 flex items-center justify-center gap-3 pt-2">
+              <div className="relative z-20 flex items-center justify-center gap-1.5 sm:gap-3 pt-1 sm:pt-2">
                 {runwayList.map((kit, idx) => (
                   <button
                     key={kit.id || idx}
                     type="button"
                     onClick={() => rotateToKit(idx)}
                     aria-label={`Show ${kit.pill_label}`}
-                    className={`rashguard-dot h-1.5 rounded-full transition-all duration-300 ${
-                      idx === safeRunwayIdx ? 'w-9 bg-athletic-red' : 'w-3 bg-outline-dark hover:bg-on-surface-dark-variant'
+                    className={`rashguard-dot h-1 sm:h-1.5 rounded-full transition-all duration-300 ${
+                      idx === safeRunwayIdx ? 'w-5 sm:w-9 bg-athletic-red' : 'w-1.5 sm:w-3 bg-outline-dark hover:bg-on-surface-dark-variant'
                     }`}
                   />
                 ))}
@@ -910,32 +917,32 @@ export default function HomePage({
             </div>
 
             {/* Right: Clean Futuristic Sportswear Interface (Flush Right) */}
-            <div className="lg:col-span-5 flex flex-col gap-6 lg:pr-2">
-              <div className="flex items-center justify-between gap-3">
-                <span className="font-label text-label-md uppercase tracking-widest text-primary-container">
+            <div className="col-span-6 lg:col-span-5 flex flex-col gap-2.5 sm:gap-6 lg:pr-2 min-w-0">
+              <div className="flex items-center justify-between gap-1.5 sm:gap-3">
+                <span className="font-label text-[8px] sm:text-label-md uppercase tracking-widest text-primary-container truncate">
                   {activeRashguard.series_label || '7V7 ARENA SERIES'}
                 </span>
-                <span className="font-mono text-label-md tracking-widest text-on-surface-dark-variant tabular-nums">
+                <span className="font-mono text-[8px] sm:text-label-md tracking-widest text-on-surface-dark-variant tabular-nums shrink-0">
                   {String(safeRunwayIdx + 1).padStart(2, '0')} / {String(Math.max(1, runwayList.length)).padStart(2, '0')}
                 </span>
               </div>
 
               <div>
-                <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg uppercase text-on-surface-dark leading-none">
+                <h2 className="font-headline text-[15px] leading-[17px] sm:text-headline-lg-mobile md:text-headline-lg uppercase text-on-surface-dark">
                   {activeRashguard.title}
                 </h2>
-                <p className="font-body text-body-lg text-on-surface-dark-variant mt-3 text-pretty">
+                <p className="font-body text-[9.5px] leading-[13px] sm:text-body-lg text-on-surface-dark-variant mt-1 sm:mt-3 text-pretty">
                   {activeRashguard.description}
                 </p>
               </div>
 
               {/* Colorway Selectors */}
-              <div className="flex flex-col gap-2.5">
-                <span className="font-label text-label-sm uppercase tracking-widest text-on-surface-dark-variant">
+              <div className="flex flex-col gap-1 sm:gap-2.5">
+                <span className="font-label text-[8px] sm:text-label-sm uppercase tracking-widest text-on-surface-dark-variant">
                   Colorway
                 </span>
                 <div
-                  className="flex flex-wrap items-center gap-3"
+                  className="flex flex-wrap items-center gap-1 sm:gap-3"
                   role="tablist"
                   aria-label="Select 7v7 Colorway"
                   onMouseEnter={() => setRgPaused(true)}
@@ -948,15 +955,15 @@ export default function HomePage({
                         key={kit.id || idx}
                         type="button"
                         onClick={() => rotateToKit(idx)}
-                        className={`rashguard-pill inline-flex items-center gap-2 px-3.5 py-2 rounded-full font-label text-label-sm uppercase tracking-wider transition-all duration-state-change ${
+                        className={`rashguard-pill inline-flex items-center gap-1 sm:gap-2 px-2 py-1 sm:px-3.5 sm:py-2 rounded-full font-label text-[8px] sm:text-label-sm uppercase tracking-wider transition-all duration-state-change ${
                           isSelected
                             ? 'bg-primary text-on-surface-dark'
                             : 'bg-surface-dark-elevated text-on-surface-dark-variant hover:text-on-surface-dark'
                         }`}
                       >
                         <span
-                          className={`w-3.5 h-3.5 rounded-full ${
-                            isSelected ? 'ring-2 ring-pure-white' : 'ring-1 ring-pure-white/40'
+                          className={`w-2 h-2 sm:w-3.5 sm:h-3.5 rounded-full shrink-0 ${
+                            isSelected ? 'ring-1 sm:ring-2 ring-pure-white' : 'ring-1 ring-pure-white/40'
                           }`}
                           style={{ backgroundColor: kit.swatch_bg }}
                           aria-hidden="true"
@@ -969,43 +976,43 @@ export default function HomePage({
               </div>
 
               {/* Clean Futuristic Spec List */}
-              <div className="border-t border-outline-dark pt-5 grid grid-cols-2 gap-x-6 gap-y-5">
+              <div className="border-t border-outline-dark pt-2 sm:pt-5 grid grid-cols-2 gap-x-2 gap-y-2 sm:gap-x-6 sm:gap-y-5">
                 <div>
-                  <p className="font-label text-label-sm uppercase tracking-wider text-on-surface-dark-variant">
+                  <p className="font-label text-[7.5px] sm:text-label-sm uppercase tracking-wider text-on-surface-dark-variant leading-tight">
                     Fabric &amp; Material
                   </p>
-                  <p className="font-body text-body-md font-semibold text-on-surface-dark mt-1">
+                  <p className="font-body text-[9px] leading-[12px] sm:text-body-md font-semibold text-on-surface-dark mt-0.5 sm:mt-1">
                     {activeRashguard.fabric}
                   </p>
                 </div>
                 <div>
-                  <p className="font-label text-label-sm uppercase tracking-wider text-on-surface-dark-variant">
+                  <p className="font-label text-[7.5px] sm:text-label-sm uppercase tracking-wider text-on-surface-dark-variant leading-tight">
                     Fit Profile
                   </p>
-                  <p className="font-body text-body-md font-semibold text-on-surface-dark mt-1">
+                  <p className="font-body text-[9px] leading-[12px] sm:text-body-md font-semibold text-on-surface-dark mt-0.5 sm:mt-1">
                     {activeRashguard.fit_profile || 'Pro Second-Skin 7v7 Fit'}
                   </p>
                 </div>
                 <div>
-                  <p className="font-label text-label-sm uppercase tracking-wider text-on-surface-dark-variant">
+                  <p className="font-label text-[7.5px] sm:text-label-sm uppercase tracking-wider text-on-surface-dark-variant leading-tight">
                     Stitching Details
                   </p>
-                  <p className="font-body text-body-md font-semibold text-on-surface-dark mt-1">
+                  <p className="font-body text-[9px] leading-[12px] sm:text-body-md font-semibold text-on-surface-dark mt-0.5 sm:mt-1">
                     {activeRashguard.stitching || '4-Needle Reinforced Flatlock'}
                   </p>
                 </div>
                 <div>
-                  <p className="font-label text-label-sm uppercase tracking-wider text-on-surface-dark-variant">
+                  <p className="font-label text-[7.5px] sm:text-label-sm uppercase tracking-wider text-on-surface-dark-variant leading-tight">
                     Active Colorway
                   </p>
-                  <p className="font-body text-body-md font-semibold text-primary-container mt-1">
+                  <p className="font-body text-[9px] leading-[12px] sm:text-body-md font-semibold text-primary-container mt-0.5 sm:mt-1">
                     {activeRashguard.color}
                   </p>
                 </div>
               </div>
 
               {/* Prominent View Collection CTA */}
-              <div className="pt-2">
+              <div className="pt-1 sm:pt-2">
                 <button
                   type="button"
                   onClick={() =>
@@ -1013,11 +1020,11 @@ export default function HomePage({
                       category: activeRashguard.target_category || categories[0]?.name || 'All Sports'
                     })
                   }
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full bg-primary text-on-primary font-label text-label-lg uppercase tracking-wider hover:bg-dark-red transition-colors duration-state-change"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 sm:gap-3 px-3 sm:px-8 py-2 sm:py-4 rounded-full bg-primary text-on-primary font-label text-[10px] sm:text-label-lg uppercase tracking-wider hover:bg-dark-red transition-colors duration-state-change"
                   style={{ boxShadow: '0 12px 32px rgba(229,9,20,0.40)' }}
                 >
                   <span>View Collection</span>
-                  <span className="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+                  <span className="material-symbols-outlined text-xs sm:text-title-md" aria-hidden="true">arrow_forward</span>
                 </button>
               </div>
             </div>
