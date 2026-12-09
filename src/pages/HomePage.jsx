@@ -409,7 +409,7 @@ export default function HomePage({
   }, [carouselProducts.length]);
 
   const shiftGearInline = (direction) => {
-    const cardStep = typeof window !== 'undefined' && window.innerWidth < 640 ? 280 : 310;
+    const cardStep = typeof window !== 'undefined' && window.innerWidth < 640 ? 190 : 310;
     gearManualRef.current = {
       startX: gearXRef.current,
       delta: direction * cardStep,
@@ -994,21 +994,21 @@ export default function HomePage({
       </section>
 
       {/* OUR PRODUCTS (20-Card Inline Auto-Moving Frosted Glass Track) */}
-      <section id="trending-gear" className="bg-surface-container-low text-on-surface py-16 border-b border-outline overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 md:px-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+      <section id="trending-gear" className="bg-surface-container-low text-on-surface py-9 sm:py-16 border-b border-outline overflow-hidden">
+        <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6">
+          <div className="flex items-end justify-between gap-3 mb-5 sm:mb-8">
             <div>
-              <p className="font-label text-label-md uppercase tracking-widest text-athletic-red mb-1">ENGINEERED FOR ATHLETES</p>
+              <p className="font-label text-label-sm sm:text-label-md uppercase tracking-widest text-athletic-red mb-0.5 sm:mb-1">ENGINEERED FOR ATHLETES</p>
               <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg uppercase text-on-surface">OUR PRODUCTS</h2>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               <button
                 type="button"
                 aria-label={isGearAutoPlay ? 'Pause products auto-scroll' : 'Resume products auto-scroll'}
                 onClick={() => setIsGearAutoPlay(!isGearAutoPlay)}
-                className="w-10 h-10 rounded-full bg-surface border border-outline text-on-surface inline-flex items-center justify-center hover:border-athletic-red hover:text-primary transition-colors duration-state-change"
+                className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-surface border border-outline text-on-surface inline-flex items-center justify-center hover:border-athletic-red hover:text-primary transition-colors duration-state-change"
               >
-                <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                <span className="material-symbols-outlined text-title-sm sm:text-title-md" aria-hidden="true">
                   {isGearAutoPlay ? 'pause' : 'play_arrow'}
                 </span>
               </button>
@@ -1016,25 +1016,25 @@ export default function HomePage({
                 type="button" 
                 aria-label="Previous products" 
                 onClick={() => shiftGearInline(-1)}
-                className="w-10 h-10 rounded-full bg-surface border border-outline text-on-surface inline-flex items-center justify-center hover:border-athletic-red hover:text-primary transition-colors duration-state-change"
+                className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-surface border border-outline text-on-surface inline-flex items-center justify-center hover:border-athletic-red hover:text-primary transition-colors duration-state-change"
               >
-                <span className="material-symbols-outlined text-title-lg" aria-hidden="true">chevron_left</span>
+                <span className="material-symbols-outlined text-title-md sm:text-title-lg" aria-hidden="true">chevron_left</span>
               </button>
               <button 
                 type="button" 
                 aria-label="Next products" 
                 onClick={() => shiftGearInline(1)}
-                className="w-10 h-10 rounded-full bg-surface border border-outline text-on-surface inline-flex items-center justify-center hover:border-athletic-red hover:text-primary transition-colors duration-state-change"
+                className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-surface border border-outline text-on-surface inline-flex items-center justify-center hover:border-athletic-red hover:text-primary transition-colors duration-state-change"
               >
-                <span className="material-symbols-outlined text-title-lg" aria-hidden="true">chevron_right</span>
+                <span className="material-symbols-outlined text-title-md sm:text-title-lg" aria-hidden="true">chevron_right</span>
               </button>
             </div>
           </div>
         </div>
 
         {/* Product Cards Moving Automatically Inline (Full-Bleed Edge-to-Edge) */}
-        <div className="w-full overflow-hidden py-8 -my-8">
-          <div ref={gearTrackRef} className="flex flex-nowrap items-stretch gap-5 will-change-transform">
+        <div className="w-full overflow-hidden py-5 sm:py-8 -my-5 sm:-my-8">
+          <div ref={gearTrackRef} className="flex flex-nowrap items-stretch gap-3 sm:gap-5 will-change-transform">
             {(carouselProducts.length > 0 ? [...carouselProducts, ...carouselProducts] : []).map((p, idx) => (
               <article
                 key={`${p.id}-${idx < carouselProducts.length ? 'a' : 'b'}`}
@@ -1045,7 +1045,7 @@ export default function HomePage({
                 onMouseLeave={() => {
                   isGearHoveredRef.current = false;
                 }}
-                className="group relative w-[260px] sm:w-[290px] h-[420px] sm:h-[460px] shrink-0 flex flex-col rounded-3xl overflow-hidden bg-primary-black border border-outline-dark transition-all duration-300 ease-out hover:scale-[1.06] hover:-translate-y-2 hover:z-20 hover:border-athletic-red"
+                className="group relative w-[178px] sm:w-[290px] h-[275px] sm:h-[460px] shrink-0 flex flex-col rounded-2xl sm:rounded-3xl overflow-hidden bg-primary-black border border-outline-dark transition-all duration-300 ease-out hover:scale-[1.06] hover:-translate-y-2 hover:z-20 hover:border-athletic-red"
                 style={{ boxShadow: '0 24px 48px -12px rgba(0,0,0,0.45), 0 12px 24px -8px rgba(0,0,0,0.28)' }}
               >
                 <div className="relative flex-1 min-h-0 w-full overflow-hidden bg-primary-black">
@@ -1060,12 +1060,12 @@ export default function HomePage({
                     <img
                       src={p.image}
                       alt={p.name}
-                      className="absolute inset-0 z-10 w-full h-full p-2.5 object-contain object-center transition-transform duration-500 group-hover:scale-[1.03]"
+                      className="absolute inset-0 z-10 w-full h-full p-2 sm:p-2.5 object-contain object-center transition-transform duration-500 group-hover:scale-[1.03]"
                     />
                   )}
                 </div>
                 <div
-                  className="relative shrink-0 p-4 flex items-end justify-between gap-2.5 border-t border-pure-white/25"
+                  className="relative shrink-0 p-2.5 sm:p-4 flex items-end justify-between gap-1.5 sm:gap-2.5 border-t border-pure-white/25"
                   style={{
                     background:
                       'linear-gradient(180deg, rgba(229,9,20,0.14) 0%, rgba(18,10,14,0.88) 48%, rgba(8,8,12,0.96) 100%)',
@@ -1075,13 +1075,13 @@ export default function HomePage({
                   }}
                 >
                   <div className="min-w-0" style={{ textShadow: '0 2px 8px rgba(0,0,0,0.85)' }}>
-                    <p className="font-label text-label-sm uppercase tracking-wider text-primary-container truncate">
+                    <p className="font-label text-[9px] sm:text-label-sm uppercase tracking-wider text-primary-container truncate">
                       {p.subcategory ? `${p.category} · ${p.subcategory}` : p.category}
                     </p>
-                    <h3 className="font-title text-title-lg text-on-surface-dark mt-0.5 leading-tight line-clamp-2">
+                    <h3 className="font-title text-[13px] sm:text-title-lg text-on-surface-dark mt-0.5 leading-tight line-clamp-2">
                       {p.name}
                     </h3>
-                    <p className="font-body text-body-sm text-on-surface-dark-variant mt-1">
+                    <p className="font-body text-[10px] sm:text-body-sm text-on-surface-dark-variant mt-0.5 sm:mt-1 truncate">
                       {p.badge || 'Custom Sublimated'}
                     </p>
                   </div>
@@ -1092,7 +1092,7 @@ export default function HomePage({
                       onNavigate('product-details', { productId: p.id });
                     }}
                     aria-label={`Shop now for ${p.name}`}
-                    className="shrink-0 inline-flex items-center justify-center px-3.5 h-9 rounded-full bg-primary hover:bg-dark-red text-on-primary border border-pure-white/20 font-label text-label-sm uppercase tracking-wider whitespace-nowrap transition-colors duration-state-change"
+                    className="shrink-0 inline-flex items-center justify-center px-2.5 sm:px-3.5 h-7 sm:h-9 rounded-full bg-primary hover:bg-dark-red text-on-primary border border-pure-white/20 font-label text-[9px] sm:text-label-sm uppercase tracking-wider whitespace-nowrap transition-colors duration-state-change"
                     style={{ boxShadow: '0 6px 18px rgba(229,9,20,0.40)' }}
                   >
                     Shop Now
