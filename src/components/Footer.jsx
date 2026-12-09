@@ -17,8 +17,8 @@ export default function Footer({ onNavigate, categories = [], settings = {} }) {
   };
 
   return (
-    <footer id="footer-contact" className="bg-primary-black text-on-surface-dark border-t border-outline-dark pt-14 pb-8 relative">
-      <div className="max-w-7xl mx-auto px-4 md:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 pb-12">
+    <footer id="footer-contact" className="bg-primary-black text-on-surface-dark border-t border-outline-dark pt-8 sm:pt-14 pb-6 sm:pb-8 relative">
+      <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 pb-8 lg:pb-12">
         {/* Brand & Newsletter Column */}
         <div className="lg:col-span-4 flex flex-col gap-4">
           <div className="flex items-center gap-3">
@@ -61,74 +61,77 @@ export default function Footer({ onNavigate, categories = [], settings = {} }) {
           )}
         </div>
 
-        {/* Navigation */}
-        <div className="lg:col-span-2">
-          <h3 className="font-label text-label-md uppercase tracking-widest text-on-surface-dark mb-4">Navigation</h3>
-          <ul className="flex flex-col gap-2.5 font-body text-body-md text-on-surface-dark-variant">
-            <li>
-              <button onClick={() => onNavigate('home')} className="hover:text-athletic-red transition-colors text-left">
-                Home
-              </button>
-            </li>
-            <li>
-              <button onClick={() => onNavigate('catalog')} className="hover:text-athletic-red transition-colors text-left">
-                Catalogue
-              </button>
-            </li>
-            <li>
-              <button onClick={() => onNavigate('customizer')} className="hover:text-athletic-red transition-colors text-left">
-                Customizer
-              </button>
-            </li>
-            <li>
-              <button onClick={() => onNavigate('about')} className="hover:text-athletic-red transition-colors text-left">
-                About Us
-              </button>
-            </li>
-            <li>
-              <button onClick={() => onNavigate('contact')} className="hover:text-athletic-red transition-colors text-left">
-                Contact
-              </button>
-            </li>
-            <li>
-              <button onClick={() => onNavigate('faqs')} className="hover:text-athletic-red transition-colors text-left">
-                FAQs
-              </button>
-            </li>
-          </ul>
-        </div>
-
-        {/* Shop Categories */}
-        <div className="lg:col-span-2">
-          <h3 className="font-label text-label-md uppercase tracking-widest text-on-surface-dark mb-4">Shop Categories</h3>
-          <ul className="flex flex-col gap-2.5 font-body text-body-md text-on-surface-dark-variant">
-            {categories.slice(0, 6).map((cat) => (
-              <li key={cat.id || cat.name}>
-                <button
-                  onClick={() => onNavigate('catalog', { category: cat.name })}
-                  className="hover:text-athletic-red transition-colors text-left"
-                >
-                  {cat.name}
+        {/* Navigation & Shop Categories Inline on Mobile */}
+        <div className="grid grid-cols-2 gap-6 lg:contents">
+          {/* Navigation */}
+          <div className="lg:col-span-2">
+            <h3 className="font-label text-label-sm sm:text-label-md uppercase tracking-widest text-on-surface-dark mb-2.5 sm:mb-4">Navigation</h3>
+            <ul className="flex flex-col gap-1.5 sm:gap-2.5 font-body text-body-sm sm:text-body-md text-on-surface-dark-variant">
+              <li>
+                <button onClick={() => onNavigate('home')} className="hover:text-athletic-red transition-colors text-left">
+                  Home
                 </button>
               </li>
-            ))}
-          </ul>
+              <li>
+                <button onClick={() => onNavigate('catalog')} className="hover:text-athletic-red transition-colors text-left">
+                  Catalogue
+                </button>
+              </li>
+              <li>
+                <button onClick={() => onNavigate('customizer')} className="hover:text-athletic-red transition-colors text-left">
+                  Customizer
+                </button>
+              </li>
+              <li>
+                <button onClick={() => onNavigate('about')} className="hover:text-athletic-red transition-colors text-left">
+                  About Us
+                </button>
+              </li>
+              <li>
+                <button onClick={() => onNavigate('contact')} className="hover:text-athletic-red transition-colors text-left">
+                  Contact
+                </button>
+              </li>
+              <li>
+                <button onClick={() => onNavigate('faqs')} className="hover:text-athletic-red transition-colors text-left">
+                  FAQs
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          {/* Shop Categories */}
+          <div className="lg:col-span-2">
+            <h3 className="font-label text-label-sm sm:text-label-md uppercase tracking-widest text-on-surface-dark mb-2.5 sm:mb-4">Shop Categories</h3>
+            <ul className="flex flex-col gap-1.5 sm:gap-2.5 font-body text-body-sm sm:text-body-md text-on-surface-dark-variant">
+              {categories.slice(0, 6).map((cat) => (
+                <li key={cat.id || cat.name}>
+                  <button
+                    onClick={() => onNavigate('catalog', { category: cat.name })}
+                    className="hover:text-athletic-red transition-colors text-left"
+                  >
+                    {cat.name}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
 
         {/* Contact & Factory Information */}
-        <div className="lg:col-span-4 grid grid-cols-1 sm:grid-cols-2 gap-6">
-          <div>
-            <h3 className="font-label text-label-md uppercase tracking-widest text-on-surface-dark mb-4">Contact</h3>
-            <ul className="flex flex-col gap-2.5 font-body text-body-md text-on-surface-dark-variant">
+        <div className="lg:col-span-4 grid grid-cols-2 gap-4 sm:gap-6">
+          <div className="min-w-0">
+            <h3 className="font-label text-label-sm sm:text-label-md uppercase tracking-widest text-on-surface-dark mb-2.5 sm:mb-4">Contact</h3>
+            <ul className="flex flex-col gap-1.5 sm:gap-2.5 font-body text-body-sm sm:text-body-md text-on-surface-dark-variant">
               {settings.whatsapp && (
                 <li>
                   <a
                     href={waHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-whatsapp-green hover:underline font-mono text-body-sm tabular-nums"
+                    className="inline-flex items-center gap-1 sm:gap-1.5 text-whatsapp-green hover:underline font-mono text-xs sm:text-body-sm tabular-nums"
                   >
-                    <span className="material-symbols-outlined text-title-md" aria-hidden="true">chat</span>
+                    <span className="material-symbols-outlined text-sm sm:text-title-md" aria-hidden="true">chat</span>
                     <span>{settings.whatsapp}</span>
                   </a>
                 </li>
@@ -143,9 +146,9 @@ export default function Footer({ onNavigate, categories = [], settings = {} }) {
             </ul>
           </div>
 
-          <div>
-            <h3 className="font-label text-label-md uppercase tracking-widest text-on-surface-dark mb-4">Factory Info</h3>
-            <ul className="flex flex-col gap-2.5 font-body text-body-md text-on-surface-dark-variant">
+          <div className="min-w-0">
+            <h3 className="font-label text-label-sm sm:text-label-md uppercase tracking-widest text-on-surface-dark mb-2.5 sm:mb-4">Factory Info</h3>
+            <ul className="flex flex-col gap-1.5 sm:gap-2.5 font-body text-body-sm sm:text-body-md text-on-surface-dark-variant">
               <li>{settings.factory_badge || 'Factory Direct'}</li>
               <li>{settings.address || 'Custom Teamwear'}</li>
               <li>{settings.turnaround_badge ? `${settings.turnaround_badge} Production` : 'Custom Turnaround'}</li>

@@ -1082,7 +1082,7 @@ export default function HomePage({
         </div>
       </section>
 
-      {/* EXPLORE ALL CATEGORIES (8-Card Full-Width 4x2 Directory Grid) */}
+      {/* EXPLORE ALL CATEGORIES (4-Card Full-Width Directory Grid) */}
       <section id="all-categories" className="py-8 sm:py-16 bg-surface-dark border-b border-outline-dark overflow-hidden">
         <div className="max-w-7xl mx-auto px-2.5 sm:px-4 md:px-6">
           <div className="flex items-end justify-between gap-3 mb-5 sm:mb-10">
@@ -1107,7 +1107,7 @@ export default function HomePage({
         </div>
 
         <div id="all-categories-grid" className="w-full px-2.5 sm:px-0 grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 lg:gap-5">
-          {exploreList.slice(0, 8).map((cat) => (
+          {exploreList.slice(0, 4).map((cat) => (
               <button
                 key={cat.id || cat.code}
                 type="button"
@@ -1202,72 +1202,39 @@ export default function HomePage({
       </section>
 
       {/* TESTIMONIALS SECTION */}
-      <section id="testimonials" className="bg-surface text-on-surface py-16 border-b border-outline">
-        <div className="max-w-7xl mx-auto px-4 md:px-6">
-          <div className="max-w-2xl mb-10">
-            <p className="font-label text-label-md uppercase tracking-widest text-primary mb-1">COACHES &amp; DIRECTORS</p>
-            <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg uppercase text-on-surface">TRUSTED ACROSS THE NATION</h2>
+      <section id="testimonials" className="bg-surface text-on-surface py-8 sm:py-16 border-b border-outline">
+        <div className="max-w-7xl mx-auto px-2.5 sm:px-4 md:px-6">
+          <div className="max-w-2xl mb-4 sm:mb-10">
+            <p className="font-label text-[9px] sm:text-label-md uppercase tracking-widest text-primary mb-0.5 sm:mb-1">COACHES &amp; DIRECTORS</p>
+            <h2 className="font-headline text-[22px] leading-tight sm:text-headline-lg-mobile md:text-headline-lg uppercase text-on-surface">TRUSTED ACROSS THE NATION</h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="flex flex-nowrap items-stretch gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-2.5 px-2.5 pb-1 md:mx-0 md:px-0 md:pb-0 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible">
             {testimonialList.map((t, idx) => (
-              <div key={t.id || idx} className={`p-6 border border-outline ${
-                edition === 'rounded-red' ? 'rounded-3xl' : 'rounded-2xl'
+              <div key={t.id || idx} className={`w-[240px] sm:w-[275px] md:w-auto shrink-0 snap-start p-3.5 sm:p-6 border border-outline ${
+                edition === 'rounded-red' ? 'rounded-2xl sm:rounded-3xl' : 'rounded-xl sm:rounded-2xl'
               } bg-surface-container-low flex flex-col justify-between shadow-sm`}>
                 <div>
-                  <div className="flex items-center gap-1 text-athletic-red mb-3">
+                  <div className="flex items-center gap-0.5 sm:gap-1 text-athletic-red mb-2 sm:mb-3">
                     {[...Array(Math.max(1, Number(t.rating) || 5))].map((_, i) => (
-                      <span key={i} className="material-symbols-outlined text-sm">star</span>
+                      <span key={i} className="material-symbols-outlined text-xs sm:text-sm">star</span>
                     ))}
                   </div>
-                  <p className="font-body text-body-md text-on-surface italic">
+                  <p className="font-body text-body-sm sm:text-body-md text-on-surface italic">
                     "{t.quote}"
                   </p>
                 </div>
-                <div className="pt-4 mt-4 border-t border-outline flex items-center gap-3">
+                <div className="pt-3 mt-3 sm:pt-4 sm:mt-4 border-t border-outline flex items-center gap-2.5 sm:gap-3">
                   {t.avatar && (
-                    <img src={t.avatar} alt={t.author} className="w-10 h-10 rounded-full object-cover border border-outline" />
+                    <img src={t.avatar} alt={t.author} className="w-8 h-8 sm:w-10 sm:h-10 rounded-full object-cover border border-outline shrink-0" />
                   )}
-                  <div>
-                    <h4 className="font-title text-title-sm text-on-surface">{t.author}</h4>
-                    <p className="font-body text-body-xs text-on-surface-variant">{t.role} • <span className="text-athletic-red font-semibold">{t.sport}</span></p>
+                  <div className="min-w-0">
+                    <h4 className="font-title text-body-sm sm:text-title-sm text-on-surface truncate">{t.author}</h4>
+                    <p className="font-body text-[10px] sm:text-body-xs text-on-surface-variant truncate">{t.role} • <span className="text-athletic-red font-semibold">{t.sport}</span></p>
                   </div>
                 </div>
               </div>
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* CTA BANNER: 3D CUSTOMIZER STUDIO */}
-      <section id="customizer-cta" className="relative bg-primary-black text-on-surface-dark py-16 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-dark-red/50 via-primary-black to-primary-black/90 pointer-events-none"></div>
-        <div className="relative max-w-7xl mx-auto px-4 md:px-6 flex flex-col lg:flex-row items-center justify-between gap-8">
-          <div className="max-w-xl">
-            <span className="px-3 py-1 rounded-full bg-athletic-red text-pure-white font-label text-label-sm uppercase tracking-wider">
-              ONLINE 3D STUDIO
-            </span>
-            <h2 className="font-display text-display-lg-mobile md:text-display-lg uppercase text-on-surface-dark mt-3">
-              DESIGN YOUR TEAM UNIFORMS IN REAL-TIME 3D
-            </h2>
-            <p className="font-body text-body-lg text-on-surface-dark-variant mt-2">
-              Choose your colors, upload team crests, insert player numbers, and get an instant quote directly from our factory floor.
-            </p>
-          </div>
-
-          <div className="flex flex-col sm:flex-row items-center gap-4">
-            <button
-              onClick={() => onNavigate('customizer')}
-              className="px-8 py-4 rounded-full bg-primary text-on-primary font-label text-label-lg uppercase tracking-wider hover:bg-dark-red transition-all shadow-xl hover:scale-105"
-            >
-              LAUNCH 3D CUSTOMIZER
-            </button>
-            <button
-              onClick={() => onNavigate('contact')}
-              className="px-8 py-4 rounded-full border border-outline-dark text-on-surface-dark font-label text-label-lg uppercase tracking-wider hover:border-athletic-red hover:text-athletic-red transition-all"
-            >
-              REQUEST FACTORY SAMPLE
-            </button>
           </div>
         </div>
       </section>
