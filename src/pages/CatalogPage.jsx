@@ -9,6 +9,7 @@ export default function CatalogPage({
   selectedSubcategory,
   setSelectedSubcategory,
   initialSearch = '',
+  onSearchSync,
   onSelectProduct,
   edition = 'standard'
 }) {
@@ -41,7 +42,7 @@ export default function CatalogPage({
         subcategories: []
       };
     }
-    const found = categories.find((c) => c.name.toLowerCase() === selectedSport.toLowerCase());
+    const found = categories.find((c) => c.name.trim().toLowerCase() === selectedSport.trim().toLowerCase());
     return found || {
       name: selectedSport,
       caption: '',
@@ -63,13 +64,13 @@ export default function CatalogPage({
   const filteredProducts = useMemo(() => {
     const prods = products.filter((p) => {
       if (selectedSport && selectedSport !== 'All Sports') {
-        const pCat = (p.category || '').toLowerCase();
-        const target = selectedSport.toLowerCase();
-        if (!pCat.includes(target) && !target.includes(pCat)) return false;
+        const pCat = (p.category || '').trim().toLowerCase();
+        const target = selectedSport.trim().toLowerCase();
+        if (pCat !== target) return false;
       }
       if (selectedSub) {
-        const pSub = (p.subcategory || '').toLowerCase();
-        if (pSub !== selectedSub.toLowerCase()) return false;
+        const pSub = (p.subcategory || '').trim().toLowerCase();
+        if (pSub !== selectedSub.trim().toLowerCase()) return false;
       }
       if (selectedFabric !== 'all' && (p.fabric || '').toLowerCase() !== selectedFabric.toLowerCase()) {
         return false;
@@ -78,9 +79,9 @@ export default function CatalogPage({
         return false;
       }
       if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
-        const haystack = `${p.name || ''} ${p.category || ''} ${p.subcategory || ''} ${p.sku || ''}`.toLowerCase();
-        if (!haystack.includes(q)) return false;
+        const tokens = searchQuery.trim().toLowerCase().split(/\s+/);
+        const haystack = `${p.name || ''} ${p.category || ''} ${p.subcategory || ''} ${p.sku || ''} ${p.badge || ''} ${p.fabric || ''} ${p.fit || ''} ${p.color || ''} ${p.sleeve || ''} ${p.description || ''}`.toLowerCase();
+        if (!tokens.every((token) => haystack.includes(token))) return false;
       }
       return true;
     });
@@ -90,18 +91,49 @@ export default function CatalogPage({
   }, [products, selectedSport, selectedSub, selectedFabric, selectedFit, searchQuery, sortBy]);
 
   const handleSelectSport = (sportName) => {
-    setSelectedSport(sportName);
-    setSelectedCategory(sportName);
+    const nextSport = sportName || 'All Sports';
+    setSelectedSport(nextSport);
+    setSelectedCategory(nextSport);
     setSelectedSub('');
-    if (setSelectedSubcategory) setSelectedSubcategory(null);
+    if (setSelectedSubcategory) setSelectedSubcategory('');
+    setSearchQuery('');
+    if (onSearchSync) onSearchSync('');
+    onNavigate('catalog', { category: nextSport, subcategory: '', search: '' });
+  };
+
+  const handleSelectSub = (subName) => {
+    const nextSub = subName || '';
+    setSelectedSub(nextSub);
+    if (setSelectedSubcategory) setSelectedSubcategory(nextSub);
+    onNavigate('catalog', { category: selectedSport, subcategory: nextSub, search: searchQuery });
+  };
+
+  const handleSearchChange = (val) => {
+    setSearchQuery(val);
+    if (onSearchSync) onSearchSync(val);
+    onNavigate('catalog', {
+      category: selectedSport,
+      subcategory: selectedSub,
+      search: val,
+      replace: true,
+      skipScroll: true
+    });
+  };
+
+  const handleSearchAllSports = () => {
+    const q = searchQuery.trim();
+    setSelectedSport('All Sports');
+    setSelectedCategory('All Sports');
+    setSelectedSub('');
+    if (setSelectedSubcategory) setSelectedSubcategory('');
+    onNavigate('catalog', { category: 'All Sports', subcategory: '', search: q });
   };
 
   const handleResetFilters = () => {
-    handleSelectSport('All Sports');
-    setSearchQuery('');
     setSelectedFabric('all');
     setSelectedFit('all');
     setSortBy('featured');
+    handleSelectSport('All Sports');
   };
 
   return (
@@ -185,10 +217,7 @@ export default function CatalogPage({
           {currentCategoryData.subcategories?.length > 0 && (
             <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pt-3">
               <button
-                onClick={() => {
-                  setSelectedSub('');
-                  if (setSelectedSubcategory) setSelectedSubcategory(null);
-                }}
+                onClick={() => handleSelectSub('')}
                 className={`px-3 py-1 rounded-full text-[11px] font-label uppercase tracking-wider whitespace-nowrap transition-all ${
                   !selectedSub
                     ? 'bg-pure-white text-primary-black font-bold'
@@ -202,10 +231,7 @@ export default function CatalogPage({
                 return (
                   <button
                     key={sub.id || subName}
-                    onClick={() => {
-                      setSelectedSub(subName);
-                      if (setSelectedSubcategory) setSelectedSubcategory(subName);
-                    }}
+                    onClick={() => handleSelectSub(subName)}
                     className={`px-3 py-1 rounded-full text-[11px] font-label uppercase tracking-wider whitespace-nowrap transition-all ${
                       selectedSub.toLowerCase() === subName.toLowerCase()
                         ? 'bg-pure-white text-primary-black font-bold'
@@ -312,17 +338,43 @@ export default function CatalogPage({
 
           <main className="lg:col-span-9 flex flex-col gap-6">
             <div className="bg-surface border border-outline rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
-              <div className="w-full sm:w-72 relative">
-                <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm pointer-events-none">
-                  search
-                </span>
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Filter designs by name or SKU..."
-                  className="w-full pl-9 pr-3 py-2 rounded-xl bg-surface-container-low border border-outline text-sm text-on-surface focus:border-athletic-red focus:outline-none"
-                />
+              <div className="w-full sm:flex-1 sm:max-w-md flex flex-wrap items-center gap-2">
+                <div className="relative flex-1 min-w-[200px]">
+                  <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm pointer-events-none">
+                    search
+                  </span>
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => handleSearchChange(e.target.value)}
+                    placeholder={
+                      selectedSport === 'All Sports'
+                        ? 'Search all sports, products, SKU...'
+                        : `Search in ${selectedSport}...`
+                    }
+                    className="w-full pl-9 pr-8 py-2 rounded-xl bg-surface-container-low border border-outline text-sm text-on-surface focus:border-athletic-red focus:outline-none"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      aria-label="Clear search"
+                      onClick={() => handleSearchChange('')}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-athletic-red"
+                    >
+                      <span className="material-symbols-outlined text-sm">close</span>
+                    </button>
+                  )}
+                </div>
+
+                {selectedSport !== 'All Sports' && searchQuery.trim() && (
+                  <button
+                    type="button"
+                    onClick={handleSearchAllSports}
+                    className="px-3 py-2 rounded-xl bg-surface-dark text-on-surface-dark text-xs font-label uppercase hover:bg-athletic-red transition-colors whitespace-nowrap"
+                  >
+                    Search All Sports
+                  </button>
+                )}
               </div>
 
               <div className="w-full sm:w-auto flex items-center justify-between sm:justify-end gap-3">
@@ -355,12 +407,24 @@ export default function CatalogPage({
                 <p className="font-body text-body-md text-on-surface-variant max-w-md">
                   Try adjusting your search terms or select another category from the options above.
                 </p>
-                <button
-                  onClick={handleResetFilters}
-                  className="mt-2 px-6 py-2.5 rounded-full bg-athletic-red text-pure-white font-label text-label-md uppercase hover:bg-dark-red transition-colors"
-                >
-                  Reset All Filters
-                </button>
+                <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
+                  {selectedSport !== 'All Sports' && searchQuery.trim() && (
+                    <button
+                      type="button"
+                      onClick={handleSearchAllSports}
+                      className="px-6 py-2.5 rounded-full bg-surface-dark text-pure-white font-label text-label-md uppercase hover:bg-athletic-red transition-colors"
+                    >
+                      Search All Sports for &quot;{searchQuery.trim()}&quot;
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleResetFilters}
+                    className="px-6 py-2.5 rounded-full bg-athletic-red text-pure-white font-label text-label-md uppercase hover:bg-dark-red transition-colors"
+                  >
+                    Reset All Filters
+                  </button>
+                </div>
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">

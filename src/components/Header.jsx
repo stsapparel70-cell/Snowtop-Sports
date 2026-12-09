@@ -24,6 +24,10 @@ export default function Header({
 
   const activeCategory = categories[activeCategoryIdx] || categories[0] || null;
 
+  useEffect(() => {
+    setLocalSearch(searchQuery || '');
+  }, [searchQuery]);
+
   // Close mega menu on outside click
   useEffect(() => {
     function handleClickOutside(event) {
@@ -35,22 +39,49 @@ export default function Header({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const handleNavClick = (page, category = null, subcategory = null) => {
-    setActivePage(page, { category, subcategory });
+  const handleToggleMega = () => {
+    if (!isMegaOpen && selectedCategory && selectedCategory !== 'All Sports') {
+      const idx = categories.findIndex((c) => c.name.toLowerCase() === selectedCategory.toLowerCase());
+      if (idx >= 0) setActiveCategoryIdx(idx);
+    }
+    setIsMegaOpen(!isMegaOpen);
+  };
+
+  const handleNavClick = (page, category = 'All Sports', subcategory = '') => {
+    if (page === 'catalog') {
+      setActivePage('catalog', {
+        category: category || 'All Sports',
+        subcategory: subcategory || '',
+        search: ''
+      });
+    } else {
+      setActivePage(page);
+    }
     setIsMegaOpen(false);
     setIsMobileDrawerOpen(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleSearchInputChange = (val) => {
+    setLocalSearch(val);
+    if (activePage === 'catalog') {
+      if (setSearchQuery) setSearchQuery(val);
+      setActivePage('catalog', {
+        category: val.trim() ? 'All Sports' : selectedCategory || 'All Sports',
+        subcategory: val.trim() ? '' : selectedSubcategory || '',
+        search: val,
+        replace: true,
+        skipScroll: true
+      });
+    }
   };
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     const q = localSearch.trim();
     if (setSearchQuery) setSearchQuery(q);
-    if (q) {
-      setActivePage('catalog', { category: 'All Sports', subcategory: null, search: q });
-      setIsMegaOpen(false);
-      setIsMobileDrawerOpen(false);
-    }
+    setActivePage('catalog', { category: 'All Sports', subcategory: '', search: q });
+    setIsMegaOpen(false);
+    setIsMobileDrawerOpen(false);
   };
 
   return (
@@ -103,7 +134,7 @@ export default function Header({
             <button 
               type="button" 
               aria-expanded={isMegaOpen}
-              onClick={() => setIsMegaOpen(!isMegaOpen)}
+              onClick={handleToggleMega}
               className={`inline-flex items-center gap-1 font-label text-sm uppercase tracking-wider whitespace-nowrap transition-colors duration-state-change py-2 ${
                 activePage === 'catalog' || isMegaOpen ? 'text-athletic-red font-bold' : 'text-on-surface-dark hover:text-athletic-red'
               }`}
@@ -123,6 +154,19 @@ export default function Header({
                 <div className="max-w-7xl mx-auto px-6 py-8 grid grid-cols-12 gap-8">
                   {/* Main Categories Column */}
                   <div className="col-span-4 border-r border-outline-dark pr-6">
+                    <button
+                      type="button"
+                      onClick={() => handleNavClick('catalog', 'All Sports', '')}
+                      className={`w-full text-left px-3 py-2 mb-3 rounded-xl font-label text-label-md uppercase transition-colors flex items-center justify-between border ${
+                        activePage === 'catalog' && selectedCategory === 'All Sports'
+                          ? 'bg-athletic-red border-athletic-red text-pure-white font-bold'
+                          : 'bg-surface-dark border-outline-dark text-on-surface-dark hover:border-athletic-red hover:text-athletic-red'
+                      }`}
+                    >
+                      <span>View All Sports (Full Catalogue)</span>
+                      <span className="material-symbols-outlined text-sm">apps</span>
+                    </button>
+
                     <p className="font-label text-label-sm uppercase tracking-widest text-on-surface-dark-variant mb-3">Main Categories</p>
                     <ul className="flex flex-col gap-1">
                       {categories.map((category, idx) => (
@@ -130,7 +174,7 @@ export default function Header({
                           <button
                             type="button"
                             onMouseEnter={() => setActiveCategoryIdx(idx)}
-                            onClick={() => handleNavClick('catalog', category.name, null)}
+                            onClick={() => handleNavClick('catalog', category.name, '')}
                             className={`w-full text-left px-3 py-2 rounded-xl font-label text-label-md uppercase transition-colors flex items-center justify-between ${
                               activeCategoryIdx === idx 
                                 ? 'bg-athletic-red text-pure-white font-bold' 
@@ -154,7 +198,7 @@ export default function Header({
                             {activeCategory.name}
                           </h3>
                           <button 
-                            onClick={() => handleNavClick('catalog', activeCategory.name, null)}
+                            onClick={() => handleNavClick('catalog', activeCategory.name, '')}
                             className="inline-flex items-center gap-1 font-label text-label-md uppercase text-athletic-red hover:underline"
                           >
                             <span>View All {activeCategory.name}</span>
@@ -241,7 +285,7 @@ export default function Header({
             <input 
               type="search" 
               value={localSearch}
-              onChange={(e) => setLocalSearch(e.target.value)}
+              onChange={(e) => handleSearchInputChange(e.target.value)}
               placeholder="Search jerseys, 7v7..." 
               aria-label="Search products" 
               className="w-44 xl:w-56 pl-9 pr-3 py-1.5 rounded-full bg-surface-dark-elevated border border-outline-dark text-xs text-on-surface-dark placeholder:text-on-surface-dark-variant focus:border-athletic-red focus:outline-none transition-all"
@@ -250,10 +294,10 @@ export default function Header({
         </div>
       </div>
 
-      {/* Mobile Navigation Drawer with Accordion Categories */}
+      {/* Mobile Navigation Drawer with Search & Accordion Categories */}
       {isMobileDrawerOpen && (
         <div className="fixed inset-0 z-50 bg-primary-black/85 lg:hidden backdrop-blur-sm animate-fadeIn">
-          <div className="w-80 max-w-full min-h-screen bg-surface-dark border-r border-outline-dark p-5 flex flex-col gap-6 overflow-y-auto">
+          <div className="w-80 max-w-full min-h-screen bg-surface-dark border-r border-outline-dark p-5 flex flex-col gap-5 overflow-y-auto">
             <div className="flex items-center justify-between border-b border-outline-dark pb-4">
               <span className="font-display text-headline-sm uppercase text-on-surface-dark">
                 SNOWTOP <span className="text-athletic-red">SPORTS</span>
@@ -268,6 +312,18 @@ export default function Header({
               </button>
             </div>
 
+            <form onSubmit={handleSearchSubmit} className="relative flex items-center">
+              <span className="material-symbols-outlined absolute left-3 text-on-surface-dark-variant text-base pointer-events-none" aria-hidden="true">search</span>
+              <input
+                type="search"
+                value={localSearch}
+                onChange={(e) => handleSearchInputChange(e.target.value)}
+                placeholder="Search all products..."
+                aria-label="Search products"
+                className="w-full pl-9 pr-3 py-2 rounded-xl bg-surface-dark-elevated border border-outline-dark text-xs text-on-surface-dark placeholder:text-on-surface-dark-variant focus:border-athletic-red focus:outline-none"
+              />
+            </form>
+
             <div className="flex flex-col gap-2">
               <button 
                 onClick={() => handleNavClick('home')}
@@ -277,7 +333,16 @@ export default function Header({
               </button>
 
               <div className="border-y border-outline-dark/50 py-2">
-                <p className="font-label text-label-xs uppercase tracking-widest text-on-surface-dark-variant mb-2">Shop Categories</p>
+                <div className="flex items-center justify-between mb-2">
+                  <p className="font-label text-label-xs uppercase tracking-widest text-on-surface-dark-variant">Shop Categories</p>
+                  <button
+                    type="button"
+                    onClick={() => handleNavClick('catalog', 'All Sports', '')}
+                    className="font-label text-[11px] uppercase text-athletic-red hover:underline"
+                  >
+                    View All Sports
+                  </button>
+                </div>
                 {categories.map((category) => (
                   <div key={category.id} className="py-1">
                     <button
@@ -292,6 +357,14 @@ export default function Header({
                     </button>
                     {expandedMobileCat === category.id && (
                       <ul className="pl-4 py-1 flex flex-col gap-1 border-l border-outline-dark">
+                        <li>
+                          <button
+                            onClick={() => handleNavClick('catalog', category.name, '')}
+                            className="text-left py-1 text-body-sm font-bold text-athletic-red hover:underline"
+                          >
+                            All {category.name}
+                          </button>
+                        </li>
                         {(category.subcategories || []).map((sub, sIdx) => {
                           const subName = typeof sub === 'string' ? sub : sub.name;
                           return (

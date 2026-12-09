@@ -167,7 +167,7 @@ export default function App() {
     (page, optionsOrCategory = {}) => {
       const opts =
         typeof optionsOrCategory === 'string'
-          ? { category: optionsOrCategory, subcategory: '' }
+          ? { category: optionsOrCategory, subcategory: '', search: '' }
           : optionsOrCategory || {};
 
       let targetPage = page;
@@ -181,15 +181,19 @@ export default function App() {
       let nextProductId = opts.productId ?? (opts.product ? opts.product.id : routeProductId);
 
       if (targetPage === 'catalog') {
-        if (opts.category !== undefined) {
-          nextCategory = !opts.category || opts.category === 'All' ? 'All Sports' : opts.category;
-        }
-        if (opts.subcategory !== undefined) {
-          nextSubcategory = !opts.subcategory || opts.subcategory === 'All' ? '' : opts.subcategory;
-        } else if (opts.category !== undefined) {
-          nextSubcategory = '';
-        }
-        if (opts.search !== undefined) nextSearch = opts.search || '';
+        nextCategory =
+          opts.category !== undefined
+            ? !opts.category || opts.category === 'All'
+              ? 'All Sports'
+              : opts.category
+            : 'All Sports';
+        nextSubcategory =
+          opts.subcategory !== undefined
+            ? !opts.subcategory || opts.subcategory === 'All'
+              ? ''
+              : opts.subcategory
+            : '';
+        nextSearch = opts.search !== undefined ? String(opts.search || '') : '';
         setSelectedCategory(nextCategory);
         setSelectedSubcategory(nextSubcategory);
         setSearchQuery(nextSearch);
@@ -212,10 +216,16 @@ export default function App() {
         productId: nextProductId
       });
       if (window.location.pathname + window.location.search !== targetUrl) {
-        window.history.pushState({ page: targetPage }, '', targetUrl);
+        if (opts.replace) {
+          window.history.replaceState({ page: targetPage }, '', targetUrl);
+        } else {
+          window.history.pushState({ page: targetPage }, '', targetUrl);
+        }
       }
 
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (!opts.skipScroll) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     },
     [routeProductId, searchQuery, selectedCategory, selectedSubcategory]
   );
@@ -225,10 +235,10 @@ export default function App() {
     const handlePopState = () => {
       const parsed = parseRouteFromLocation();
       setActivePage(parsed.page);
-      if (parsed.category !== undefined) setSelectedCategory(parsed.category);
-      if (parsed.subcategory !== undefined) setSelectedSubcategory(parsed.subcategory);
-      if (parsed.search !== undefined) setSearchQuery(parsed.search);
-      if (parsed.productId !== undefined) setRouteProductId(parsed.productId);
+      setSelectedCategory(parsed.category || 'All Sports');
+      setSelectedSubcategory(parsed.subcategory || '');
+      setSearchQuery(parsed.search || '');
+      setRouteProductId(parsed.productId || null);
     };
 
     window.addEventListener('popstate', handlePopState);
@@ -327,6 +337,7 @@ export default function App() {
             selectedSubcategory={selectedSubcategory}
             setSelectedSubcategory={setSelectedSubcategory}
             initialSearch={searchQuery}
+            onSearchSync={setSearchQuery}
             onSelectProduct={handleSelectProduct}
             edition={edition}
           />

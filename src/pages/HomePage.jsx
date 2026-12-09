@@ -462,7 +462,7 @@ export default function HomePage({
               </button>
               
               <button 
-                onClick={() => onNavigate('catalog')}
+                onClick={() => onNavigate('catalog', { category: 'All Sports', subcategory: '', search: '' })}
                 className={`inline-flex items-center justify-center gap-2 px-6 sm:px-7 py-3 sm:py-3.5 ${
                   edition === 'rounded-red' ? 'rounded-2xl' : 'rounded-full'
                 } bg-surface-dark-elevated text-on-surface-dark border border-outline-dark font-label text-label-md sm:text-label-lg uppercase tracking-wider transition-all duration-state-change hover:border-athletic-red hover:text-athletic-red`}
@@ -1218,7 +1218,7 @@ export default function HomePage({
             </div>
             <button
               type="button"
-              onClick={() => onNavigate('catalog')}
+              onClick={() => onNavigate('catalog', { category: 'All Sports', subcategory: '', search: '' })}
               className="inline-flex items-center gap-1.5 font-label text-label-sm uppercase tracking-wider text-on-surface-dark-variant hover:text-athletic-red transition-colors duration-state-change"
             >
               <span>Full Catalog</span>

@@ -150,13 +150,39 @@ export default function ProductDetailsPage({
               Home
             </button>
             <span className="material-symbols-outlined text-body-sm" aria-hidden="true">chevron_right</span>
-            <button type="button" onClick={() => onNavigate('catalog')} className="hover:text-on-surface transition-colors">
-              {categoryBreadcrumb[0] || 'Sportswear'}
+            <button
+              type="button"
+              onClick={() => onNavigate('catalog', { category: 'All Sports', subcategory: '', search: '' })}
+              className="hover:text-on-surface transition-colors"
+            >
+              All Sports
             </button>
+            {categoryBreadcrumb[0] && (
+              <>
+                <span className="material-symbols-outlined text-body-sm" aria-hidden="true">chevron_right</span>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('catalog', { category: categoryBreadcrumb[0], subcategory: '', search: '' })}
+                  className="hover:text-on-surface transition-colors"
+                >
+                  {categoryBreadcrumb[0]}
+                </button>
+              </>
+            )}
             {categoryBreadcrumb[1] && (
               <>
                 <span className="material-symbols-outlined text-body-sm" aria-hidden="true">chevron_right</span>
-                <button type="button" onClick={() => onNavigate('catalog')} className="hover:text-on-surface transition-colors">
+                <button
+                  type="button"
+                  onClick={() =>
+                    onNavigate('catalog', {
+                      category: categoryBreadcrumb[0] || 'All Sports',
+                      subcategory: categoryBreadcrumb[1],
+                      search: ''
+                    })
+                  }
+                  className="hover:text-on-surface transition-colors"
+                >
                   {categoryBreadcrumb[1]}
                 </button>
               </>
