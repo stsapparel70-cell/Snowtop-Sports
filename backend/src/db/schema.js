@@ -237,7 +237,9 @@ UPDATE site_settings SET instagram_url = 'https://www.instagram.com/snowtop_spor
 UPDATE site_settings SET threads_url = 'https://www.threads.com/@snowtop_sports?igshid=NTc4MTIwNjQ2YQ==' WHERE id = 1 AND (threads_url IS NULL OR threads_url = '');
 ALTER TABLE artwork_requests ADD COLUMN IF NOT EXISTS back_logo_data TEXT DEFAULT '';
 ALTER TABLE artwork_requests ADD COLUMN IF NOT EXISTS back_logo_filename VARCHAR(255) DEFAULT '';
+ALTER TABLE subcategories ADD COLUMN IF NOT EXISTS sort_order INT DEFAULT 0;
 CREATE INDEX IF NOT EXISTS idx_subcategories_cat ON subcategories(category_id);
+CREATE INDEX IF NOT EXISTS idx_subcategories_sort ON subcategories(category_id, sort_order, id);
 CREATE INDEX IF NOT EXISTS idx_products_cat ON products(category_id);
 CREATE INDEX IF NOT EXISTS idx_products_subcat ON products(subcategory_id);
 CREATE INDEX IF NOT EXISTS idx_products_active ON products(is_active);

@@ -214,6 +214,12 @@ router.delete(
   })
 );
 
+const parseSortOrder = (val) => {
+  if (val === undefined || val === null || String(val).trim() === '') return null;
+  const parsed = Number(val);
+  return Number.isFinite(parsed) ? Math.trunc(parsed) : null;
+};
+
 // Subcategory CRUD endpoints
 router.post(
   '/:id/subcategories',
@@ -227,6 +233,7 @@ router.post(
       return res.status(400).json({ error: 'Subcategory name is required.' });
     }
 
+    await ensureSchema();
     const catCheck = await query('SELECT id FROM categories WHERE id = $1 LIMIT 1', [categoryId]);
     if (!catCheck.rows.length) {
       return res.status(404).json({ error: 'Parent category not found.' });
@@ -235,7 +242,14 @@ router.post(
     const cleanName = String(name).trim();
     const slug = slugify(cleanName, 'sub');
     const cleanDesc = String(description || '').trim();
-    const cleanOrder = Number.isFinite(Number(sort_order)) ? Number(sort_order) : 0;
+    let cleanOrder = parseSortOrder(sort_order);
+    if (cleanOrder === null) {
+      const maxRes = await query(
+        'SELECT COALESCE(MAX(sort_order), 0) + 1 AS next_order FROM subcategories WHERE category_id = $1',
+        [categoryId]
+      );
+      cleanOrder = Number(maxRes.rows[0]?.next_order || 1);
+    }
 
     const result = await query(
       `INSERT INTO subcategories (category_id, name, slug, description, sort_order, is_active)
@@ -260,6 +274,7 @@ router.put(
     if (!subId) return res.status(400).json({ error: 'Invalid subcategory ID.' });
 
     const { name, description, sort_order, is_active } = req.body || {};
+    await ensureSchema();
     const existingRes = await query('SELECT * FROM subcategories WHERE id = $1 LIMIT 1', [subId]);
     if (!existingRes.rows.length) {
       return res.status(404).json({ error: 'Subcategory not found.' });
@@ -269,10 +284,9 @@ router.put(
     const cleanName = name !== undefined && String(name).trim() ? String(name).trim() : null;
     const newSlug = cleanName ? slugify(cleanName, 'sub') : null;
     const cleanDesc = description !== undefined ? String(description || '').trim() : null;
-    const cleanOrder = sort_order !== undefined ? Number(sort_order) : null;
+    const cleanOrder = parseSortOrder(sort_order);
     const cleanActive = is_active !== undefined ? Boolean(is_active) : null;
 
-    await ensureSchema();
     const client = await pool.connect();
     try {
       await client.query('BEGIN');

@@ -7,8 +7,10 @@ export default function AdminCategoriesTab({ categories = [], onRefresh, showToa
   const [editingCat, setEditingCat] = useState(null);
   const [catForm, setCatForm] = useState({ name: '', caption: '', description: '', image: '', sort_order: 0 });
   const [newSubInputs, setNewSubInputs] = useState({});
+  const [newSubOrders, setNewSubOrders] = useState({});
   const [editingSubId, setEditingSubId] = useState(null);
   const [editingSubName, setEditingSubName] = useState('');
+  const [editingSubOrder, setEditingSubOrder] = useState('');
   const [saving, setSaving] = useState(false);
 
   const openAddCategory = () => {
@@ -65,24 +67,37 @@ export default function AdminCategoriesTab({ categories = [], onRefresh, showToa
   const handleAddSubcategory = async (catId) => {
     const name = String(newSubInputs[catId] || '').trim();
     if (!name) return;
+    const cat = categories.find((c) => c.id === catId);
+    const fallbackOrder = (cat?.subcategories?.length || 0) + 1;
+    const rawOrder = newSubOrders[catId];
+    const parsedOrder =
+      rawOrder !== undefined && String(rawOrder).trim() !== '' && Number.isFinite(Number(rawOrder))
+        ? Math.trunc(Number(rawOrder))
+        : fallbackOrder;
     try {
-      await Api.createSubcategory(catId, { name });
+      await Api.createSubcategory(catId, { name, sort_order: parsedOrder });
       setNewSubInputs((prev) => ({ ...prev, [catId]: '' }));
-      showToast(`Added subcategory "${name}".`);
+      setNewSubOrders((prev) => ({ ...prev, [catId]: '' }));
+      showToast(`Added subcategory "${name}" at #${parsedOrder}.`);
       await onRefresh();
     } catch (err) {
       showToast(err.message, true);
     }
   };
 
-  const handleRenameSubcategory = async (subId) => {
+  const handleSaveSubcategory = async (subId) => {
     const name = editingSubName.trim();
     if (!name) return;
+    const payload = { name };
+    if (String(editingSubOrder).trim() !== '' && Number.isFinite(Number(editingSubOrder))) {
+      payload.sort_order = Math.trunc(Number(editingSubOrder));
+    }
     try {
-      await Api.updateSubcategory(subId, { name });
+      await Api.updateSubcategory(subId, payload);
       setEditingSubId(null);
       setEditingSubName('');
-      showToast(`Updated subcategory to "${name}".`);
+      setEditingSubOrder('');
+      showToast(`Updated subcategory "${name}".`);
       await onRefresh();
     } catch (err) {
       showToast(err.message, true);
@@ -166,57 +181,89 @@ export default function AdminCategoriesTab({ categories = [], onRefresh, showToa
                 <span className="font-label text-[11px] uppercase tracking-widest text-on-surface-dark-variant">
                   Subcategories ({cat.subcategories?.length || 0})
                 </span>
+                <span className="text-[10px] text-on-surface-dark-variant/70">
+                  Ordered by # (lowest first)
+                </span>
               </div>
 
               <div className="flex flex-wrap gap-2">
-                {(cat.subcategories || []).map((sub) => (
-                  <div
-                    key={sub.id}
-                    className="inline-flex items-center gap-1.5 pl-3 pr-1.5 py-1 rounded-full bg-surface-dark border border-outline-dark text-xs"
-                  >
-                    {editingSubId === sub.id ? (
-                      <>
-                        <input
-                          type="text"
-                          value={editingSubName}
-                          onChange={(e) => setEditingSubName(e.target.value)}
-                          onKeyDown={(e) => e.key === 'Enter' && handleRenameSubcategory(sub.id)}
-                          className="w-32 bg-transparent border-b border-athletic-red text-xs text-on-surface-dark focus:outline-none"
-                          autoFocus
-                        />
-                        <button type="button" onClick={() => handleRenameSubcategory(sub.id)} className="text-green-400">
-                          <span className="material-symbols-outlined text-sm">check</span>
-                        </button>
-                        <button type="button" onClick={() => setEditingSubId(null)} className="text-on-surface-dark-variant">
-                          <span className="material-symbols-outlined text-sm">close</span>
-                        </button>
-                      </>
-                    ) : (
-                      <>
-                        <span>{sub.name}</span>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setEditingSubId(sub.id);
-                            setEditingSubName(sub.name);
-                          }}
-                          className="text-on-surface-dark-variant hover:text-pure-white"
-                          title="Rename subcategory"
-                        >
-                          <span className="material-symbols-outlined text-xs">edit</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteSubcategory(sub)}
-                          className="text-on-surface-dark-variant hover:text-athletic-red"
-                          title="Delete subcategory"
-                        >
-                          <span className="material-symbols-outlined text-xs">close</span>
-                        </button>
-                      </>
-                    )}
-                  </div>
-                ))}
+                {[...(cat.subcategories || [])]
+                  .sort(
+                    (a, b) =>
+                      (Number(a.sort_order ?? 0) - Number(b.sort_order ?? 0)) ||
+                      ((a.id ?? 0) - (b.id ?? 0))
+                  )
+                  .map((sub) => (
+                    <div
+                      key={sub.id}
+                      className="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-full bg-surface-dark border border-outline-dark text-xs"
+                    >
+                      {editingSubId === sub.id ? (
+                        <>
+                          <span className="text-[10px] font-mono text-on-surface-dark-variant">#</span>
+                          <input
+                            type="number"
+                            min="0"
+                            value={editingSubOrder}
+                            onChange={(e) => setEditingSubOrder(e.target.value)}
+                            onKeyDown={(e) => e.key === 'Enter' && handleSaveSubcategory(sub.id)}
+                            title="Display position"
+                            className="w-11 bg-transparent border-b border-outline-dark focus:border-athletic-red text-xs font-mono text-on-surface-dark focus:outline-none text-center"
+                          />
+                          <input
+                            type="text"
+                            value={editingSubName}
+                            onChange={(e) => setEditingSubName(e.target.value)}
+                            onKeyDown={(e) => e.key === 'Enter' && handleSaveSubcategory(sub.id)}
+                            className="w-28 bg-transparent border-b border-athletic-red text-xs text-on-surface-dark focus:outline-none"
+                            autoFocus
+                          />
+                          <button type="button" onClick={() => handleSaveSubcategory(sub.id)} className="text-green-400" title="Save">
+                            <span className="material-symbols-outlined text-sm">check</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingSubId(null);
+                              setEditingSubName('');
+                              setEditingSubOrder('');
+                            }}
+                            className="text-on-surface-dark-variant"
+                            title="Cancel"
+                          >
+                            <span className="material-symbols-outlined text-sm">close</span>
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          <span className="font-mono text-[10px] text-athletic-red font-semibold">
+                            #{sub.sort_order ?? 0}
+                          </span>
+                          <span>{sub.name}</span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingSubId(sub.id);
+                              setEditingSubName(sub.name);
+                              setEditingSubOrder(String(sub.sort_order ?? 0));
+                            }}
+                            className="text-on-surface-dark-variant hover:text-pure-white"
+                            title="Edit subcategory & order"
+                          >
+                            <span className="material-symbols-outlined text-xs">edit</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteSubcategory(sub)}
+                            className="text-on-surface-dark-variant hover:text-athletic-red"
+                            title="Delete subcategory"
+                          >
+                            <span className="material-symbols-outlined text-xs">close</span>
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  ))}
               </div>
 
               <div className="flex items-center gap-2 pt-1">
@@ -232,6 +279,21 @@ export default function AdminCategoriesTab({ categories = [], onRefresh, showToa
                   }}
                   placeholder={`New subcategory under ${cat.name}...`}
                   className="flex-1 rounded-xl bg-surface-dark border border-outline-dark px-3 py-2 text-xs text-on-surface-dark placeholder:text-on-surface-dark-variant/50 focus:border-athletic-red focus:outline-none"
+                />
+                <input
+                  type="number"
+                  min="0"
+                  value={newSubOrders[cat.id] ?? ''}
+                  onChange={(e) => setNewSubOrders((prev) => ({ ...prev, [cat.id]: e.target.value }))}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleAddSubcategory(cat.id);
+                    }
+                  }}
+                  placeholder={`#${(cat.subcategories?.length || 0) + 1}`}
+                  title="Position / Order number (lower shows first)"
+                  className="w-16 rounded-xl bg-surface-dark border border-outline-dark px-2.5 py-2 text-xs font-mono text-center text-on-surface-dark placeholder:text-on-surface-dark-variant/50 focus:border-athletic-red focus:outline-none"
                 />
                 <button
                   type="button"
