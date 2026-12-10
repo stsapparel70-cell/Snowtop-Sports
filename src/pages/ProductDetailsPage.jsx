@@ -155,7 +155,7 @@ export default function ProductDetailsPage({
               onClick={() => onNavigate('catalog', { category: 'All Sports', subcategory: '', search: '' })}
               className="hover:text-on-surface transition-colors"
             >
-              All Sports
+              All Categories
             </button>
             {categoryBreadcrumb[0] && (
               <>

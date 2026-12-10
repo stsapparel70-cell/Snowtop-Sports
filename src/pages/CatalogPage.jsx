@@ -36,7 +36,7 @@ export default function CatalogPage({
   const currentCategoryData = useMemo(() => {
     if (!selectedSport || selectedSport === 'All Sports') {
       return {
-        name: 'All Sports',
+        name: 'All Categories',
         caption: 'Complete factory-direct sublimated teamwear & custom athletic collection.',
         image: categories[0]?.image || products[0]?.image || '',
         subcategories: []
@@ -197,7 +197,7 @@ export default function CatalogPage({
                   : 'bg-surface-dark-elevated text-on-surface-dark border border-outline-dark hover:border-athletic-red'
               }`}
             >
-              All Sports
+              All Categories
             </button>
             {categories.map((cat) => (
               <button
@@ -274,7 +274,7 @@ export default function CatalogPage({
                     onChange={() => handleSelectSport('All Sports')}
                     className="text-athletic-red focus:ring-athletic-red rounded-full"
                   />
-                  <span className="font-body text-on-surface">All Sports</span>
+                  <span className="font-body text-on-surface">All Categories</span>
                 </label>
                 {categories.map((c) => (
                   <label key={c.id} className="flex items-center gap-2.5 text-sm cursor-pointer hover:text-athletic-red">
@@ -349,7 +349,7 @@ export default function CatalogPage({
                     onChange={(e) => handleSearchChange(e.target.value)}
                     placeholder={
                       selectedSport === 'All Sports'
-                        ? 'Search all sports, products, SKU...'
+                        ? 'Search all categories, products, SKU...'
                         : `Search in ${selectedSport}...`
                     }
                     className="w-full pl-9 pr-8 py-2 rounded-xl bg-surface-container-low border border-outline text-sm text-on-surface focus:border-athletic-red focus:outline-none"
@@ -372,7 +372,7 @@ export default function CatalogPage({
                     onClick={handleSearchAllSports}
                     className="px-3 py-2 rounded-xl bg-surface-dark text-on-surface-dark text-xs font-label uppercase hover:bg-athletic-red transition-colors whitespace-nowrap"
                   >
-                    Search All Sports
+                    Search All Categories
                   </button>
                 )}
               </div>
@@ -414,7 +414,7 @@ export default function CatalogPage({
                       onClick={handleSearchAllSports}
                       className="px-6 py-2.5 rounded-full bg-surface-dark text-pure-white font-label text-label-md uppercase hover:bg-athletic-red transition-colors"
                     >
-                      Search All Sports for &quot;{searchQuery.trim()}&quot;
+                      Search All Categories for &quot;{searchQuery.trim()}&quot;
                     </button>
                   )}
                   <button
@@ -514,7 +514,7 @@ export default function CatalogPage({
                     selectedSport === 'All Sports' ? 'bg-athletic-red text-pure-white' : 'hover:bg-surface-container-low'
                   }`}
                 >
-                  All Sports
+                  All Categories
                 </button>
                 {categories.map((c) => (
                   <button

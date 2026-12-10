@@ -163,7 +163,7 @@ export default function Header({
                           : 'bg-surface-dark border-outline-dark text-on-surface-dark hover:border-athletic-red hover:text-athletic-red'
                       }`}
                     >
-                      <span>View All Sports (Full Catalogue)</span>
+                      <span>View All Categories (Full Catalogue)</span>
                       <span className="material-symbols-outlined text-sm">apps</span>
                     </button>
 
@@ -340,7 +340,7 @@ export default function Header({
                     onClick={() => handleNavClick('catalog', 'All Sports', '')}
                     className="font-label text-[11px] uppercase text-athletic-red hover:underline"
                   >
-                    View All Sports
+                    View All Categories
                   </button>
                 </div>
                 {categories.map((category) => (
