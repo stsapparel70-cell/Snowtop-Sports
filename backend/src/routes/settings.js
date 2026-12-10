@@ -43,13 +43,14 @@ router.put(
          id, site_name, phone, whatsapp, email, address, worldwide_shipping,
          working_hours_weekday, working_hours_weekend, support_hours, dispatch_info,
          about_text, turnaround_badge, factory_badge, proofs_badge, min_order_badge, copyright_text,
-         about_banner_img, about_step1_img, about_step2_img, about_step3_img, about_step4_img
+         about_banner_img, about_step1_img, about_step2_img, about_step3_img, about_step4_img,
+         facebook_url, instagram_url, threads_url
        ) VALUES (
          1, COALESCE($1, 'Snowtop Sports'), COALESCE($2, ''), COALESCE($3, ''), COALESCE($4, ''),
          COALESCE($5, ''), COALESCE($6, ''), COALESCE($7, ''), COALESCE($8, ''), COALESCE($9, ''),
          COALESCE($10, ''), COALESCE($11, ''), COALESCE($12, ''), COALESCE($13, ''), COALESCE($14, ''),
          COALESCE($15, ''), COALESCE($16, ''), COALESCE($17, ''), COALESCE($18, ''), COALESCE($19, ''),
-         COALESCE($20, ''), COALESCE($21, '')
+         COALESCE($20, ''), COALESCE($21, ''), COALESCE($22, ''), COALESCE($23, ''), COALESCE($24, '')
        )
        ON CONFLICT (id) DO UPDATE SET
          site_name = COALESCE($1, site_settings.site_name),
@@ -73,6 +74,9 @@ router.put(
          about_step2_img = COALESCE($19, site_settings.about_step2_img),
          about_step3_img = COALESCE($20, site_settings.about_step3_img),
          about_step4_img = COALESCE($21, site_settings.about_step4_img),
+         facebook_url = COALESCE($22, site_settings.facebook_url),
+         instagram_url = COALESCE($23, site_settings.instagram_url),
+         threads_url = COALESCE($24, site_settings.threads_url),
          updated_at = CURRENT_TIMESTAMP
        RETURNING *`,
       [
@@ -96,7 +100,10 @@ router.put(
         b.about_step1_img ?? null,
         b.about_step2_img ?? null,
         b.about_step3_img ?? null,
-        b.about_step4_img ?? null
+        b.about_step4_img ?? null,
+        b.facebook_url ?? null,
+        b.instagram_url ?? null,
+        b.threads_url ?? null
       ]
     );
 

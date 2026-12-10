@@ -303,9 +303,10 @@ async function runSeed() {
     `INSERT INTO site_settings (
        id, site_name, phone, whatsapp, email, address, worldwide_shipping,
        working_hours_weekday, working_hours_weekend, support_hours, dispatch_info,
-       about_text, turnaround_badge, factory_badge, proofs_badge, min_order_badge, copyright_text
+       about_text, turnaround_badge, factory_badge, proofs_badge, min_order_badge, copyright_text,
+       facebook_url, instagram_url, threads_url
      ) VALUES (
-       1, 'Snowtop Sports', '+92 304 0999605', '+92 304 0999605', 'orders@snowtopsports.com',
+       1, 'Snowtop Sports', '+923040999605', '+923040999605', 'snowtopsports@gmail.com',
        'Defence Road, Near GEPCO Office, Sialkot, Pakistan',
        'Worldwide Express Delivery (USA, UK, Europe, Australia)',
        'Monday - Saturday: 09:00 - 20:00 PKT',
@@ -314,7 +315,10 @@ async function runSeed() {
        'Order Dispatch: Worldwide Daily',
        'Custom sportswear manufacturer specializing in sublimated teamwear, 7v7 football uniforms, compression apparel, and complete team kits.',
        '7-10 DAYS', 'FACTORY DIRECT', 'FREE 3D', '10+ KITS',
-       '© 2026 Snowtop Sports. All rights reserved.'
+       '© 2026 Snowtop Sports. All rights reserved.',
+       'https://www.facebook.com/share/1CYNjRzK7C/?mibextid=wwXIfr',
+       'https://www.instagram.com/snowtop_sports?lqvp=MWs0eXhtbnVzc3I0Yw%3D%3D&utm_source=qr',
+       'https://www.threads.com/@snowtop_sports?igshid=NTc4MTIwNjQ2YQ=='
      )
      ON CONFLICT (id) DO NOTHING`
   );

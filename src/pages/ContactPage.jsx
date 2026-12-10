@@ -1,5 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { Api } from '../lib/api';
+import {
+  buildSocialLinks,
+  resolveContactInfo,
+  EmailIcon,
+  PhoneIcon
+} from '../components/SocialContactIcons';
 
 export default function ContactPage({ categories = [], settings = {}, edition = 'standard' }) {
   const [formData, setFormData] = useState({
@@ -43,7 +49,9 @@ export default function ContactPage({ categories = [], settings = {}, edition = 
     }
   };
 
-  const waDigits = String(settings.whatsapp || settings.phone || '').replace(/[^\d]/g, '');
+  const contactInfo = resolveContactInfo(settings);
+  const socialLinks = buildSocialLinks(settings);
+  const waDigits = contactInfo.waDigits;
 
   return (
     <div className="flex-1 bg-surface-container-low min-h-screen pb-16">
@@ -200,32 +208,74 @@ export default function ContactPage({ categories = [], settings = {}, edition = 
               <p className="font-body text-body-md text-on-surface-dark-variant">
                 {settings.support_hours || 'Chat directly with our factory team for quick quotes, roster checks, and 3D proof updates.'}
               </p>
-              <a
-                href={`https://wa.me/${waDigits}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-whatsapp-green text-on-whatsapp font-label text-label-lg uppercase hover:opacity-95 shadow-md font-bold transition-all hover:scale-[1.02]"
-              >
-                <span className="material-symbols-outlined text-title-md" aria-hidden="true">chat</span>
-                <span>WhatsApp {settings.whatsapp || settings.phone}</span>
-              </a>
-            </div>
-          )}
+                <a
+                  href={`https://wa.me/${waDigits}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-whatsapp-green text-on-whatsapp font-label text-label-lg uppercase hover:opacity-95 shadow-md font-bold transition-all hover:scale-[1.02]"
+                >
+                  <PhoneIcon className="w-5 h-5 shrink-0" />
+                  <span>WhatsApp {contactInfo.whatsapp}</span>
+                </a>
+              </div>
+            )}
 
           <div
             className={`bg-surface border border-outline ${
               edition === 'rounded-red' ? 'rounded-3xl' : 'rounded-2xl'
             } p-6 flex flex-col gap-5 shadow-sm`}
           >
-            {settings.email && (
+            {contactInfo.phone && (
               <div className="flex items-start gap-3">
-                <span className="material-symbols-outlined text-primary text-title-lg mt-0.5" aria-hidden="true">mail</span>
+                <span className="w-9 h-9 rounded-xl bg-primary/10 text-primary inline-flex items-center justify-center shrink-0">
+                  <PhoneIcon className="w-4 h-4" />
+                </span>
                 <div>
-                  <h3 className="font-title text-title-md text-on-surface">Email Support</h3>
-                  <p className="font-body text-body-md text-on-surface-variant font-mono">{settings.email}</p>
+                  <h3 className="font-title text-title-md text-on-surface">Contact Number</h3>
+                  <a
+                    href={`tel:${contactInfo.telDigits}`}
+                    className="font-body text-body-md text-on-surface-variant font-mono hover:text-athletic-red transition-colors"
+                  >
+                    {contactInfo.phone}
+                  </a>
                 </div>
               </div>
             )}
+
+            {contactInfo.email && (
+              <div className="flex items-start gap-3 border-t border-outline pt-4">
+                <span className="w-9 h-9 rounded-xl bg-primary/10 text-primary inline-flex items-center justify-center shrink-0">
+                  <EmailIcon className="w-4 h-4" />
+                </span>
+                <div>
+                  <h3 className="font-title text-title-md text-on-surface">Email Support</h3>
+                  <a
+                    href={`mailto:${contactInfo.email}`}
+                    className="font-body text-body-md text-on-surface-variant font-mono hover:text-athletic-red transition-colors break-all"
+                  >
+                    {contactInfo.email}
+                  </a>
+                </div>
+              </div>
+            )}
+
+            <div className="flex flex-col gap-3 border-t border-outline pt-4">
+              <h3 className="font-title text-title-md text-on-surface">Social Media Channels</h3>
+              <div className="flex flex-wrap gap-2.5">
+                {socialLinks.map(({ id, label, href, Icon, hoverClass }) => (
+                  <a
+                    key={id}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-outline bg-surface-container-low text-on-surface font-label text-label-sm uppercase tracking-wider transition-colors ${hoverClass}`}
+                  >
+                    <Icon className="w-4 h-4 shrink-0" />
+                    <span>{label}</span>
+                  </a>
+                ))}
+              </div>
+            </div>
 
             {settings.working_hours_weekday && (
               <div className="flex items-start gap-3 border-t border-outline pt-4">

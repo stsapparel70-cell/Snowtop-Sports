@@ -1,11 +1,18 @@
 import React, { useState } from 'react';
+import {
+  buildSocialLinks,
+  resolveContactInfo,
+  EmailIcon,
+  PhoneIcon
+} from './SocialContactIcons';
 
 export default function Footer({ onNavigate, categories = [], settings = {} }) {
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
 
-  const waDigits = String(settings.whatsapp || settings.phone || '').replace(/[^\d]/g, '');
-  const waHref = waDigits ? `https://wa.me/${waDigits}` : '#';
+  const contactInfo = resolveContactInfo(settings);
+  const socialLinks = buildSocialLinks(settings);
+  const waHref = contactInfo.waDigits ? `https://wa.me/${contactInfo.waDigits}` : '#';
 
   const handleNewsletter = (e) => {
     e.preventDefault();
@@ -59,6 +66,23 @@ export default function Footer({ onNavigate, categories = [], settings = {} }) {
               Subscribed! Check your inbox for seasonal teamwear drops.
             </p>
           )}
+
+          {/* Branded Social Channels */}
+          <div className="pt-1 flex flex-wrap items-center gap-1.5 sm:gap-2">
+            {socialLinks.map(({ id, label, href, Icon, hoverClass }) => (
+              <a
+                key={id}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${label} — ${settings.site_name || 'Snowtop Sports'}`}
+                className={`inline-flex items-center gap-1 sm:gap-1.5 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full bg-surface-dark-elevated border border-outline-dark text-on-surface-dark-variant font-label text-[10px] sm:text-label-sm uppercase tracking-wider transition-colors duration-state-change ${hoverClass}`}
+              >
+                <Icon className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
+                <span>{label}</span>
+              </a>
+            ))}
+          </div>
         </div>
 
         {/* Navigation & Shop Categories Inline on Mobile */}
@@ -123,20 +147,30 @@ export default function Footer({ onNavigate, categories = [], settings = {} }) {
           <div className="min-w-0">
             <h3 className="font-label text-label-sm sm:text-label-md uppercase tracking-widest text-on-surface-dark mb-2.5 sm:mb-4">Contact</h3>
             <ul className="flex flex-col gap-1.5 sm:gap-2.5 font-body text-body-sm sm:text-body-md text-on-surface-dark-variant">
-              {settings.whatsapp && (
+              {contactInfo.whatsapp && (
                 <li>
                   <a
                     href={waHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 sm:gap-1.5 text-whatsapp-green hover:underline font-mono text-xs sm:text-body-sm tabular-nums"
+                    className="inline-flex items-center gap-1.5 text-whatsapp-green hover:underline font-mono text-xs sm:text-body-sm tabular-nums"
                   >
-                    <span className="material-symbols-outlined text-sm sm:text-title-md" aria-hidden="true">chat</span>
-                    <span>{settings.whatsapp}</span>
+                    <PhoneIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                    <span>{contactInfo.whatsapp}</span>
                   </a>
                 </li>
               )}
-              {settings.email && <li className="break-all">{settings.email}</li>}
+              {contactInfo.email && (
+                <li>
+                  <a
+                    href={`mailto:${contactInfo.email}`}
+                    className="inline-flex items-center gap-1.5 hover:text-athletic-red transition-colors text-[11px] sm:text-body-sm lg:text-body-md break-all"
+                  >
+                    <EmailIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-athletic-red shrink-0" />
+                    <span>{contactInfo.email}</span>
+                  </a>
+                </li>
+              )}
               {settings.working_hours_weekday && <li>{settings.working_hours_weekday}</li>}
               <li>
                 <button onClick={() => onNavigate('contact')} className="text-athletic-red hover:underline text-left">
@@ -165,7 +199,7 @@ export default function Footer({ onNavigate, categories = [], settings = {} }) {
       </div>
 
       {/* Floating WhatsApp Action Pill */}
-      {waDigits && (
+      {contactInfo.waDigits && (
         <a
           href={`${waHref}?text=${encodeURIComponent(`Hello ${settings.site_name || 'Snowtop Sports'} Team! I would like to inquire about a custom teamwear order.`)}`}
           target="_blank"

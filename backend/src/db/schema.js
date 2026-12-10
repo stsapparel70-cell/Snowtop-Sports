@@ -196,6 +196,9 @@ CREATE TABLE IF NOT EXISTS site_settings (
   about_step2_img TEXT DEFAULT '',
   about_step3_img TEXT DEFAULT '',
   about_step4_img TEXT DEFAULT '',
+  facebook_url TEXT DEFAULT '',
+  instagram_url TEXT DEFAULT '',
+  threads_url TEXT DEFAULT '',
   turnaround_badge VARCHAR(100) DEFAULT '',
   factory_badge VARCHAR(100) DEFAULT '',
   proofs_badge VARCHAR(100) DEFAULT '',
@@ -224,6 +227,14 @@ ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS about_step1_img TEXT DEFAULT 
 ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS about_step2_img TEXT DEFAULT '';
 ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS about_step3_img TEXT DEFAULT '';
 ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS about_step4_img TEXT DEFAULT '';
+ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS facebook_url TEXT DEFAULT 'https://www.facebook.com/share/1CYNjRzK7C/?mibextid=wwXIfr';
+ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS instagram_url TEXT DEFAULT 'https://www.instagram.com/snowtop_sports?lqvp=MWs0eXhtbnVzc3I0Yw%3D%3D&utm_source=qr';
+ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS threads_url TEXT DEFAULT 'https://www.threads.com/@snowtop_sports?igshid=NTc4MTIwNjQ2YQ==';
+UPDATE site_settings SET email = 'snowtopsports@gmail.com' WHERE id = 1 AND (email IS NULL OR email = '' OR email = 'orders@snowtopsports.com');
+UPDATE site_settings SET phone = '+923040999605', whatsapp = '+923040999605' WHERE id = 1 AND (phone IS NULL OR phone = '' OR phone = '+92 304 0999605');
+UPDATE site_settings SET facebook_url = 'https://www.facebook.com/share/1CYNjRzK7C/?mibextid=wwXIfr' WHERE id = 1 AND (facebook_url IS NULL OR facebook_url = '');
+UPDATE site_settings SET instagram_url = 'https://www.instagram.com/snowtop_sports?lqvp=MWs0eXhtbnVzc3I0Yw%3D%3D&utm_source=qr' WHERE id = 1 AND (instagram_url IS NULL OR instagram_url = '');
+UPDATE site_settings SET threads_url = 'https://www.threads.com/@snowtop_sports?igshid=NTc4MTIwNjQ2YQ==' WHERE id = 1 AND (threads_url IS NULL OR threads_url = '');
 ALTER TABLE artwork_requests ADD COLUMN IF NOT EXISTS back_logo_data TEXT DEFAULT '';
 ALTER TABLE artwork_requests ADD COLUMN IF NOT EXISTS back_logo_filename VARCHAR(255) DEFAULT '';
 CREATE INDEX IF NOT EXISTS idx_subcategories_cat ON subcategories(category_id);

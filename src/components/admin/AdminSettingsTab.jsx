@@ -119,6 +119,24 @@ export default function AdminSettingsTab({ settings = {}, onRefresh, showToast }
           </label>
         </div>
 
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {[
+            ['facebook_url', 'Facebook URL'],
+            ['instagram_url', 'Instagram URL'],
+            ['threads_url', 'Threads URL']
+          ].map(([key, label]) => (
+            <label key={key} className="flex flex-col gap-1">
+              <span className="font-label text-label-xs uppercase text-on-surface-dark-variant">{label}</span>
+              <input
+                type="url"
+                value={form[key] || ''}
+                onChange={(e) => setForm({ ...form, [key]: e.target.value })}
+                className="rounded-xl bg-surface-dark border border-outline-dark px-3.5 py-2 text-sm focus:border-athletic-red focus:outline-none"
+              />
+            </label>
+          ))}
+        </div>
+
         <label className="flex flex-col gap-1">
           <span className="font-label text-label-xs uppercase text-on-surface-dark-variant">About Brand Summary</span>
           <textarea
