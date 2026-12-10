@@ -791,8 +791,17 @@ export default function HomePage({
               </div>
             </div>
 
-            {/* Mobile Runway Bottom Bar: View All Collections (left) & 7v7 Label (right) */}
+            {/* Mobile Runway Bottom Bar: 7v7 Label (left) & View All Collections (right) */}
             <div className="col-span-12 flex lg:hidden items-center justify-between gap-3 pt-3 mt-1 border-t border-outline-dark/70">
+              <div className="text-left min-w-0">
+                <p className="font-headline text-[16px] leading-tight uppercase text-on-surface-dark tracking-wide truncate">
+                  {activeRashguard.series_label || '7V7 ARENA SERIES'}
+                </p>
+                <p className="font-label text-[10px] uppercase tracking-widest text-primary-container truncate">
+                  {activeRashguard.pill_label || activeRashguard.title}
+                </p>
+              </div>
+
               <button
                 type="button"
                 onClick={() =>
@@ -806,15 +815,6 @@ export default function HomePage({
                 <span>View All Collections</span>
                 <span className="material-symbols-outlined text-title-sm" aria-hidden="true">arrow_forward</span>
               </button>
-
-              <div className="text-right min-w-0">
-                <p className="font-headline text-[16px] leading-tight uppercase text-on-surface-dark tracking-wide truncate">
-                  {activeRashguard.series_label || '7V7 ARENA SERIES'}
-                </p>
-                <p className="font-label text-[10px] uppercase tracking-widest text-primary-container truncate">
-                  {activeRashguard.pill_label || activeRashguard.title}
-                </p>
-              </div>
             </div>
 
             {/* Middle Spacer: Clean Breathing Room & Subtle Vertical Divider Between Runway and Text */}
