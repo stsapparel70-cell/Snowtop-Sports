@@ -491,17 +491,17 @@ export default function HomePage({
           {/* Right: Interactive 3D Perspective Jersey Carousel */}
           <div className="col-span-6 flex flex-col items-center w-full min-w-0">
             <div
-              className="w-full bg-primary-black/80 backdrop-blur-xl p-2 sm:p-5 md:p-6 rounded-2xl sm:rounded-3xl border border-white/10 shadow-[0_24px_80px_rgba(0,0,0,0.85)] relative overflow-clip"
+              className="w-full bg-primary-black/80 backdrop-blur-xl p-1.5 sm:p-4 md:p-5 rounded-2xl sm:rounded-3xl border border-white/10 shadow-[0_24px_80px_rgba(0,0,0,0.85)] relative overflow-clip"
             >
               {/* Ambient Red Stadium Glow & Spotlight */}
               <div className="absolute inset-0 z-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-dark-red/40 via-primary-black/90 to-primary-black pointer-events-none"></div>
-              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-0 w-36 h-36 sm:w-64 sm:h-64 rounded-full bg-athletic-red/20 blur-3xl pointer-events-none"></div>
+              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-0 w-40 h-40 sm:w-72 sm:h-72 rounded-full bg-athletic-red/20 blur-3xl pointer-events-none"></div>
 
               <div className="relative z-10 flex flex-col items-center">
                 {/* 3D Stacked Carousel Stage */}
-                <div className="carousel-3d-stage relative w-full h-[185px] sm:h-[360px] md:h-[420px] flex items-center justify-center select-none">
+                <div className="carousel-3d-stage relative w-full h-[235px] sm:h-[420px] md:h-[480px] flex items-center justify-center select-none">
                   {/* Subtle Stadium Floor Reflection Ellipse */}
-                  <div className="absolute bottom-1 sm:bottom-2 left-1/2 -translate-x-1/2 w-28 sm:w-48 md:w-56 h-4 sm:h-6 rounded-full bg-athletic-red/25 blur-xl pointer-events-none"></div>
+                  <div className="absolute bottom-1 sm:bottom-2 left-1/2 -translate-x-1/2 w-32 sm:w-56 md:w-64 h-4 sm:h-6 rounded-full bg-athletic-red/25 blur-xl pointer-events-none"></div>
 
                   {heroList.map((item, idx) => {
                     const offset = (idx - safeHeroIdx + totalHero) % totalHero;
@@ -517,14 +517,14 @@ export default function HomePage({
                       opacityClass = 'opacity-100';
                     } else if (offset === 1) {
                       transformStyle = isMobileViewport
-                        ? 'translate3d(40%, 4px, 0px) scale(0.72) rotateY(-12deg)'
-                        : 'translate3d(42%, 6px, 0px) scale(0.84) rotateY(-14deg)';
+                        ? 'translate3d(26%, 4px, 0px) scale(0.74) rotateY(-12deg)'
+                        : 'translate3d(36%, 6px, 0px) scale(0.84) rotateY(-14deg)';
                       zClass = 'z-20';
                       opacityClass = isMobileViewport ? 'opacity-65' : 'opacity-70';
                     } else if (offset === totalHero - 1) {
                       transformStyle = isMobileViewport
-                        ? 'translate3d(-40%, 4px, 0px) scale(0.72) rotateY(12deg)'
-                        : 'translate3d(-42%, 6px, 0px) scale(0.84) rotateY(14deg)';
+                        ? 'translate3d(-26%, 4px, 0px) scale(0.74) rotateY(12deg)'
+                        : 'translate3d(-36%, 6px, 0px) scale(0.84) rotateY(14deg)';
                       zClass = 'z-20';
                       opacityClass = isMobileViewport ? 'opacity-65' : 'opacity-70';
                     } else {
@@ -554,58 +554,27 @@ export default function HomePage({
                           transform: transformStyle,
                           transitionDuration: '520ms'
                         }}
-                        className={`jersey-card-3d group absolute w-[94px] sm:w-64 md:w-72 h-[146px] sm:h-[350px] md:h-[385px] rounded-2xl sm:rounded-3xl overflow-hidden border ${
+                        className={`jersey-card-3d group absolute w-[116px] sm:w-72 md:w-[330px] h-[196px] sm:h-[385px] md:h-[445px] rounded-2xl sm:rounded-3xl overflow-hidden border ${
                           isActive
                             ? 'border-athletic-red/90 shadow-[0_24px_60px_-8px_rgba(229,9,20,0.45),0_0_0_1px_rgba(255,255,255,0.16)]'
                             : 'border-white/15 shadow-2xl'
-                        } bg-surface-dark-elevated transition-all ease-[cubic-bezier(0.22,1,0.36,1)] ${zClass} ${opacityClass} text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-athletic-red`}
+                        } bg-primary-black transition-all ease-[cubic-bezier(0.22,1,0.36,1)] ${zClass} ${opacityClass} text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-athletic-red`}
                       >
                         <img
                           src={imgSrc}
                           alt={item.name}
                           style={{ transform: isFlippedActive ? 'rotateY(180deg)' : 'none' }}
-                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                          className="w-full h-full object-contain p-1 sm:p-2 transition-transform duration-500 group-hover:scale-[1.03]"
                         />
 
                         {/* Frosted Glass Edge Highlight & Specular Sheen */}
-                        <div className="absolute inset-0 bg-gradient-to-br from-white/[0.16] via-transparent to-black/30 pointer-events-none"></div>
+                        <div className="absolute inset-0 bg-gradient-to-br from-white/[0.12] via-transparent to-black/15 pointer-events-none"></div>
                         <div className="absolute inset-0 rounded-2xl sm:rounded-3xl ring-1 ring-inset ring-white/20 pointer-events-none"></div>
-                        <div className="absolute inset-0 bg-gradient-to-t from-primary-black/95 via-primary-black/25 to-transparent pointer-events-none"></div>
 
                         {/* Animated Glass Light Sweep on Active Card */}
                         {isActive && (
                           <div className="card-glass-sheen absolute inset-y-0 -left-1/2 w-1/2 bg-gradient-to-r from-transparent via-white/20 to-transparent pointer-events-none"></div>
                         )}
-
-                        {/* Top-Right Frosted Glass View Indicator */}
-                        {isActive && (
-                          <div
-                            style={{ transform: isFlippedActive ? 'rotateY(180deg)' : 'none' }}
-                            className="absolute top-1.5 right-1.5 sm:top-3.5 sm:right-3.5 px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-full bg-black/45 backdrop-blur-md border border-white/20 flex items-center gap-1 sm:gap-1.5 shadow-lg pointer-events-none"
-                          >
-                            <span className="w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full bg-athletic-red animate-pulse"></span>
-                            <span className="font-mono text-[7px] sm:text-[10px] uppercase tracking-widest text-white/90">
-                              {isFlippedActive ? 'BACK' : 'FRONT'}
-                            </span>
-                          </div>
-                        )}
-
-                        {/* Frosted Glass Bottom HUD Panel */}
-                        <div
-                          style={{ transform: isFlippedActive ? 'rotateY(180deg)' : 'none' }}
-                          className={`absolute bottom-1.5 left-1.5 right-1.5 sm:bottom-3.5 sm:left-3.5 sm:right-3.5 rounded-xl sm:rounded-2xl px-2 py-1 sm:px-3.5 sm:py-3 border transition-all duration-300 ${
-                            isActive
-                              ? 'opacity-100 bg-black/50 backdrop-blur-xl border-white/20 border-t-white/30 shadow-[0_8px_32px_rgba(0,0,0,0.65)]'
-                              : 'opacity-0 sm:opacity-100 bg-black/45 backdrop-blur-md border-white/10'
-                          }`}
-                        >
-                          <span className="inline-block px-1.5 py-0.5 sm:px-2.5 rounded-full bg-athletic-red/90 backdrop-blur-sm border border-white/20 text-on-primary font-label text-[6.5px] sm:text-label-sm uppercase tracking-normal sm:tracking-wider mb-0.5 sm:mb-1.5 shadow-[0_0_12px_rgba(229,9,20,0.45)] max-w-full truncate">
-                            {item.tag}
-                          </span>
-                          <p className="font-headline text-[10px] sm:text-headline-sm uppercase text-white tracking-wide leading-tight drop-shadow line-clamp-2">
-                            {item.name}
-                          </p>
-                        </div>
                       </button>
                     );
                   })}
