@@ -49,6 +49,8 @@ export default function Header({
 
   const handleNavClick = (page, category = 'All Sports', subcategory = '') => {
     if (page === 'catalog') {
+      setLocalSearch('');
+      if (setSearchQuery) setSearchQuery('');
       setActivePage('catalog', {
         category: category || 'All Sports',
         subcategory: subcategory || '',
@@ -284,6 +286,8 @@ export default function Header({
             <span className="material-symbols-outlined absolute left-3 text-on-surface-dark-variant text-base pointer-events-none" aria-hidden="true">search</span>
             <input 
               type="search" 
+              name="header-desktop-search"
+              autoComplete="off"
               value={localSearch}
               onChange={(e) => handleSearchInputChange(e.target.value)}
               placeholder="Search jerseys, 7v7..." 
@@ -316,6 +320,8 @@ export default function Header({
               <span className="material-symbols-outlined absolute left-3 text-on-surface-dark-variant text-base pointer-events-none" aria-hidden="true">search</span>
               <input
                 type="search"
+                name="header-mobile-search"
+                autoComplete="off"
                 value={localSearch}
                 onChange={(e) => handleSearchInputChange(e.target.value)}
                 placeholder="Search all products..."

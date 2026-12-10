@@ -23,6 +23,8 @@ export default function CatalogPage({
 
   useEffect(() => {
     setSelectedSport(selectedCategory || 'All Sports');
+    setSelectedFabric('all');
+    setSelectedFit('all');
   }, [selectedCategory]);
 
   useEffect(() => {
@@ -345,6 +347,8 @@ export default function CatalogPage({
                   </span>
                   <input
                     type="text"
+                    name="catalog-filter-search"
+                    autoComplete="off"
                     value={searchQuery}
                     onChange={(e) => handleSearchChange(e.target.value)}
                     placeholder={

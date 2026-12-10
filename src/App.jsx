@@ -37,9 +37,10 @@ function parseRouteFromLocation() {
   if (pathname === '/catalog') {
     const rawCat = params.get('category') || 'All Sports';
     const rawSub = params.get('subcategory') || '';
+    const lowerCat = rawCat.trim().toLowerCase();
     return {
       page: 'catalog',
-      category: rawCat === 'All' ? 'All Sports' : rawCat,
+      category: lowerCat === 'all' || lowerCat === 'all sports' || lowerCat === 'all categories' ? 'All Sports' : rawCat,
       subcategory: rawSub === 'All' ? '' : rawSub,
       search: params.get('q') || ''
     };
@@ -181,9 +182,10 @@ export default function App() {
       let nextProductId = opts.productId ?? (opts.product ? opts.product.id : routeProductId);
 
       if (targetPage === 'catalog') {
+        const rawCatLower = String(opts.category || '').trim().toLowerCase();
         nextCategory =
           opts.category !== undefined
-            ? !opts.category || opts.category === 'All'
+            ? !opts.category || rawCatLower === 'all' || rawCatLower === 'all sports' || rawCatLower === 'all categories'
               ? 'All Sports'
               : opts.category
             : 'All Sports';

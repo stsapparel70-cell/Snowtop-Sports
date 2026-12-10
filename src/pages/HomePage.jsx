@@ -806,7 +806,9 @@ export default function HomePage({
                 type="button"
                 onClick={() =>
                   onNavigate('catalog', {
-                    category: activeRashguard.target_category || categories[0]?.name || 'All Sports'
+                    category: 'All Sports',
+                    subcategory: '',
+                    search: ''
                   })
                 }
                 className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-primary text-on-primary font-label text-[11px] uppercase tracking-wider hover:bg-dark-red transition-colors duration-state-change shrink-0"
@@ -884,7 +886,9 @@ export default function HomePage({
                   type="button"
                   onClick={() =>
                     onNavigate('catalog', {
-                      category: activeRashguard.target_category || categories[0]?.name || 'All Sports'
+                      category: activeRashguard.target_category || 'All Sports',
+                      subcategory: '',
+                      search: ''
                     })
                   }
                   className="inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full bg-primary text-on-primary font-label text-label-lg uppercase tracking-wider hover:bg-dark-red transition-colors duration-state-change"

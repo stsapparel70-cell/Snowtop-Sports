@@ -77,7 +77,7 @@ router.get(
     if (onlyCarousel) {
       conditions.push('show_in_carousel = true');
     }
-    if (category && category.toLowerCase() !== 'all sports') {
+    if (category && !['all', 'all sports', 'all categories'].includes(category.toLowerCase())) {
       params.push(category);
       conditions.push(`LOWER(category) = LOWER($${params.length})`);
     }
