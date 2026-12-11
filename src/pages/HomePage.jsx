@@ -1,157 +1,5 @@
 import React, { memo, useState, useEffect, useMemo, useRef } from 'react';
 
-function drawRoundedRectPath(ctx, x, y, w, h, r) {
-  const radius = Math.min(r, w / 2, h / 2);
-  ctx.beginPath();
-  ctx.moveTo(x + radius, y);
-  ctx.lineTo(x + w - radius, y);
-  ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
-  ctx.lineTo(x + w, y + h - radius);
-  ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
-  ctx.lineTo(x + radius, y + h);
-  ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
-  ctx.lineTo(x, y + radius);
-  ctx.quadraticCurveTo(x, y, x + radius, y);
-  ctx.closePath();
-}
-
-function buildCardSnapshotCanvas(btnEl, width, height, dpr) {
-  const snap = document.createElement('canvas');
-  snap.width = Math.max(1, Math.round(width * dpr));
-  snap.height = Math.max(1, Math.round(height * dpr));
-  const ctx = snap.getContext('2d');
-  if (!ctx) return null;
-
-  ctx.scale(dpr, dpr);
-  const radius = width < 180 ? 16 : 24;
-  ctx.save();
-  drawRoundedRectPath(ctx, 0, 0, width, height, radius);
-  ctx.clip();
-
-  // Dark stadium card base matching bg-primary-black
-  ctx.fillStyle = '#080A0F';
-  ctx.fillRect(0, 0, width, height);
-
-  // Subtle frosted glass gradient sheen
-  const sheen = ctx.createLinearGradient(0, 0, width, height);
-  sheen.addColorStop(0, 'rgba(255, 255, 255, 0.12)');
-  sheen.addColorStop(0.5, 'rgba(255, 255, 255, 0)');
-  sheen.addColorStop(1, 'rgba(0, 0, 0, 0.16)');
-  ctx.fillStyle = sheen;
-  ctx.fillRect(0, 0, width, height);
-
-  // Draw active jersey artwork using exact object-contain bounds
-  const imgEl = btnEl?.querySelector('img');
-  if (imgEl && imgEl.complete && imgEl.naturalWidth > 0 && imgEl.naturalHeight > 0) {
-    const imgPad = width < 180 ? 4 : 8;
-    const availW = Math.max(1, width - imgPad * 2);
-    const availH = Math.max(1, height - imgPad * 2);
-    const scale = Math.min(availW / imgEl.naturalWidth, availH / imgEl.naturalHeight);
-    const dw = imgEl.naturalWidth * scale;
-    const dh = imgEl.naturalHeight * scale;
-    const dx = imgPad + (availW - dw) / 2;
-    const dy = imgPad + (availH - dh) / 2;
-    ctx.drawImage(imgEl, dx, dy, dw, dh);
-  }
-
-  ctx.restore();
-
-  // Crisp inner white & active crimson border rim
-  ctx.save();
-  drawRoundedRectPath(ctx, 0.75, 0.75, width - 1.5, height - 1.5, radius);
-  ctx.strokeStyle = 'rgba(229, 9, 20, 0.9)';
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-  ctx.restore();
-
-  return snap;
-}
-
-function createDissolveTiles(width, height) {
-  const isCompact = width < 180;
-  const cols = isCompact ? 6 : 8;
-  const rows = isCompact ? 10 : 11;
-  const tileW = width / cols;
-  const tileH = height / rows;
-  const tiles = [];
-
-  for (let row = 0; row < rows; row += 1) {
-    for (let col = 0; col < cols; col += 1) {
-      const seed = (row * 17 + col * 31 + 1) * 12.9898;
-      const rnd = Math.abs(Math.sin(seed) * 43758.5453) % 1;
-      const wave =
-        (col / Math.max(1, cols - 1)) * 0.42 +
-        (row / Math.max(1, rows - 1)) * 0.34 +
-        rnd * 0.24;
-
-      const x = col * tileW;
-      const y = row * tileH;
-      tiles.push({
-        x,
-        y,
-        w: tileW,
-        h: tileH,
-        cx: x + tileW / 2,
-        cy: y + tileH / 2,
-        delayMs: wave * 340,
-        durMs: 340,
-        vx: ((rnd - 0.32) * 1.15 + (col - cols / 2) * 0.08) * (isCompact ? 22 : 44),
-        vy: -((0.25 + rnd * 0.75) * (isCompact ? 24 : 46)),
-        rot: (rnd - 0.5) * 0.72
-      });
-    }
-  }
-
-  return tiles;
-}
-
-function drawDissolveFrame(ctx, snapshot, tiles, cardW, cardH, padOut, dpr, elapsedMs) {
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, cardW + padOut * 2, cardH + padOut * 2);
-
-  for (let i = 0; i < tiles.length; i += 1) {
-    const tile = tiles[i];
-    const rawP = (elapsedMs - tile.delayMs) / tile.durMs;
-    if (rawP >= 1) continue;
-
-    const sx = tile.x * dpr;
-    const sy = tile.y * dpr;
-    const sw = tile.w * dpr;
-    const sh = tile.h * dpr;
-
-    if (rawP <= 0) {
-      ctx.save();
-      ctx.globalAlpha = 1;
-      // Overlap slightly by 0.4px before fracture to prevent subpixel grid hairlines
-      ctx.drawImage(snapshot, sx, sy, sw, sh, padOut + tile.x, padOut + tile.y, tile.w + 0.4, tile.h + 0.4);
-      ctx.restore();
-      continue;
-    }
-
-    const ease = rawP * rawP * (3 - 2 * rawP);
-    const scale = Math.max(0.01, 1 - ease * 0.94);
-    const alpha = Math.max(0, 1 - Math.pow(rawP, 1.3));
-    const dx = padOut + tile.cx + tile.vx * ease;
-    const dy = padOut + tile.cy + tile.vy * ease;
-
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    ctx.translate(dx, dy);
-    ctx.rotate(tile.rot * ease);
-    ctx.scale(scale, scale);
-    ctx.drawImage(snapshot, sx, sy, sw, sh, -tile.w / 2, -tile.h / 2, tile.w, tile.h);
-
-    // Subtle crimson/white micro-box outline makes dark tiles clearly pop as they break away
-    if (rawP < 0.65) {
-      const glowAlpha = Math.max(0, 1 - rawP / 0.65);
-      ctx.strokeStyle = `rgba(229, 9, 20, ${(0.85 * glowAlpha).toFixed(2)})`;
-      ctx.lineWidth = 1;
-      ctx.strokeRect(-tile.w / 2 + 0.5, -tile.h / 2 + 0.5, Math.max(0, tile.w - 1), Math.max(0, tile.h - 1));
-    }
-    ctx.restore();
-  }
-}
-
 const HeroCarouselSection = memo(function HeroCarouselSection({
   heroCards = [],
   settings = {},
@@ -166,32 +14,17 @@ const HeroCarouselSection = memo(function HeroCarouselSection({
     typeof window !== 'undefined' ? window.innerWidth < 640 : false
   );
   const prevHeroIdsRef = useRef(heroList.map((c) => c.id).filter(Boolean));
-  const cardBtnRefs = useRef({});
-  const dissolveCanvasRef = useRef(null);
-  const dissolveAnimRef = useRef({ rafId: null, advanceTimer: null });
+  const vanishTimerRef = useRef(null);
 
-  const cancelDissolve = () => {
-    const anim = dissolveAnimRef.current;
-    if (anim.rafId && typeof cancelAnimationFrame === 'function') {
-      cancelAnimationFrame(anim.rafId);
-      anim.rafId = null;
-    }
-    if (anim.advanceTimer) {
-      clearTimeout(anim.advanceTimer);
-      anim.advanceTimer = null;
-    }
-    const canvas = dissolveCanvasRef.current;
-    if (canvas) {
-      const ctx = canvas.getContext('2d');
-      if (ctx) {
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-      }
+  const cancelVanish = () => {
+    if (vanishTimerRef.current) {
+      clearTimeout(vanishTimerRef.current);
+      vanishTimerRef.current = null;
     }
     setVanishIdx(null);
   };
 
-  useEffect(() => () => cancelDissolve(), []);
+  useEffect(() => () => cancelVanish(), []);
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
@@ -222,7 +55,7 @@ const HeroCarouselSection = memo(function HeroCarouselSection({
     if (prevIds.length > 0 && nextIds.length > prevIds.length) {
       const addedIdx = heroList.findIndex((c) => c.id && !prevIds.includes(c.id));
       if (addedIdx !== -1) {
-        cancelDissolve();
+        cancelVanish();
         setIsBackView(false);
         setHeroIndex(addedIdx);
       }
@@ -233,92 +66,38 @@ const HeroCarouselSection = memo(function HeroCarouselSection({
   const totalHero = heroList.length;
   const safeHeroIdx = totalHero > 0 ? heroIndex % totalHero : 0;
 
-  const triggerDissolveAdvance = (fromIdx, toIdx) => {
-    cancelDissolve();
+  const triggerInvisibleAdvance = (fromIdx, toIdx) => {
+    cancelVanish();
 
     const prefersReduced =
       typeof window !== 'undefined' &&
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const btnEl = cardBtnRefs.current[fromIdx];
-    const canvas = dissolveCanvasRef.current;
-    if (
-      prefersReduced ||
-      typeof document === 'undefined' ||
-      typeof requestAnimationFrame !== 'function' ||
-      !btnEl ||
-      !canvas
-    ) {
+    if (prefersReduced) {
       setIsBackView(false);
       setHeroIndex(toIdx);
       return;
     }
 
-    const cardW = btnEl.clientWidth;
-    const cardH = btnEl.clientHeight;
-    if (!cardW || !cardH) {
-      setIsBackView(false);
-      setHeroIndex(toIdx);
-      return;
-    }
-
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const snapshot = buildCardSnapshotCanvas(btnEl, cardW, cardH, dpr);
-    const ctx = canvas.getContext('2d');
-    if (!snapshot || !ctx) {
-      setIsBackView(false);
-      setHeroIndex(toIdx);
-      return;
-    }
-
-    const padOut = Math.round(Math.min(cardW, cardH) * 0.16);
-    const tiles = createDissolveTiles(cardW, cardH);
-
-    canvas.width = Math.round((cardW + padOut * 2) * dpr);
-    canvas.height = Math.round((cardH + padOut * 2) * dpr);
-    canvas.style.width = `${cardW + padOut * 2}px`;
-    canvas.style.height = `${cardH + padOut * 2}px`;
-    canvas.style.transform = 'translate3d(0, 0, 60px)';
-
-    // Draw intact frame 0 synchronously before React hides the DOM card
-    drawDissolveFrame(ctx, snapshot, tiles, cardW, cardH, padOut, dpr, 0);
     setVanishIdx(fromIdx);
-
-    dissolveAnimRef.current.advanceTimer = setTimeout(() => {
-      dissolveAnimRef.current.advanceTimer = null;
+    vanishTimerRef.current = setTimeout(() => {
+      vanishTimerRef.current = null;
       setIsBackView(false);
       setHeroIndex(toIdx);
-    }, 220);
-
-    const TOTAL_DISSOLVE_MS = 680;
-    const startTime = performance.now();
-
-    const step = (now) => {
-      const elapsed = now - startTime;
-      drawDissolveFrame(ctx, snapshot, tiles, cardW, cardH, padOut, dpr, elapsed);
-      if (elapsed < TOTAL_DISSOLVE_MS) {
-        dissolveAnimRef.current.rafId = requestAnimationFrame(step);
-      } else {
-        dissolveAnimRef.current.rafId = null;
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        setVanishIdx(null);
-      }
-    };
-
-    dissolveAnimRef.current.rafId = requestAnimationFrame(step);
+      setVanishIdx(null);
+    }, 1000);
   };
 
-  // Auto-advance hero 3D carousel: dissolve active card into breaking grid boxes before next card enters
+  // Auto-advance hero 3D carousel: active card fades smoothly invisible over 1s before switching
   useEffect(() => {
     if (isBackView || totalHero <= 1) {
-      cancelDissolve();
+      cancelVanish();
       return undefined;
     }
     const timer = setTimeout(() => {
-      triggerDissolveAdvance(safeHeroIdx, (safeHeroIdx + 1) % totalHero);
-    }, 2400);
+      triggerInvisibleAdvance(safeHeroIdx, (safeHeroIdx + 1) % totalHero);
+    }, 2000);
     return () => clearTimeout(timer);
   }, [isBackView, totalHero, safeHeroIdx]);
 
@@ -405,16 +184,21 @@ const HeroCarouselSection = memo(function HeroCarouselSection({
 
                 {heroList.map((item, idx) => {
                   const offset = (idx - safeHeroIdx + totalHero) % totalHero;
+                  const isActive = offset === 0;
+                  const isVanishingThis = isActive && vanishIdx === idx;
+                  const isFlippedActive = isActive && isBackView;
+                  const activeScale = isVanishingThis ? 0.94 : 1;
+
                   let transformStyle = '';
                   let zClass = '';
                   let opacityClass = '';
 
                   if (offset === 0) {
                     transformStyle = isBackView
-                      ? 'translate3d(0, 0, 60px) scale(1) rotateY(180deg)'
-                      : 'translate3d(0, 0, 60px) scale(1) rotateY(0deg)';
+                      ? `translate3d(0, 0, 60px) scale(${activeScale}) rotateY(180deg)`
+                      : `translate3d(0, 0, 60px) scale(${activeScale}) rotateY(0deg)`;
                     zClass = 'z-30';
-                    opacityClass = 'opacity-100';
+                    opacityClass = isVanishingThis ? 'opacity-0 pointer-events-none' : 'opacity-100';
                   } else if (offset === 1) {
                     transformStyle = isMobileViewport
                       ? 'translate3d(26%, 4px, 0px) scale(0.74) rotateY(-12deg)'
@@ -433,40 +217,31 @@ const HeroCarouselSection = memo(function HeroCarouselSection({
                     opacityClass = 'opacity-0 pointer-events-none';
                   }
 
-                  const isActive = offset === 0;
-                  const isDissolvingThis = vanishIdx === idx;
-                  const isFlippedActive = isActive && isBackView;
                   const imgSrc = isFlippedActive ? (item.back_img || item.front_img) : item.front_img;
 
                   return (
                     <button
                       key={item.id ?? idx}
-                      ref={(el) => {
-                        if (el) cardBtnRefs.current[idx] = el;
-                        else delete cardBtnRefs.current[idx];
-                      }}
                       type="button"
                       aria-label={`Select ${item.name}`}
                       onClick={() => {
                         if (isActive) {
-                          cancelDissolve();
+                          cancelVanish();
                           setIsBackView(!isBackView);
                         } else {
-                          triggerDissolveAdvance(safeHeroIdx, idx);
+                          triggerInvisibleAdvance(safeHeroIdx, idx);
                         }
                       }}
                       style={{
                         transform: transformStyle,
-                        transitionDuration: isDissolvingThis ? '0ms' : '520ms',
-                        transitionProperty: isDissolvingThis ? 'none' : undefined
+                        transitionDuration: isVanishingThis ? '1000ms' : '520ms',
+                        transitionTimingFunction: isVanishingThis ? 'ease-in-out' : undefined
                       }}
                       className={`jersey-card-3d group absolute w-[116px] sm:w-64 md:w-72 h-[196px] sm:h-[350px] md:h-[385px] rounded-2xl sm:rounded-3xl overflow-hidden border ${
                         isActive
                           ? 'border-athletic-red/90 shadow-[0_24px_60px_-8px_rgba(229,9,20,0.45),0_0_0_1px_rgba(255,255,255,0.16)]'
                           : 'border-white/15 shadow-2xl'
-                      } bg-primary-black transition-all ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                        isDissolvingThis ? 'z-20 opacity-0 pointer-events-none' : `${zClass} ${opacityClass}`
-                      } text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-athletic-red`}
+                      } bg-primary-black transition-all ease-[cubic-bezier(0.22,1,0.36,1)] ${zClass} ${opacityClass} text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-athletic-red`}
                     >
                       <img
                         src={imgSrc}
@@ -486,13 +261,6 @@ const HeroCarouselSection = memo(function HeroCarouselSection({
                     </button>
                   );
                 })}
-
-                {/* Grid Box Vanish Overlay Canvas (Shatters outgoing card into disappearing squares) */}
-                <canvas
-                  ref={dissolveCanvasRef}
-                  aria-hidden="true"
-                  className={`pointer-events-none absolute z-40 ${vanishIdx !== null ? 'opacity-100' : 'opacity-0'}`}
-                />
               </div>
             </div>
           </div>
