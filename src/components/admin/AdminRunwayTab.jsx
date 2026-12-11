@@ -74,7 +74,7 @@ export default function AdminRunwayTab({ runwayKits = [], categories = [], onRef
         showToast(`Runway athlete "${form.title}" added to 3D stage.`);
       }
       setModalOpen(false);
-      await onRefresh();
+      await onRefresh('runway-kits');
     } catch (err) {
       showToast(err.message, true);
     } finally {
@@ -88,7 +88,7 @@ export default function AdminRunwayTab({ runwayKits = [], categories = [], onRef
       const nextActive = kit.is_active === false;
       await Api.updateStorefrontItem('runway-kits', kit.id, { is_active: nextActive });
       showToast(nextActive ? `"${kit.title}" is now visible on Runway.` : `"${kit.title}" hidden from Runway.`);
-      await onRefresh();
+      await onRefresh('runway-kits');
     } catch (err) {
       showToast(err.message, true);
     } finally {
@@ -112,7 +112,7 @@ export default function AdminRunwayTab({ runwayKits = [], categories = [], onRef
         Api.updateStorefrontItem('runway-kits', neighbor.id, { sort_order: nextNbOrder })
       ]);
       showToast(`Reordered "${current.title}".`);
-      await onRefresh();
+      await onRefresh('runway-kits');
     } catch (err) {
       showToast(err.message, true);
     } finally {
@@ -125,7 +125,7 @@ export default function AdminRunwayTab({ runwayKits = [], categories = [], onRef
     try {
       await Api.deleteStorefrontItem('runway-kits', kit.id);
       showToast(`Removed "${kit.title}" from Runway.`);
-      await onRefresh();
+      await onRefresh('runway-kits');
     } catch (err) {
       showToast(err.message, true);
     }

@@ -101,20 +101,93 @@ function coerceValue(col, rawValue, body) {
   return rawValue !== undefined && rawValue !== null ? String(rawValue).trim() : col.def;
 }
 
+function setNoStore(res) {
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
+}
+
+async function getStorefrontSyncMeta() {
+  const result = await query(`
+    SELECT
+      (
+        SELECT COALESCE(
+          md5(
+            string_agg(
+              concat_ws(
+                ':',
+                id,
+                sort_order,
+                COALESCE(name, ''),
+                COALESCE(tag, ''),
+                md5(COALESCE(front_img, '')),
+                md5(COALESCE(back_img, ''))
+              ),
+              '|' ORDER BY sort_order ASC, id ASC
+            )
+          ),
+          'empty'
+        )
+        FROM hero_cards
+        WHERE is_active = true
+      ) AS hero_cards,
+      (
+        SELECT COALESCE(
+          md5(
+            string_agg(
+              concat_ws(
+                ':',
+                id,
+                sort_order,
+                COALESCE(series_label, ''),
+                COALESCE(pill_label, ''),
+                COALESCE(swatch_bg, ''),
+                COALESCE(title, ''),
+                COALESCE(description, ''),
+                COALESCE(fabric, ''),
+                COALESCE(fit_profile, ''),
+                COALESCE(stitching, ''),
+                COALESCE(color, ''),
+                COALESCE(target_category, ''),
+                md5(COALESCE(image, ''))
+              ),
+              '|' ORDER BY sort_order ASC, id ASC
+            )
+          ),
+          'empty'
+        )
+        FROM runway_kits
+        WHERE is_active = true
+      ) AS runway_kits
+  `);
+
+  return result.rows[0] || { hero_cards: 'empty', runway_kits: 'empty' };
+}
+
+// Lightweight version signatures for selective section auto-reload (Main Carousel & Runway)
+router.get(
+  '/sync-meta',
+  asyncHandler(async (_req, res) => {
+    setNoStore(res);
+    const meta = await getStorefrontSyncMeta();
+    return res.json(meta);
+  })
+);
+
 // Single batched endpoint powering all storefront CMS sections from Neon PostgreSQL
 router.get(
   '/',
   asyncHandler(async (req, res) => {
+    setNoStore(res);
     const includeInactive = req.query.include_inactive === '1';
     const activeWhere = includeInactive ? '' : 'WHERE is_active = true';
 
-    const [heroRes, runwayRes, exploreRes, testimonialsRes, faqsRes, settingsRes] = await Promise.all([
+    const [heroRes, runwayRes, exploreRes, testimonialsRes, faqsRes, settingsRes, versions] = await Promise.all([
       query(`SELECT * FROM hero_cards ${activeWhere} ORDER BY sort_order ASC, id ASC`),
       query(`SELECT * FROM runway_kits ${activeWhere} ORDER BY sort_order ASC, id ASC`),
       query(`SELECT * FROM explore_categories ${activeWhere} ORDER BY sort_order ASC, id ASC`),
       query(`SELECT * FROM testimonials ${activeWhere} ORDER BY sort_order ASC, id ASC`),
       query(`SELECT * FROM faqs ${activeWhere} ORDER BY sort_order ASC, id ASC`),
-      query('SELECT * FROM site_settings WHERE id = 1 LIMIT 1')
+      query('SELECT * FROM site_settings WHERE id = 1 LIMIT 1'),
+      getStorefrontSyncMeta()
     ]);
 
     return res.json({
@@ -123,7 +196,8 @@ router.get(
       explore_categories: exploreRes.rows,
       testimonials: testimonialsRes.rows,
       faqs: faqsRes.rows,
-      settings: settingsRes.rows[0] || null
+      settings: settingsRes.rows[0] || null,
+      versions
     });
   })
 );
@@ -135,6 +209,7 @@ function getConfig(resourceName) {
 router.get(
   '/:resource',
   asyncHandler(async (req, res) => {
+    setNoStore(res);
     const cfg = getConfig(req.params.resource);
     if (!cfg) return res.status(404).json({ error: 'Unknown storefront resource.' });
 

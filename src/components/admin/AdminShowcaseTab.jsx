@@ -145,7 +145,7 @@ export default function AdminShowcaseTab({ storefront = {}, onRefresh, showToast
         showToast(`${cfg.label} item created.`);
       }
       setModalOpen(false);
-      await onRefresh();
+      await onRefresh(cfg.id);
     } catch (err) {
       showToast(err.message, true);
     } finally {
@@ -158,7 +158,7 @@ export default function AdminShowcaseTab({ storefront = {}, onRefresh, showToast
     try {
       await Api.deleteStorefrontItem(cfg.id, item.id);
       showToast('Item deleted.');
-      await onRefresh();
+      await onRefresh(cfg.id);
     } catch (err) {
       showToast(err.message, true);
     }

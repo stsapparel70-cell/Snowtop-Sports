@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import CartDrawer from './components/CartDrawer';
@@ -11,7 +11,22 @@ import ContactPage from './pages/ContactPage';
 import FaqsPage from './pages/FaqsPage';
 import AdminLoginPage from './pages/admin/AdminLoginPage';
 import AdminDashboardPage from './pages/admin/AdminDashboardPage';
-import { Api, fetchStorefrontBootstrap, getAdminToken } from './lib/api';
+import {
+  Api,
+  fetchStorefrontBootstrap,
+  fetchStorefrontSection,
+  fetchStorefrontSyncMeta,
+  getAdminToken,
+  subscribeStorefrontUpdates
+} from './lib/api';
+
+const STOREFRONT_SECTION_KEYS = {
+  'hero-cards': 'heroCards',
+  'runway-kits': 'runwayKits',
+  'explore-categories': 'exploreCategories',
+  testimonials: 'testimonials',
+  faqs: 'faqs'
+};
 
 const PAGE_TO_PATH = {
   home: '/',
@@ -108,6 +123,10 @@ export default function App() {
     }, 3200);
   }, []);
 
+  const syncMetaRef = useRef({ hero_cards: '', runway_kits: '' });
+  const syncInFlightRef = useRef(new Set());
+  const metaCheckInFlightRef = useRef(false);
+
   const loadStorefront = useCallback(async ({ silent = false } = {}) => {
     if (!silent) {
       setLoadingStore(true);
@@ -115,7 +134,19 @@ export default function App() {
     }
     try {
       const data = await fetchStorefrontBootstrap();
-      setStoreData(data);
+      if (data?.versions) {
+        syncMetaRef.current = { ...syncMetaRef.current, ...data.versions };
+      }
+      setStoreData({
+        categories: data.categories || [],
+        products: data.products || [],
+        heroCards: data.heroCards || [],
+        runwayKits: data.runwayKits || [],
+        exploreCategories: data.exploreCategories || [],
+        testimonials: data.testimonials || [],
+        faqs: data.faqs || [],
+        settings: data.settings || {}
+      });
       setStoreError('');
       return data;
     } catch (err) {
@@ -128,9 +159,127 @@ export default function App() {
     }
   }, []);
 
+  const refreshSection = useCallback(async (resource, knownSignature) => {
+    const storeKey = STOREFRONT_SECTION_KEYS[resource];
+    if (!storeKey) return null;
+    if (syncInFlightRef.current.has(resource)) return null;
+
+    syncInFlightRef.current.add(resource);
+    try {
+      const [nextItems, latestMeta] = await Promise.all([
+        fetchStorefrontSection(resource),
+        !knownSignature && (resource === 'hero-cards' || resource === 'runway-kits')
+          ? fetchStorefrontSyncMeta().catch(() => null)
+          : Promise.resolve(null)
+      ]);
+      const itemsArray = Array.isArray(nextItems) ? nextItems : [];
+
+      if (knownSignature) {
+        const metaField = resource === 'hero-cards' ? 'hero_cards' : resource === 'runway-kits' ? 'runway_kits' : null;
+        if (metaField) syncMetaRef.current[metaField] = knownSignature;
+      } else if (latestMeta) {
+        syncMetaRef.current = { ...syncMetaRef.current, ...latestMeta };
+      }
+
+      setStoreData((prev) => {
+        if (JSON.stringify(prev[storeKey]) === JSON.stringify(itemsArray)) {
+          return prev;
+        }
+        return { ...prev, [storeKey]: itemsArray };
+      });
+      return itemsArray;
+    } catch {
+      return null;
+    } finally {
+      syncInFlightRef.current.delete(resource);
+    }
+  }, []);
+
+  const refreshStorefrontScope = useCallback(
+    async (scope) => {
+      if (scope && STOREFRONT_SECTION_KEYS[scope]) {
+        return refreshSection(scope);
+      }
+      return loadStorefront({ silent: true });
+    },
+    [loadStorefront, refreshSection]
+  );
+
+  const checkForSectionUpdates = useCallback(async () => {
+    if (loadingStore || activePage !== 'home') return;
+    if (typeof document !== 'undefined' && document.hidden) return;
+    if (metaCheckInFlightRef.current) return;
+
+    metaCheckInFlightRef.current = true;
+    try {
+      const meta = await fetchStorefrontSyncMeta();
+      if (!meta) return;
+
+      const jobs = [];
+      if (meta.hero_cards) {
+        if (!syncMetaRef.current.hero_cards) {
+          syncMetaRef.current.hero_cards = meta.hero_cards;
+        } else if (meta.hero_cards !== syncMetaRef.current.hero_cards) {
+          jobs.push(refreshSection('hero-cards', meta.hero_cards));
+        }
+      }
+
+      if (meta.runway_kits) {
+        if (!syncMetaRef.current.runway_kits) {
+          syncMetaRef.current.runway_kits = meta.runway_kits;
+        } else if (meta.runway_kits !== syncMetaRef.current.runway_kits) {
+          jobs.push(refreshSection('runway-kits', meta.runway_kits));
+        }
+      }
+
+      if (jobs.length) {
+        await Promise.all(jobs);
+      }
+    } catch {
+      // Ignore transient polling errors so live storefront UI stays undisturbed
+    } finally {
+      metaCheckInFlightRef.current = false;
+    }
+  }, [activePage, loadingStore, refreshSection]);
+
   useEffect(() => {
     loadStorefront();
   }, [loadStorefront]);
+
+  // Same-browser cross-tab instant auto-reload for only the modified section
+  useEffect(() => {
+    return subscribeStorefrontUpdates((section) => {
+      if (section && STOREFRONT_SECTION_KEYS[section]) {
+        refreshSection(section);
+      }
+    });
+  }, [refreshSection]);
+
+  // Live background sync while viewing home: reloads ONLY heroCards or ONLY runwayKits when changed
+  useEffect(() => {
+    if (activePage !== 'home' || loadingStore || typeof window === 'undefined') return undefined;
+
+    checkForSectionUpdates();
+    const pollTimer = window.setInterval(checkForSectionUpdates, 6000);
+    const handleVisibility = () => {
+      if (typeof document === 'undefined' || !document.hidden) {
+        checkForSectionUpdates();
+      }
+    };
+
+    window.addEventListener('focus', handleVisibility);
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', handleVisibility);
+    }
+
+    return () => {
+      window.clearInterval(pollTimer);
+      window.removeEventListener('focus', handleVisibility);
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', handleVisibility);
+      }
+    };
+  }, [activePage, loadingStore, checkForSectionUpdates]);
 
   // Resolve deep-linked product (/product/:id) once products finish loading or routeProductId changes
   useEffect(() => {
@@ -286,7 +435,7 @@ export default function App() {
       <AdminDashboardPage
         onSessionExpired={() => navigate('admin-login')}
         onOpenStorefront={() => navigate('home')}
-        onStorefrontRefresh={() => loadStorefront({ silent: true })}
+        onStorefrontRefresh={refreshStorefrontScope}
       />
     );
   }

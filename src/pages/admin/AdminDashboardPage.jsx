@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Api, clearAdminSession, getStoredAdminUser } from '../../lib/api';
+import { Api, clearAdminSession, getStoredAdminUser, notifyStorefrontSectionUpdated } from '../../lib/api';
 import AdminLayout from '../../components/admin/AdminLayout';
 import AdminOverviewTab from '../../components/admin/AdminOverviewTab';
 import AdminCategoriesTab from '../../components/admin/AdminCategoriesTab';
@@ -9,6 +9,14 @@ import AdminShowcaseTab from '../../components/admin/AdminShowcaseTab';
 import AdminOrdersTab from '../../components/admin/AdminOrdersTab';
 import AdminInquiriesTab from '../../components/admin/AdminInquiriesTab';
 import AdminSettingsTab from '../../components/admin/AdminSettingsTab';
+
+const STOREFRONT_RESOURCE_KEYS = {
+  'hero-cards': 'hero_cards',
+  'runway-kits': 'runway_kits',
+  'explore-categories': 'explore_categories',
+  testimonials: 'testimonials',
+  faqs: 'faqs'
+};
 
 export default function AdminDashboardPage({ onSessionExpired, onOpenStorefront, onStorefrontRefresh }) {
   const [activeTab, setActiveTab] = useState('overview');
@@ -75,9 +83,30 @@ export default function AdminDashboardPage({ onSessionExpired, onOpenStorefront,
     loadAllAdminData();
   }, [loadAllAdminData]);
 
-  const handleRefreshAndSync = async () => {
+  const handleRefreshAndSync = async (scope) => {
+    const storefrontKey = scope ? STOREFRONT_RESOURCE_KEYS[scope] : null;
+    if (storefrontKey) {
+      try {
+        const updatedItems = await Api.getAdminStorefrontResource(scope);
+        setStorefront((prev) => ({ ...prev, [storefrontKey]: updatedItems }));
+      } catch (err) {
+        if (err.status === 401) {
+          clearAdminSession();
+          onSessionExpired();
+          return;
+        }
+        await loadAllAdminData();
+      }
+      if (onStorefrontRefresh) await onStorefrontRefresh(scope);
+      notifyStorefrontSectionUpdated(scope);
+      return;
+    }
+
     await loadAllAdminData();
-    if (onStorefrontRefresh) await onStorefrontRefresh();
+    if (onStorefrontRefresh) await onStorefrontRefresh(scope);
+    if (scope) {
+      notifyStorefrontSectionUpdated(scope);
+    }
   };
 
   const handleLogout = () => {

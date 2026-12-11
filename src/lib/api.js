@@ -38,6 +38,7 @@ export async function apiRequest(path, { method = 'GET', body, auth = false } = 
   const res = await fetch(path, {
     method,
     headers,
+    cache: method === 'GET' ? 'no-store' : undefined,
     body: body !== undefined ? JSON.stringify(body) : undefined
   });
 
@@ -65,7 +66,81 @@ export async function fetchStorefrontBootstrap() {
     exploreCategories: storefront.explore_categories || [],
     testimonials: storefront.testimonials || [],
     faqs: storefront.faqs || [],
-    settings: storefront.settings || {}
+    settings: storefront.settings || {},
+    versions: storefront.versions || null
+  };
+}
+
+export function fetchStorefrontSyncMeta() {
+  return apiRequest('/api/storefront/sync-meta');
+}
+
+export function fetchStorefrontSection(resource) {
+  return apiRequest(`/api/storefront/${resource}`);
+}
+
+const SYNC_CHANNEL_NAME = 'snowtop_storefront_sync';
+const SYNC_STORAGE_KEY = 'snowtop_storefront_sync_evt';
+
+export function notifyStorefrontSectionUpdated(section) {
+  if (!section || typeof window === 'undefined') return;
+  const payload = { section, ts: Date.now() };
+  try {
+    if (typeof BroadcastChannel !== 'undefined') {
+      const ch = new BroadcastChannel(SYNC_CHANNEL_NAME);
+      ch.postMessage(payload);
+      ch.close();
+    }
+  } catch {
+    // Ignore channel errors in restricted browsing contexts
+  }
+  try {
+    window.localStorage?.setItem(SYNC_STORAGE_KEY, JSON.stringify(payload));
+  } catch {
+    // Ignore storage quota / privacy mode errors
+  }
+}
+
+export function subscribeStorefrontUpdates(onSectionUpdate) {
+  if (typeof window === 'undefined' || typeof onSectionUpdate !== 'function') {
+    return () => {};
+  }
+
+  let channel = null;
+  const handlePayload = (payload) => {
+    if (payload?.section) {
+      onSectionUpdate(payload.section);
+    }
+  };
+
+  try {
+    if (typeof BroadcastChannel !== 'undefined') {
+      channel = new BroadcastChannel(SYNC_CHANNEL_NAME);
+      channel.onmessage = (event) => handlePayload(event?.data);
+    }
+  } catch {
+    channel = null;
+  }
+
+  const handleStorage = (event) => {
+    if (event.key !== SYNC_STORAGE_KEY || !event.newValue) return;
+    try {
+      handlePayload(JSON.parse(event.newValue));
+    } catch {
+      // Ignore malformed storage payload
+    }
+  };
+
+  window.addEventListener('storage', handleStorage);
+  return () => {
+    window.removeEventListener('storage', handleStorage);
+    if (channel) {
+      try {
+        channel.close();
+      } catch {
+        // Ignore close error
+      }
+    }
   };
 }
 
@@ -108,6 +183,8 @@ export const Api = {
 
   // Admin Storefront CMS Collections (hero-cards, runway-kits, explore-categories, testimonials, faqs)
   getAdminStorefront: () => apiRequest('/api/storefront?include_inactive=1', { auth: true }),
+  getAdminStorefrontResource: (resource) =>
+    apiRequest(`/api/storefront/${resource}?include_inactive=1`, { auth: true }),
   createStorefrontItem: (resource, data) =>
     apiRequest(`/api/storefront/${resource}`, { method: 'POST', body: data, auth: true }),
   updateStorefrontItem: (resource, id, data) =>
