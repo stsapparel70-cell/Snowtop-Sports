@@ -9,19 +9,26 @@ const HeroCarouselSection = memo(function HeroCarouselSection({
   const heroList = heroCards;
   const [heroIndex, setHeroIndex] = useState(0);
   const [isBackView, setIsBackView] = useState(false);
-  const [vanishIdx, setVanishIdx] = useState(null);
+  const [vanishState, setVanishState] = useState(null);
+  const [repositionIdx, setRepositionIdx] = useState(null);
   const [isMobileViewport, setIsMobileViewport] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth < 640 : false
   );
   const prevHeroIdsRef = useRef(heroList.map((c) => c.id).filter(Boolean));
   const vanishTimerRef = useRef(null);
+  const repositionTimerRef = useRef(null);
 
   const cancelVanish = () => {
     if (vanishTimerRef.current) {
       clearTimeout(vanishTimerRef.current);
       vanishTimerRef.current = null;
     }
-    setVanishIdx(null);
+    if (repositionTimerRef.current) {
+      clearTimeout(repositionTimerRef.current);
+      repositionTimerRef.current = null;
+    }
+    setVanishState(null);
+    setRepositionIdx(null);
   };
 
   useEffect(() => () => cancelVanish(), []);
@@ -80,16 +87,30 @@ const HeroCarouselSection = memo(function HeroCarouselSection({
       return;
     }
 
-    setVanishIdx(fromIdx);
+    // Exit opposite to the side the incoming card enters from
+    const toOffset = (toIdx - fromIdx + totalHero) % totalHero;
+    const vanishDir = totalHero > 2 && toOffset === totalHero - 1 ? 1 : -1;
+
+    setIsBackView(false);
+    setHeroIndex(toIdx);
+    setVanishState({ idx: fromIdx, dir: vanishDir });
+
     vanishTimerRef.current = setTimeout(() => {
       vanishTimerRef.current = null;
-      setIsBackView(false);
-      setHeroIndex(toIdx);
-      setVanishIdx(null);
+      if (totalHero === 2) {
+        setRepositionIdx(fromIdx);
+        setVanishState(null);
+        repositionTimerRef.current = setTimeout(() => {
+          repositionTimerRef.current = null;
+          setRepositionIdx(null);
+        }, 40);
+      } else {
+        setVanishState(null);
+      }
     }, 1000);
   };
 
-  // Auto-advance hero 3D carousel: active card fades smoothly invisible over 1s before switching
+  // Auto-advance hero 3D carousel: outgoing card glides opposite & vanishes over 1s as next enters front
   useEffect(() => {
     if (isBackView || totalHero <= 1) {
       cancelVanish();
@@ -97,7 +118,7 @@ const HeroCarouselSection = memo(function HeroCarouselSection({
     }
     const timer = setTimeout(() => {
       triggerInvisibleAdvance(safeHeroIdx, (safeHeroIdx + 1) % totalHero);
-    }, 2000);
+    }, 2600);
     return () => clearTimeout(timer);
   }, [isBackView, totalHero, safeHeroIdx]);
 
@@ -185,20 +206,31 @@ const HeroCarouselSection = memo(function HeroCarouselSection({
                 {heroList.map((item, idx) => {
                   const offset = (idx - safeHeroIdx + totalHero) % totalHero;
                   const isActive = offset === 0;
-                  const isVanishingThis = isActive && vanishIdx === idx;
+                  const isVanishingThis = vanishState?.idx === idx;
+                  const isRepositioning = repositionIdx === idx;
                   const isFlippedActive = isActive && isBackView;
-                  const activeScale = isVanishingThis ? 0.94 : 1;
 
                   let transformStyle = '';
                   let zClass = '';
                   let opacityClass = '';
 
-                  if (offset === 0) {
+                  if (isVanishingThis) {
+                    const exitRight = vanishState.dir === 1;
+                    transformStyle = isMobileViewport
+                      ? exitRight
+                        ? 'translate3d(28%, 6px, -20px) scale(0.72) rotateY(-14deg)'
+                        : 'translate3d(-28%, 6px, -20px) scale(0.72) rotateY(14deg)'
+                      : exitRight
+                        ? 'translate3d(44%, 8px, -20px) scale(0.82) rotateY(-16deg)'
+                        : 'translate3d(-44%, 8px, -20px) scale(0.82) rotateY(16deg)';
+                    zClass = 'z-20';
+                    opacityClass = 'opacity-0 pointer-events-none';
+                  } else if (offset === 0) {
                     transformStyle = isBackView
-                      ? `translate3d(0, 0, 60px) scale(${activeScale}) rotateY(180deg)`
-                      : `translate3d(0, 0, 60px) scale(${activeScale}) rotateY(0deg)`;
+                      ? 'translate3d(0, 0, 60px) scale(1) rotateY(180deg)'
+                      : 'translate3d(0, 0, 60px) scale(1) rotateY(0deg)';
                     zClass = 'z-30';
-                    opacityClass = isVanishingThis ? 'opacity-0 pointer-events-none' : 'opacity-100';
+                    opacityClass = 'opacity-100';
                   } else if (offset === 1) {
                     transformStyle = isMobileViewport
                       ? 'translate3d(26%, 4px, 0px) scale(0.74) rotateY(-12deg)'
@@ -217,7 +249,19 @@ const HeroCarouselSection = memo(function HeroCarouselSection({
                     opacityClass = 'opacity-0 pointer-events-none';
                   }
 
+                  if (isRepositioning) {
+                    zClass = 'z-10';
+                    opacityClass = 'opacity-0 pointer-events-none';
+                  }
+
                   const imgSrc = isFlippedActive ? (item.back_img || item.front_img) : item.front_img;
+                  const cardDuration = isRepositioning
+                    ? '0ms'
+                    : isVanishingThis
+                      ? '1000ms'
+                      : vanishState && isActive
+                        ? '900ms'
+                        : '520ms';
 
                   return (
                     <button
@@ -234,7 +278,8 @@ const HeroCarouselSection = memo(function HeroCarouselSection({
                       }}
                       style={{
                         transform: transformStyle,
-                        transitionDuration: isVanishingThis ? '1000ms' : '520ms',
+                        transitionDuration: cardDuration,
+                        transitionProperty: isRepositioning ? 'none' : undefined,
                         transitionTimingFunction: isVanishingThis ? 'ease-in-out' : undefined
                       }}
                       className={`jersey-card-3d group absolute w-[116px] sm:w-64 md:w-72 h-[196px] sm:h-[350px] md:h-[385px] rounded-2xl sm:rounded-3xl overflow-hidden border ${
