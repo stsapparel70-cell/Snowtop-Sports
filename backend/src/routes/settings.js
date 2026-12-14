@@ -8,11 +8,9 @@ const router = express.Router();
 router.get(
   '/',
   asyncHandler(async (_req, res) => {
+    res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
     const result = await query('SELECT * FROM site_settings WHERE id = 1 LIMIT 1');
-    if (!result.rows.length) {
-      return res.status(404).json({ error: 'Site settings not initialized in database.' });
-    }
-    return res.json(result.rows[0]);
+    return res.json(result.rows[0] || {});
   })
 );
 

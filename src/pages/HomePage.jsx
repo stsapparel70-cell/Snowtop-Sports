@@ -182,6 +182,16 @@ const HeroCarouselSection = memo(function HeroCarouselSection({
                 {/* Subtle Stadium Floor Reflection Ellipse */}
                 <div className="absolute bottom-1 sm:bottom-2 left-1/2 -translate-x-1/2 w-32 sm:w-48 md:w-56 h-4 sm:h-6 rounded-full bg-athletic-red/25 blur-xl pointer-events-none"></div>
 
+                {heroList.length === 0 && (
+                  <div className="flex flex-col items-center justify-center text-center px-4 opacity-50 select-none">
+                    <img
+                      src="/images/snowtop-logo-white.png"
+                      alt="Snowtop Sports"
+                      className="h-12 sm:h-20 w-auto object-contain mb-2"
+                    />
+                  </div>
+                )}
+
                 {heroList.map((item, idx) => {
                   const offset = (idx - safeHeroIdx + totalHero) % totalHero;
                   const isActive = offset === 0;

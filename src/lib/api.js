@@ -42,32 +42,93 @@ export async function apiRequest(path, { method = 'GET', body, auth = false } = 
     body: body !== undefined ? JSON.stringify(body) : undefined
   });
 
-  const payload = await res.json().catch(() => null);
+  const rawText = await res.text().catch(() => '');
+  let payload = null;
+  if (rawText) {
+    try {
+      payload = JSON.parse(rawText);
+    } catch {
+      payload = null;
+    }
+  }
+
   if (!res.ok) {
     const message = payload?.error || payload?.message || `Request failed (${res.status})`;
     const err = new Error(message);
     err.status = res.status;
     throw err;
   }
+
+  if (res.status !== 204 && payload === null) {
+    const err = new Error(`Unexpected empty or non-JSON response from ${path}`);
+    err.status = res.status;
+    throw err;
+  }
+
   return payload;
 }
 
+const asArray = (val) => (Array.isArray(val) ? val : []);
+const asObject = (val) => (val && typeof val === 'object' && !Array.isArray(val) ? val : {});
+
 export async function fetchStorefrontBootstrap() {
-  const [categories, products, storefront] = await Promise.all([
+  const [catRes, prodRes, sfRes] = await Promise.allSettled([
     apiRequest('/api/categories'),
     apiRequest('/api/products'),
     apiRequest('/api/storefront')
   ]);
+
+  const categories = catRes.status === 'fulfilled' ? asArray(catRes.value) : null;
+  const products = prodRes.status === 'fulfilled' ? asArray(prodRes.value) : null;
+  const storefront = sfRes.status === 'fulfilled' ? asObject(sfRes.value) : null;
+
+  // If /api/storefront succeeded with a valid object, use it directly
+  if (storefront && Object.keys(storefront).length > 0) {
+    return {
+      categories: categories ?? [],
+      products: products ?? [],
+      heroCards: asArray(storefront.hero_cards),
+      runwayKits: asArray(storefront.runway_kits),
+      exploreCategories: asArray(storefront.explore_categories),
+      testimonials: asArray(storefront.testimonials),
+      faqs: asArray(storefront.faqs),
+      settings: asObject(storefront.settings),
+      versions: asObject(storefront.versions)
+    };
+  }
+
+  // Fallback per section if batched /api/storefront failed or returned invalid payload
+  const [heroRes, runwayRes, exploreRes, testRes, faqRes, settingsRes] = await Promise.allSettled([
+    apiRequest('/api/storefront/hero-cards'),
+    apiRequest('/api/storefront/runway-kits'),
+    apiRequest('/api/storefront/explore-categories'),
+    apiRequest('/api/storefront/testimonials'),
+    apiRequest('/api/storefront/faqs'),
+    apiRequest('/api/settings')
+  ]);
+
+  const results = [catRes, prodRes, heroRes, runwayRes, exploreRes, testRes, faqRes, settingsRes];
+  const anySucceeded = results.some((r) => r.status === 'fulfilled');
+  if (!anySucceeded) {
+    const firstErr =
+      sfRes.status === 'rejected'
+        ? sfRes.reason
+        : catRes.status === 'rejected'
+          ? catRes.reason
+          : new Error('Unable to load storefront right now.');
+    throw firstErr;
+  }
+
   return {
-    categories,
-    products,
-    heroCards: storefront.hero_cards || [],
-    runwayKits: storefront.runway_kits || [],
-    exploreCategories: storefront.explore_categories || [],
-    testimonials: storefront.testimonials || [],
-    faqs: storefront.faqs || [],
-    settings: storefront.settings || {},
-    versions: storefront.versions || null
+    categories: categories ?? [],
+    products: products ?? [],
+    heroCards: heroRes.status === 'fulfilled' ? asArray(heroRes.value) : [],
+    runwayKits: runwayRes.status === 'fulfilled' ? asArray(runwayRes.value) : [],
+    exploreCategories: exploreRes.status === 'fulfilled' ? asArray(exploreRes.value) : [],
+    testimonials: testRes.status === 'fulfilled' ? asArray(testRes.value) : [],
+    faqs: faqRes.status === 'fulfilled' ? asArray(faqRes.value) : [],
+    settings: settingsRes.status === 'fulfilled' ? asObject(settingsRes.value) : {},
+    versions: null
   };
 }
 

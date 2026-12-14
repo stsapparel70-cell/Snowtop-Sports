@@ -61,12 +61,12 @@ export default function AdminDashboardPage({ onSessionExpired, onOpenStorefront,
 
       setHealth(healthRes);
       setStats(statsRes);
-      setCategories(catsRes);
-      setProducts(prodsRes);
-      setStorefront(sfRes);
-      setOrders(ordersRes);
-      setInquiries(inqRes);
-      setArtworkRequests(artRes);
+      setCategories(Array.isArray(catsRes) ? catsRes : []);
+      setProducts(Array.isArray(prodsRes) ? prodsRes : []);
+      setStorefront(sfRes && typeof sfRes === 'object' ? sfRes : {});
+      setOrders(Array.isArray(ordersRes) ? ordersRes : []);
+      setInquiries(Array.isArray(inqRes) ? inqRes : []);
+      setArtworkRequests(Array.isArray(artRes) ? artRes : []);
     } catch (err) {
       if (err.status === 401) {
         clearAdminSession();
