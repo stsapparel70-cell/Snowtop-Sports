@@ -2,7 +2,7 @@ import { Pool } from 'pg';
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { SCHEMA_SQL } from '../db/schema.js';
+import { SCHEMA_SQL, HERO_SHOWCASE_10PACK } from '../db/schema.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -26,6 +26,40 @@ let schemaReady = false;
 let schemaPromise = null;
 let lastConnectionError = null;
 
+async function applyHeroShowcaseMigration(client) {
+  const migKey = 'hero_showcase_10pack_v1';
+  const existingMig = await client.query(
+    'SELECT 1 FROM schema_migrations WHERE key = $1 LIMIT 1',
+    [migKey]
+  );
+  if (existingMig.rows.length) return;
+
+  await client.query('BEGIN');
+  try {
+    const claim = await client.query(
+      'INSERT INTO schema_migrations (key) VALUES ($1) ON CONFLICT (key) DO NOTHING RETURNING key',
+      [migKey]
+    );
+    if (claim.rows.length) {
+      const maxRes = await client.query('SELECT COALESCE(MAX(sort_order), 0)::int AS max_order FROM hero_cards');
+      let order = Number(maxRes.rows[0]?.max_order || 0);
+      for (const card of HERO_SHOWCASE_10PACK) {
+        order += 1;
+        await client.query(
+          `INSERT INTO hero_cards (name, tag, front_img, back_img, sort_order, is_active)
+           SELECT $1, $2, $3, '', $4, true
+           WHERE NOT EXISTS (SELECT 1 FROM hero_cards WHERE front_img = $3)`,
+          [card.name, card.tag, card.front_img, order]
+        );
+      }
+    }
+    await client.query('COMMIT');
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => {});
+    throw err;
+  }
+}
+
 /**
  * Ensures PostgreSQL schema tables exist cleanly without fallback mock data.
  */
@@ -44,6 +78,7 @@ export async function ensureSchema() {
     const client = await pool.connect();
     try {
       await client.query(SCHEMA_SQL);
+      await applyHeroShowcaseMigration(client);
       schemaReady = true;
       lastConnectionError = null;
     } catch (err) {

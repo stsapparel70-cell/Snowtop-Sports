@@ -217,6 +217,11 @@ CREATE TABLE IF NOT EXISTS admin_users (
   created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS schema_migrations (
+  key VARCHAR(120) PRIMARY KEY,
+  applied_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+);
+
 ALTER TABLE products ADD COLUMN IF NOT EXISTS show_sizes BOOLEAN DEFAULT TRUE;
 ALTER TABLE runway_kits ADD COLUMN IF NOT EXISTS series_label VARCHAR(120) NOT NULL DEFAULT '7V7 ARENA SERIES';
 ALTER TABLE runway_kits ADD COLUMN IF NOT EXISTS fit_profile VARCHAR(120) NOT NULL DEFAULT 'Pro Second-Skin 7v7 Fit';
@@ -246,3 +251,16 @@ CREATE INDEX IF NOT EXISTS idx_products_active ON products(is_active);
 CREATE INDEX IF NOT EXISTS idx_orders_number ON orders(order_number);
 CREATE INDEX IF NOT EXISTS idx_inquiries_status ON inquiries(status);
 `;
+
+export const HERO_SHOWCASE_10PACK = [
+  { name: 'Snowtop #23 Teal Navy Basketball Kit', tag: 'Basketball', front_img: '/images/showcase/snowtop-23-teal-navy-basketball.png' },
+  { name: 'Apex #23 Ice Blue Hooded 7v7 Kit', tag: '7v7 Compression', front_img: '/images/showcase/apex-23-ice-blue-hooded-7v7.png' },
+  { name: 'Snowtop Athletics Cyan Zip Track Kit', tag: 'Track & Field', front_img: '/images/showcase/snowtop-athletics-cyan-track.png' },
+  { name: 'Snowtop Gold Cyan Track & Field Set', tag: 'Track & Field', front_img: '/images/showcase/snowtop-gold-cyan-track-field.png' },
+  { name: 'Phantom #07 Cyan Storm Hooded 7v7 Kit', tag: '7v7 Compression', front_img: '/images/showcase/phantom-07-cyan-hooded-7v7.png' },
+  { name: 'Snowtop #24 Glacier Peak Basketball Kit', tag: 'Basketball', front_img: '/images/showcase/snowtop-24-glacier-basketball.png' },
+  { name: 'Snowtop #24 Arctic Bolt Basketball Kit', tag: 'Basketball', front_img: '/images/showcase/snowtop-24-arctic-basketball.png' },
+  { name: 'Titans #24 Crimson Gold Football Kit', tag: 'American Football', front_img: '/images/showcase/titans-24-crimson-gold-football.png' },
+  { name: 'Snowtop #24 Obsidian Cyan Gold Kit', tag: 'Basketball', front_img: '/images/showcase/snowtop-24-obsidian-cyan-basketball.png' },
+  { name: 'Vanguard #24 Black Gold Football Kit', tag: 'American Football', front_img: '/images/showcase/vanguard-24-black-gold-football.png' }
+];
