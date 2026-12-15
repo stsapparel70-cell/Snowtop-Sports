@@ -1,8 +1,18 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Api } from '../lib/api';
 import { compressImageToDataUrl } from '../lib/imageCompression';
+import SizeChartsGrid from '../components/SizeChartsGrid';
 
-export default function CustomizerPage({ products = [], settings = {}, edition = 'standard' }) {
+function readFileAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+    reader.onerror = () => reject(new Error('Could not read uploaded size chart file.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+export default function CustomizerPage({ settings = {}, edition = 'standard' }) {
   // Active preview side ('front' | 'back') & zoom
   const [previewSide, setPreviewSide] = useState('front');
   const [isZoomed, setIsZoomed] = useState(false);
@@ -16,21 +26,47 @@ export default function CustomizerPage({ products = [], settings = {}, edition =
   const [backFileName, setBackFileName] = useState('');
   const [uploadingBack, setUploadingBack] = useState(false);
 
+  // Custom Size Chart upload (any file type)
+  const [sizeChartData, setSizeChartData] = useState('');
+  const [sizeChartFileName, setSizeChartFileName] = useState('');
+  const [uploadingSizeChart, setUploadingSizeChart] = useState(false);
+
   // Inquiry Form Fields
   const [custName, setCustName] = useState('');
   const [custContact, setCustContact] = useState('');
-  const [custProduct, setCustProduct] = useState(products[0]?.name || 'Custom Team Kit');
+  const [custProduct, setCustProduct] = useState('');
   const [custQty, setCustQty] = useState(20);
   const [custMessage, setCustMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [submittedRequest, setSubmittedRequest] = useState(null);
 
-  useEffect(() => {
-    if (products.length > 0 && (!custProduct || custProduct === 'Custom Team Kit')) {
-      setCustProduct(products[0].name);
+  const handleUploadSizeChart = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setSubmitError('');
+
+    if (file.size > 2.5 * 1024 * 1024) {
+      setSubmitError('Size chart file exceeds 2.5 MB limit. Please upload a smaller file.');
+      e.target.value = '';
+      return;
     }
-  }, [products, custProduct]);
+
+    setUploadingSizeChart(true);
+    try {
+      const isRasterImg = file.type && file.type.startsWith('image/') && !file.type.includes('svg');
+      const dataUrl = isRasterImg
+        ? await compressImageToDataUrl(file, { maxDim: 1400, quality: 0.86 })
+        : await readFileAsDataUrl(file);
+      setSizeChartData(dataUrl);
+      setSizeChartFileName(file.name);
+    } catch (err) {
+      setSubmitError(err.message || 'Could not attach size chart file.');
+    } finally {
+      setUploadingSizeChart(false);
+      e.target.value = '';
+    }
+  };
 
   const handleUploadSide = async (side, e) => {
     const file = e.target.files?.[0];
@@ -81,18 +117,24 @@ export default function CustomizerPage({ products = [], settings = {}, edition =
       setSubmitError('Please upload at least your Front or Back design image (both recommended).');
       return;
     }
+    if (!custProduct.trim()) {
+      setSubmitError('Please write the product name you want customized.');
+      return;
+    }
     setSubmitting(true);
     setSubmitError('');
     try {
       const saved = await Api.submitArtworkQuote({
         customer_name: custName,
         contact_info: custContact,
-        product_name: custProduct,
+        product_name: custProduct.trim(),
         qty: custQty,
         logo_data: frontImage,
         logo_filename: frontFileName,
         back_logo_data: backImage,
         back_logo_filename: backFileName,
+        size_chart_data: sizeChartData,
+        size_chart_filename: sizeChartFileName,
         notes: custMessage
       });
       setSubmittedRequest(saved);
@@ -404,19 +446,15 @@ export default function CustomizerPage({ products = [], settings = {}, edition =
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <label className="flex flex-col gap-1">
-                    <span className="font-label text-label-xs uppercase text-on-surface-variant">Product Style</span>
-                    <select
+                    <span className="font-label text-label-xs uppercase text-on-surface-variant">Product Name *</span>
+                    <input
+                      type="text"
+                      required
                       value={custProduct}
                       onChange={(e) => setCustProduct(e.target.value)}
-                      className="rounded-xl border border-outline px-3.5 py-2.5 text-sm bg-surface-container-low focus:border-athletic-red focus:outline-none cursor-pointer"
-                    >
-                      {products.map((p) => (
-                        <option key={p.id} value={p.name}>
-                          {p.name}
-                        </option>
-                      ))}
-                      <option value="Full Custom Team Kit">Full Custom Team Kit</option>
-                    </select>
+                      placeholder="Write product name here (e.g. Custom 7v7 Kit, Track Singlet...)"
+                      className="rounded-xl border border-outline px-3.5 py-2.5 text-sm bg-surface-container-low focus:border-athletic-red focus:outline-none"
+                    />
                   </label>
 
                   <label className="flex flex-col gap-1">
@@ -433,16 +471,90 @@ export default function CustomizerPage({ products = [], settings = {}, edition =
 
                 <label className="flex flex-col gap-1">
                   <span className="font-label text-label-xs uppercase text-on-surface-variant">
-                    Notes / Sizes / Instructions
+                    Notes / Instructions
                   </span>
                   <textarea
                     rows="3"
                     value={custMessage}
                     onChange={(e) => setCustMessage(e.target.value)}
-                    placeholder="Share fabric preference, size breakdown, tournament deadlines, or design notes..."
+                    placeholder="Share fabric preference, tournament deadlines, or custom design instructions..."
                     className="rounded-xl border border-outline px-3.5 py-2.5 text-sm bg-surface-container-low focus:border-athletic-red focus:outline-none"
                   ></textarea>
                 </label>
+
+                {/* UPLOAD OWN SIZE CHART (ANY FILE TYPE) */}
+                <div className="flex flex-col gap-2 pt-1">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-label text-label-xs uppercase text-on-surface-variant">
+                      Upload Your Own Size Chart (Any File Type)
+                    </span>
+                    <a
+                      href="#our-size-charts"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        document.getElementById('our-size-charts')?.scrollIntoView({ behavior: 'smooth' });
+                      }}
+                      className="inline-flex items-center gap-1 text-xs font-label uppercase text-athletic-red hover:underline"
+                    >
+                      <span className="material-symbols-outlined text-sm">straighten</span>
+                      <span>View Our Size Charts</span>
+                    </a>
+                  </div>
+
+                  {!sizeChartData ? (
+                    <label className="flex items-center gap-3 border-2 border-dashed border-outline rounded-2xl p-4 cursor-pointer bg-surface-container-low hover:border-athletic-red transition-colors">
+                      <span className="w-11 h-11 rounded-xl bg-surface border border-outline flex items-center justify-center text-athletic-red shrink-0">
+                        <span className="material-symbols-outlined text-2xl">upload_file</span>
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <span className="font-label text-xs uppercase text-on-surface block">
+                          {uploadingSizeChart ? 'Attaching Size Chart...' : 'Attach Size Chart or Roster File'}
+                        </span>
+                        <span className="text-[11px] text-on-surface-variant block mt-0.5">
+                          Any file supported (PDF, Excel, CSV, Word, PNG, JPG, SVG, TXT, etc. · Max 2.5 MB)
+                        </span>
+                      </div>
+                      <input
+                        type="file"
+                        disabled={uploadingSizeChart}
+                        onChange={handleUploadSizeChart}
+                        className="sr-only"
+                      />
+                    </label>
+                  ) : (
+                    <div className="rounded-2xl border border-outline bg-surface-container-low p-3 flex items-center gap-3">
+                      {sizeChartData.startsWith('data:image/') ? (
+                        <img
+                          src={sizeChartData}
+                          alt={sizeChartFileName || 'Uploaded size chart'}
+                          className="w-12 h-12 rounded-xl object-contain bg-primary-black border border-outline shrink-0"
+                        />
+                      ) : (
+                        <div className="w-12 h-12 rounded-xl bg-primary-black border border-outline flex items-center justify-center text-athletic-red shrink-0">
+                          <span className="material-symbols-outlined text-2xl">description</span>
+                        </div>
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <span className="font-label text-[10px] uppercase tracking-wider text-primary block">
+                          Attached Size Chart
+                        </span>
+                        <span className="text-xs font-mono text-on-surface truncate block">
+                          {sizeChartFileName || 'size-chart'}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSizeChartData('');
+                          setSizeChartFileName('');
+                        }}
+                        className="shrink-0 text-xs font-label uppercase text-athletic-red hover:underline"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
 
               {submitError && (
@@ -455,7 +567,7 @@ export default function CustomizerPage({ products = [], settings = {}, edition =
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
                 <button
                   type="submit"
-                  disabled={submitting || uploadingFront || uploadingBack}
+                  disabled={submitting || uploadingFront || uploadingBack || uploadingSizeChart}
                   className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-primary text-on-primary font-label text-label-lg uppercase tracking-wider hover:bg-dark-red disabled:opacity-60 transition-all shadow-md"
                 >
                   <span className="material-symbols-outlined text-sm">send</span>
@@ -464,7 +576,7 @@ export default function CustomizerPage({ products = [], settings = {}, edition =
 
                 {waDigits && (
                   <a
-                    href={`https://wa.me/${waDigits}?text=${encodeURIComponent(`Hello ${settings.site_name || 'Snowtop Sports'}! I am submitting custom Front/Back uniform designs (${custProduct}, Qty: ${custQty}).`)}`}
+                    href={`https://wa.me/${waDigits}?text=${encodeURIComponent(`Hello ${settings.site_name || 'Snowtop Sports'}! I am submitting custom Front/Back uniform designs (${custProduct.trim() || 'Custom Uniform'}, Qty: ${custQty}).`)}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="px-6 py-3.5 rounded-full border border-whatsapp-green text-whatsapp-green font-label text-label-md uppercase tracking-wider hover:bg-whatsapp-green hover:text-black transition-all text-center flex items-center justify-center gap-1.5"
@@ -483,7 +595,7 @@ export default function CustomizerPage({ products = [], settings = {}, edition =
                       Inquiry Saved ({submittedRequest.request_number})!
                     </h4>
                     <p className="text-xs">
-                      Your uploaded Front &amp; Back designs and order inquiry have been received for {submittedRequest.customer_name}.
+                      Your uploaded Front &amp; Back designs{submittedRequest.size_chart_filename ? `, size chart (${submittedRequest.size_chart_filename}),` : ''} and order inquiry have been received for {submittedRequest.customer_name}.
                     </p>
                   </div>
                 </div>
@@ -491,6 +603,25 @@ export default function CustomizerPage({ products = [], settings = {}, edition =
             </form>
           </div>
         </div>
+
+        {/* OUR OFFICIAL SIZE CHARTS */}
+        <section id="our-size-charts" className="mt-12 pt-10 border-t border-outline">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+            <div>
+              <p className="font-label text-label-sm uppercase tracking-widest text-athletic-red">
+                MEASUREMENT GUIDE
+              </p>
+              <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg uppercase text-on-surface mt-0.5">
+                OUR OFFICIAL SIZE CHARTS
+              </h2>
+              <p className="text-xs sm:text-sm text-on-surface-variant mt-1">
+                Snowtop Sports body measurements in centimeters (cm). You can follow our charts below or upload your own size chart above.
+              </p>
+            </div>
+          </div>
+
+          <SizeChartsGrid mode="stacked" />
+        </section>
       </div>
     </div>
   );

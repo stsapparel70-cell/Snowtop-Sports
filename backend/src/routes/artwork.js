@@ -27,16 +27,24 @@ router.post(
     const requestNumber = `ART-${Math.floor(1000 + Math.random() * 9000)}`;
     const cleanQty = Number.isFinite(Number(b.qty)) ? Math.max(1, Number(b.qty)) : 20;
     const colorsJson = b.colors_json && typeof b.colors_json === 'object' ? b.colors_json : {};
+    const sizeChartData = String(b.size_chart_data || '').trim();
+    const sizeChartFilename = String(b.size_chart_filename || '').trim();
+
+    if (sizeChartData && (!sizeChartData.startsWith('data:') || sizeChartData.length > 3.8 * 1024 * 1024)) {
+      return res.status(400).json({ error: 'Uploaded size chart file is invalid or exceeds the 2.5 MB limit.' });
+    }
 
     const inserted = await query(
       `INSERT INTO artwork_requests (
         request_number, customer_name, contact_info, product_name, qty,
         team_name, player_number, player_name, colors_json,
-        logo_data, logo_filename, back_logo_data, back_logo_filename, notes, status
+        logo_data, logo_filename, back_logo_data, back_logo_filename,
+        size_chart_data, size_chart_filename, notes, status
       ) VALUES (
         $1, $2, $3, $4, $5,
         $6, $7, $8, $9::jsonb,
-        $10, $11, $12, $13, $14, 'Designer Assigned'
+        $10, $11, $12, $13,
+        $14, $15, $16, 'Designer Assigned'
       ) RETURNING *`,
       [
         requestNumber,
@@ -52,6 +60,8 @@ router.post(
         String(b.logo_filename || '').trim(),
         String(b.back_logo_data || '').trim(),
         String(b.back_logo_filename || '').trim(),
+        sizeChartData,
+        sizeChartFilename,
         String(b.notes || '').trim()
       ]
     );

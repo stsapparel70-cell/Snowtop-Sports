@@ -182,7 +182,7 @@ export default function AdminInquiriesTab({ inquiries = [], artworkRequests = []
 
                 <div className="text-xs text-on-surface-dark-variant space-y-1">
                   <p>
-                    <strong className="text-on-surface-dark">Style:</strong> {art.product_name} · <strong className="text-on-surface-dark">Qty:</strong> {art.qty}
+                    <strong className="text-on-surface-dark">Product Name:</strong> {art.product_name} · <strong className="text-on-surface-dark">Qty:</strong> {art.qty}
                   </p>
                   {(art.team_name || art.player_number || art.player_name) && (
                     <p>
@@ -193,7 +193,7 @@ export default function AdminInquiriesTab({ inquiries = [], artworkRequests = []
                   {art.notes && <p><strong className="text-on-surface-dark">Notes:</strong> {art.notes}</p>}
                 </div>
 
-                {(art.logo_data || art.back_logo_data) && (
+                {(art.logo_data || art.back_logo_data || art.size_chart_data) && (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {art.logo_data && (
                       <div className="flex items-center gap-3 p-2.5 rounded-xl bg-surface-dark border border-outline-dark">
@@ -240,6 +240,37 @@ export default function AdminInquiriesTab({ inquiries = [], artworkRequests = []
                             className="text-[11px] font-label uppercase text-athletic-red hover:underline"
                           >
                             Download Back
+                          </a>
+                        </div>
+                      </div>
+                    )}
+
+                    {art.size_chart_data && (
+                      <div className="sm:col-span-2 flex items-center gap-3 p-2.5 rounded-xl bg-surface-dark border border-outline-dark">
+                        {art.size_chart_data.startsWith('data:image/') ? (
+                          <img
+                            src={art.size_chart_data}
+                            alt={art.size_chart_filename || 'Customer size chart'}
+                            className="w-14 h-14 rounded-lg object-contain bg-primary-black border border-outline-dark shrink-0"
+                          />
+                        ) : (
+                          <div className="w-14 h-14 rounded-lg bg-primary-black border border-outline-dark shrink-0 flex items-center justify-center text-athletic-red">
+                            <span className="material-symbols-outlined text-2xl">description</span>
+                          </div>
+                        )}
+                        <div className="min-w-0 flex-1">
+                          <span className="font-label text-[10px] uppercase tracking-wider text-primary-container block">
+                            Customer Size Chart File
+                          </span>
+                          <p className="text-xs font-mono text-on-surface-dark truncate">
+                            {art.size_chart_filename || 'size-chart'}
+                          </p>
+                          <a
+                            href={art.size_chart_data}
+                            download={art.size_chart_filename || 'size-chart'}
+                            className="text-[11px] font-label uppercase text-athletic-red hover:underline"
+                          >
+                            Download Size Chart
                           </a>
                         </div>
                       </div>

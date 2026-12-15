@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Api } from '../lib/api';
+import SizeChartsGrid from '../components/SizeChartsGrid';
 
 const FABRIC_OPTIONS = [
   { name: '4-Way Compression', spec: '260 GSM · Pro Fit', value: '4-Way Compression (260 GSM)' },
@@ -573,12 +574,12 @@ export default function ProductDetailsPage({
       {/* SIZE CHART MODAL */}
       {showSizeChart && (
         <div className="fixed inset-0 z-50 bg-primary-black/80 flex items-center justify-center p-4 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-surface border border-outline rounded-3xl max-w-2xl w-full p-6 shadow-2xl">
+          <div className="bg-surface border border-outline rounded-3xl max-w-3xl w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-outline pb-4 mb-4">
               <div className="flex items-center gap-2">
                 <span className="material-symbols-outlined text-athletic-red">straighten</span>
                 <h3 className="font-headline text-headline-sm uppercase text-on-surface">
-                  Official Size Chart (Inches)
+                  Snowtop Sports Size Charts (cm)
                 </h3>
               </div>
               <button
@@ -589,28 +590,7 @@ export default function ProductDetailsPage({
                 <span className="material-symbols-outlined text-sm">close</span>
               </button>
             </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs text-left font-mono">
-                <thead className="bg-surface-container-low uppercase font-label">
-                  <tr>
-                    <th className="p-3">Size</th>
-                    <th className="p-3">Chest (in)</th>
-                    <th className="p-3">Body Length (in)</th>
-                    <th className="p-3">Sleeve Length (in)</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-outline">
-                  <tr><td className="p-3 font-bold text-athletic-red">XS</td><td className="p-3">34 - 36</td><td className="p-3">27.5</td><td className="p-3">15.0</td></tr>
-                  <tr><td className="p-3 font-bold text-athletic-red">S</td><td className="p-3">36 - 38</td><td className="p-3">28.5</td><td className="p-3">15.5</td></tr>
-                  <tr><td className="p-3 font-bold text-athletic-red">M</td><td className="p-3">38 - 40</td><td className="p-3">29.5</td><td className="p-3">16.0</td></tr>
-                  <tr><td className="p-3 font-bold text-athletic-red">L</td><td className="p-3">40 - 42</td><td className="p-3">30.5</td><td className="p-3">16.5</td></tr>
-                  <tr><td className="p-3 font-bold text-athletic-red">XL</td><td className="p-3">42 - 44</td><td className="p-3">31.5</td><td className="p-3">17.0</td></tr>
-                  <tr><td className="p-3 font-bold text-athletic-red">2XL</td><td className="p-3">44 - 46</td><td className="p-3">32.5</td><td className="p-3">17.5</td></tr>
-                  <tr><td className="p-3 font-bold text-athletic-red">3XL</td><td className="p-3">46 - 48</td><td className="p-3">33.5</td><td className="p-3">18.0</td></tr>
-                  <tr><td className="p-3 font-bold text-athletic-red">4XL</td><td className="p-3">48 - 50</td><td className="p-3">34.5</td><td className="p-3">18.5</td></tr>
-                </tbody>
-              </table>
-            </div>
+            <SizeChartsGrid mode="tabs" />
             <div className="mt-6 flex justify-end">
               <button
                 type="button"
