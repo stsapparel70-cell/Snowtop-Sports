@@ -1,10 +1,17 @@
 import React, { useState } from 'react';
 import { Api } from '../../lib/api';
+import { formatBreakdownEntries } from '../../lib/sizing';
 
 const ARTWORK_STATUSES = ['Designer Assigned', '3D Proof Sent', 'Approved', 'In Production'];
 
-export default function AdminInquiriesTab({ inquiries = [], artworkRequests = [], onRefresh, showToast }) {
-  const [subTab, setSubTab] = useState('inquiries');
+export default function AdminInquiriesTab({
+  inquiries = [],
+  artworkRequests = [],
+  onRefresh,
+  showToast,
+  initialSubTab = 'inquiries'
+}) {
+  const [subTab, setSubTab] = useState(initialSubTab);
   const [replyTarget, setReplyTarget] = useState(null);
   const [replyNotes, setReplyNotes] = useState('');
 
@@ -180,10 +187,33 @@ export default function AdminInquiriesTab({ inquiries = [], artworkRequests = []
                   </div>
                 </div>
 
-                <div className="text-xs text-on-surface-dark-variant space-y-1">
-                  <p>
-                    <strong className="text-on-surface-dark">Product Name:</strong> {art.product_name} · <strong className="text-on-surface-dark">Qty:</strong> {art.qty}
+                <div className="text-xs text-on-surface-dark-variant space-y-1.5">
+                  <p className="flex flex-wrap items-center gap-1.5">
+                    <span>
+                      <strong className="text-on-surface-dark">Product Name:</strong> {art.product_name}
+                    </span>
+                    {art.order_category && (
+                      <span className="px-2 py-0.5 rounded-full bg-primary/15 border border-athletic-red/30 text-[10px] font-label uppercase text-primary-container">
+                        {art.order_category}
+                      </span>
+                    )}
+                    <span>
+                      · <strong className="text-on-surface-dark">Qty:</strong> {art.qty}
+                    </span>
                   </p>
+                  {formatBreakdownEntries(art.size_breakdown).length > 0 && (
+                    <div className="flex flex-wrap items-center gap-1">
+                      <strong className="text-on-surface-dark mr-1">Sizes:</strong>
+                      {formatBreakdownEntries(art.size_breakdown).map(([sz, count]) => (
+                        <span
+                          key={sz}
+                          className="px-2 py-0.5 rounded bg-surface-dark border border-outline-dark font-mono text-[11px] text-on-surface-dark"
+                        >
+                          {sz} × {count}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                   {(art.team_name || art.player_number || art.player_name) && (
                     <p>
                       <strong className="text-on-surface-dark">Roster Mockup:</strong>{' '}

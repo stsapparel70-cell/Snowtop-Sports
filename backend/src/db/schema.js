@@ -129,7 +129,9 @@ CREATE TABLE IF NOT EXISTS orders (
   product_id INT REFERENCES products(id) ON DELETE SET NULL,
   product_title VARCHAR(255) DEFAULT '',
   fabric VARCHAR(120) DEFAULT '',
-  size_summary VARCHAR(120) DEFAULT '',
+  order_category VARCHAR(40) DEFAULT 'Men',
+  size_summary TEXT DEFAULT '',
+  size_breakdown JSONB DEFAULT '{}',
   delivery_address TEXT DEFAULT '',
   items_count INT DEFAULT 1,
   total NUMERIC(10, 2) DEFAULT 0.00,
@@ -164,7 +166,9 @@ CREATE TABLE IF NOT EXISTS artwork_requests (
   customer_name VARCHAR(255) NOT NULL,
   contact_info VARCHAR(255) NOT NULL,
   product_name VARCHAR(255) DEFAULT '',
+  order_category VARCHAR(40) DEFAULT 'Men',
   qty INT DEFAULT 20,
+  size_breakdown JSONB DEFAULT '{}',
   team_name VARCHAR(255) DEFAULT '',
   player_number VARCHAR(20) DEFAULT '',
   player_name VARCHAR(120) DEFAULT '',
@@ -242,10 +246,15 @@ UPDATE site_settings SET phone = '+923040999605', whatsapp = '+923040999605' WHE
 UPDATE site_settings SET facebook_url = 'https://www.facebook.com/share/1CYNjRzK7C/?mibextid=wwXIfr' WHERE id = 1 AND (facebook_url IS NULL OR facebook_url = '');
 UPDATE site_settings SET instagram_url = 'https://www.instagram.com/snowtop_sports?lqvp=MWs0eXhtbnVzc3I0Yw%3D%3D&utm_source=qr' WHERE id = 1 AND (instagram_url IS NULL OR instagram_url = '');
 UPDATE site_settings SET threads_url = 'https://www.threads.com/@snowtop_sports?igshid=NTc4MTIwNjQ2YQ==' WHERE id = 1 AND (threads_url IS NULL OR threads_url = '');
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS order_category VARCHAR(40) DEFAULT 'Men';
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS size_breakdown JSONB DEFAULT '{}';
+ALTER TABLE orders ALTER COLUMN size_summary TYPE TEXT;
 ALTER TABLE artwork_requests ADD COLUMN IF NOT EXISTS back_logo_data TEXT DEFAULT '';
 ALTER TABLE artwork_requests ADD COLUMN IF NOT EXISTS back_logo_filename VARCHAR(255) DEFAULT '';
 ALTER TABLE artwork_requests ADD COLUMN IF NOT EXISTS size_chart_data TEXT DEFAULT '';
 ALTER TABLE artwork_requests ADD COLUMN IF NOT EXISTS size_chart_filename VARCHAR(255) DEFAULT '';
+ALTER TABLE artwork_requests ADD COLUMN IF NOT EXISTS order_category VARCHAR(40) DEFAULT 'Men';
+ALTER TABLE artwork_requests ADD COLUMN IF NOT EXISTS size_breakdown JSONB DEFAULT '{}';
 ALTER TABLE subcategories ADD COLUMN IF NOT EXISTS sort_order INT DEFAULT 0;
 CREATE INDEX IF NOT EXISTS idx_subcategories_cat ON subcategories(category_id);
 CREATE INDEX IF NOT EXISTS idx_subcategories_sort ON subcategories(category_id, sort_order, id);

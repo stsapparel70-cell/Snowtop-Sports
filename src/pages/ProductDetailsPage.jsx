@@ -1,6 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { Api } from '../lib/api';
+import {
+  cleanDivisionBreakdown,
+  formatBreakdownSummary,
+  sumSizeBreakdown
+} from '../lib/sizing';
 import SizeChartsGrid from '../components/SizeChartsGrid';
+import SizeQuantitySelector from '../components/SizeQuantitySelector';
 
 const FABRIC_OPTIONS = [
   { name: '4-Way Compression', spec: '260 GSM · Pro Fit', value: '4-Way Compression (260 GSM)' },
@@ -37,11 +43,15 @@ export default function ProductDetailsPage({
   const [viewMode, setViewMode] = useState('front');
   const [isZoomed, setIsZoomed] = useState(false);
   const [selectedFabric, setSelectedFabric] = useState(activeProduct?.fabric || FABRIC_OPTIONS[0].value);
-  const [selectedSize, setSelectedSize] = useState(
-    showSizes ? (sizesList.includes('M') ? 'M' : sizesList[0]) : 'Custom / Standard'
-  );
+  const [orderCategory, setOrderCategory] = useState('Men');
+  const [breakdownsByCategory, setBreakdownsByCategory] = useState({
+    Men: {},
+    Women: {},
+    Youth: {}
+  });
   const [orderQty, setOrderQty] = useState(10);
   const [showSizeChart, setShowSizeChart] = useState(false);
+  const [sizeChartTab, setSizeChartTab] = useState('adult');
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
 
@@ -59,12 +69,10 @@ export default function ProductDetailsPage({
     setIsZoomed(false);
     setSubmittedOrder(null);
     setSubmitError('');
+    setOrderCategory('Men');
+    setBreakdownsByCategory({ Men: {}, Women: {}, Youth: {} });
+    setOrderQty(10);
     if (activeProduct?.fabric) setSelectedFabric(activeProduct.fabric);
-    setSelectedSize(
-      activeProduct?.show_sizes !== false && sizesList.length > 0
-        ? (sizesList.includes('M') ? 'M' : sizesList[0])
-        : 'Custom / Standard'
-    );
   }, [activeProduct?.id, activeProduct?.name, activeProduct?.fabric, activeProduct?.show_sizes, sizesKey]);
 
   if (!activeProduct) {
@@ -97,9 +105,33 @@ export default function ProductDetailsPage({
 
   const handleConfirmSubmit = async (e) => {
     e.preventDefault();
-    setSubmitting(true);
     setSubmitError('');
 
+    const activeBreakdown = showSizes
+      ? cleanDivisionBreakdown(orderCategory, breakdownsByCategory[orderCategory])
+      : {};
+    const allocatedTotal = sumSizeBreakdown(activeBreakdown);
+
+    if (showSizes) {
+      if (allocatedTotal === 0) {
+        setSubmitError(
+          `Please enter quantities per size for ${orderCategory} (total ${orderQty} pcs).`
+        );
+        return;
+      }
+      if (allocatedTotal !== orderQty) {
+        setSubmitError(
+          `Assigned ${orderCategory} sizes total (${allocatedTotal} pcs) do not match Order Quantity (${orderQty} pcs). Assign remaining units or click "Sync Total to ${allocatedTotal}".`
+        );
+        return;
+      }
+    }
+
+    const sizeSummary = showSizes
+      ? formatBreakdownSummary(orderCategory, activeBreakdown)
+      : 'Custom / Standard';
+
+    setSubmitting(true);
     try {
       const saved = await Api.createOrder({
         customer_name: contactDetails.fullName,
@@ -110,10 +142,12 @@ export default function ProductDetailsPage({
         product_id: activeProduct.id,
         product_title: activeProduct.name,
         fabric: selectedFabric,
-        size_summary: selectedSize,
+        order_category: showSizes ? orderCategory : '',
+        size_summary: sizeSummary,
+        size_breakdown: activeBreakdown,
         items_count: orderQty,
         total: 0,
-        notes: `${activeProduct.name} · Size ${selectedSize} · ${selectedFabric}`
+        notes: `${activeProduct.name} · ${sizeSummary} · ${selectedFabric}`
       });
 
       const orderSummary = {
@@ -124,7 +158,7 @@ export default function ProductDetailsPage({
         qty: orderQty,
         image: primarySrc,
         fabric: selectedFabric,
-        size: selectedSize,
+        size: sizeSummary,
         ...contactDetails
       };
       setSubmittedOrder(orderSummary);
@@ -377,81 +411,62 @@ export default function ProductDetailsPage({
                   </div>
                 </div>
 
-                {/* Available Sizes */}
-                {showSizes && (
-                  <div>
-                    <div className="flex items-center justify-between mb-2.5">
-                      <span className="font-label text-label-md uppercase text-on-surface">
-                        Available Sizes (Adult &amp; Youth)
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setShowSizeChart(true)}
-                        className="font-label text-label-sm uppercase text-primary hover:underline"
-                      >
-                        View Size Chart
-                      </button>
+                {/* Order Category (Men / Women / Youth), Quantity & Size Breakdown */}
+                {showSizes ? (
+                  <SizeQuantitySelector
+                    orderCategory={orderCategory}
+                    onCategoryChange={setOrderCategory}
+                    quantity={orderQty}
+                    onQuantityChange={setOrderQty}
+                    sizeBreakdown={breakdownsByCategory[orderCategory]}
+                    onSizeBreakdownChange={(next) =>
+                      setBreakdownsByCategory((prev) => ({ ...prev, [orderCategory]: next }))
+                    }
+                    onViewSizeChart={(chartId) => {
+                      setSizeChartTab(chartId);
+                      setShowSizeChart(true);
+                    }}
+                    quantitySubtitle="Minimum order: 10+ units"
+                  />
+                ) : (
+                  <div className="bg-surface-container-low border border-outline rounded-md p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                      <label htmlFor="order-qty" className="block font-label text-label-md uppercase text-on-surface">
+                        Order Quantity
+                      </label>
+                      <p className="font-body text-body-sm text-on-surface-variant">Minimum order: 10+ units</p>
                     </div>
-                    <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
-                      {sizesList.map((sz) => {
-                        const active = selectedSize === sz;
-                        return (
-                          <button
-                            key={sz}
-                            type="button"
-                            onClick={() => setSelectedSize(sz)}
-                            className={`py-2 rounded-DEFAULT font-mono text-label-md transition-colors ${
-                              active
-                                ? 'border-2 border-athletic-red bg-primary text-on-primary'
-                                : 'border border-outline hover:border-athletic-red text-on-surface'
-                            }`}
-                          >
-                            {sz}
-                          </button>
-                        );
-                      })}
+                    <div className="inline-flex items-center rounded-full border border-outline bg-surface overflow-hidden self-start sm:self-auto">
+                      <button
+                        id="qty-dec"
+                        type="button"
+                        onClick={() => setOrderQty((q) => Math.max(1, q - 1))}
+                        aria-label="Decrease quantity"
+                        className="w-11 h-11 inline-flex items-center justify-center text-on-surface hover:bg-surface-container-low transition-colors"
+                      >
+                        <span className="material-symbols-outlined text-title-md" aria-hidden="true">remove</span>
+                      </button>
+                      <input
+                        id="order-qty"
+                        type="number"
+                        min="1"
+                        value={orderQty}
+                        onChange={(e) => setOrderQty(Math.max(1, Number(e.target.value) || 1))}
+                        aria-label="Quantity"
+                        className="w-16 text-center border-0 bg-transparent font-mono text-title-md tabular-nums text-on-surface focus:ring-0"
+                      />
+                      <button
+                        id="qty-inc"
+                        type="button"
+                        onClick={() => setOrderQty((q) => q + 1)}
+                        aria-label="Increase quantity"
+                        className="w-11 h-11 inline-flex items-center justify-center text-on-surface hover:bg-surface-container-low transition-colors"
+                      >
+                        <span className="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+                      </button>
                     </div>
                   </div>
                 )}
-
-                {/* Order Quantity Selector */}
-                <div className="bg-surface-container-low border border-outline rounded-md p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div>
-                    <label htmlFor="order-qty" className="block font-label text-label-md uppercase text-on-surface">
-                      Order Quantity
-                    </label>
-                    <p className="font-body text-body-sm text-on-surface-variant">Minimum order: 10+ units</p>
-                  </div>
-                  <div className="inline-flex items-center rounded-full border border-outline bg-surface overflow-hidden self-start sm:self-auto">
-                    <button
-                      id="qty-dec"
-                      type="button"
-                      onClick={() => setOrderQty((q) => Math.max(1, q - 1))}
-                      aria-label="Decrease quantity"
-                      className="w-11 h-11 inline-flex items-center justify-center text-on-surface hover:bg-surface-container-low transition-colors"
-                    >
-                      <span className="material-symbols-outlined text-title-md" aria-hidden="true">remove</span>
-                    </button>
-                    <input
-                      id="order-qty"
-                      type="number"
-                      min="1"
-                      value={orderQty}
-                      onChange={(e) => setOrderQty(Math.max(1, Number(e.target.value) || 1))}
-                      aria-label="Quantity"
-                      className="w-16 text-center border-0 bg-transparent font-mono text-title-md tabular-nums text-on-surface focus:ring-0"
-                    />
-                    <button
-                      id="qty-inc"
-                      type="button"
-                      onClick={() => setOrderQty((q) => q + 1)}
-                      aria-label="Increase quantity"
-                      className="w-11 h-11 inline-flex items-center justify-center text-on-surface hover:bg-surface-container-low transition-colors"
-                    >
-                      <span className="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
-                    </button>
-                  </div>
-                </div>
 
                 {/* CUSTOMER CONTACT & DELIVERY DETAILS (Before Confirm Order Button) */}
                 <div id="order-contact-details" className="bg-surface-container-low border border-outline rounded-md p-5 flex flex-col gap-4">
@@ -590,7 +605,7 @@ export default function ProductDetailsPage({
                 <span className="material-symbols-outlined text-sm">close</span>
               </button>
             </div>
-            <SizeChartsGrid mode="tabs" />
+            <SizeChartsGrid mode="tabs" initialTab={sizeChartTab} />
             <div className="mt-6 flex justify-end">
               <button
                 type="button"

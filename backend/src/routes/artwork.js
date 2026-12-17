@@ -2,6 +2,7 @@ import express from 'express';
 import { query } from '../config/db.js';
 import { requireAuth } from '../middleware/auth.js';
 import { asyncHandler, parseId } from '../utils/slug.js';
+import { normalizeOrderCategory, parseSizeBreakdown } from '../utils/sizing.js';
 
 const router = express.Router();
 
@@ -25,7 +26,16 @@ router.post(
     }
 
     const requestNumber = `ART-${Math.floor(1000 + Math.random() * 9000)}`;
-    const cleanQty = Number.isFinite(Number(b.qty)) ? Math.max(1, Number(b.qty)) : 20;
+    const cleanQty = Number.isFinite(Number(b.qty)) ? Math.max(1, Math.floor(Number(b.qty))) : 20;
+    const orderCategory = normalizeOrderCategory(b.order_category);
+    const { breakdown: sizeBreakdown, allocatedTotal } = parseSizeBreakdown(b.size_breakdown);
+
+    if (allocatedTotal > 0 && allocatedTotal !== cleanQty) {
+      return res.status(400).json({
+        error: `Size breakdown total (${allocatedTotal}) must match quantity (${cleanQty}).`
+      });
+    }
+
     const colorsJson = b.colors_json && typeof b.colors_json === 'object' ? b.colors_json : {};
     const sizeChartData = String(b.size_chart_data || '').trim();
     const sizeChartFilename = String(b.size_chart_filename || '').trim();
@@ -36,22 +46,24 @@ router.post(
 
     const inserted = await query(
       `INSERT INTO artwork_requests (
-        request_number, customer_name, contact_info, product_name, qty,
-        team_name, player_number, player_name, colors_json,
+        request_number, customer_name, contact_info, product_name, order_category, qty,
+        size_breakdown, team_name, player_number, player_name, colors_json,
         logo_data, logo_filename, back_logo_data, back_logo_filename,
         size_chart_data, size_chart_filename, notes, status
       ) VALUES (
-        $1, $2, $3, $4, $5,
-        $6, $7, $8, $9::jsonb,
-        $10, $11, $12, $13,
-        $14, $15, $16, 'Designer Assigned'
+        $1, $2, $3, $4, $5, $6,
+        $7::jsonb, $8, $9, $10, $11::jsonb,
+        $12, $13, $14, $15,
+        $16, $17, $18, 'Designer Assigned'
       ) RETURNING *`,
       [
         requestNumber,
         customerName,
         contactInfo,
         String(b.product_name || 'Custom Uniform').trim(),
+        orderCategory,
         cleanQty,
+        JSON.stringify(sizeBreakdown),
         String(b.team_name || '').trim(),
         String(b.player_number || '').trim(),
         String(b.player_name || '').trim(),

@@ -1,12 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
 const SIZE_CHARTS = [
   {
     id: 'adult',
-    tabLabel: 'Adult & Unisex',
-    title: 'Adult and Unisex Sizes',
-    subtitle: 'For jerseys, T-shirts, polos, tank tops, hoodies, sweatshirts and jackets. Unisex styles use this chart too.',
-    caption: 'Snowtop Sports adult size chart, body measurements in centimeters',
+    tabLabel: "Men's / Unisex",
+    title: "Men's, Adult & Unisex Sizes",
+    subtitle: "For men's and unisex jerseys, T-shirts, polos, tank tops, hoodies, sweatshirts and jackets.",
+    caption: 'Snowtop Sports men & unisex size chart, body measurements in centimeters',
     columns: ['Size', 'Chest', 'Waist', 'Hips'],
     rows: [
       ['XS', '79-86', '66-74', '81-89'],
@@ -57,7 +57,7 @@ const SIZE_CHARTS = [
 
 function SizeChartTable({ chart }) {
   return (
-    <div className="rounded-2xl border border-outline bg-surface overflow-hidden shadow-sm">
+    <div id={`size-chart-${chart.id}`} className="rounded-2xl border border-outline bg-surface overflow-hidden shadow-sm scroll-mt-24">
       <div className="p-4 sm:p-5 border-b border-outline">
         <h3 className="font-headline text-lg sm:text-xl uppercase text-on-surface tracking-wide">
           {chart.title}
@@ -97,11 +97,17 @@ function SizeChartTable({ chart }) {
 }
 
 /**
- * Displays all official Snowtop Sports size charts (Adult & Unisex, Women's, Youth in cm).
+ * Displays all official Snowtop Sports size charts (Men's/Unisex, Women's, Youth in cm).
  * Supports stacked mode (page section) and tabbed mode (compact modal).
  */
-export default function SizeChartsGrid({ mode = 'stacked' }) {
-  const [activeTab, setActiveTab] = useState('adult');
+export default function SizeChartsGrid({ mode = 'stacked', initialTab = 'adult' }) {
+  const [activeTab, setActiveTab] = useState(initialTab || 'adult');
+
+  useEffect(() => {
+    if (initialTab && SIZE_CHARTS.some((c) => c.id === initialTab)) {
+      setActiveTab(initialTab);
+    }
+  }, [initialTab]);
 
   if (mode === 'tabs') {
     const selected = SIZE_CHARTS.find((c) => c.id === activeTab) || SIZE_CHARTS[0];

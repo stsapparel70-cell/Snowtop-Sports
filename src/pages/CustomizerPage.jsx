@@ -1,7 +1,13 @@
 import React, { useState } from 'react';
 import { Api } from '../lib/api';
 import { compressImageToDataUrl } from '../lib/imageCompression';
+import {
+  cleanDivisionBreakdown,
+  formatBreakdownSummary,
+  sumSizeBreakdown
+} from '../lib/sizing';
 import SizeChartsGrid from '../components/SizeChartsGrid';
+import SizeQuantitySelector from '../components/SizeQuantitySelector';
 
 function readFileAsDataUrl(file) {
   return new Promise((resolve, reject) => {
@@ -35,7 +41,13 @@ export default function CustomizerPage({ settings = {}, edition = 'standard' }) 
   const [custName, setCustName] = useState('');
   const [custContact, setCustContact] = useState('');
   const [custProduct, setCustProduct] = useState('');
+  const [orderCategory, setOrderCategory] = useState('Men');
   const [custQty, setCustQty] = useState(20);
+  const [breakdownsByCategory, setBreakdownsByCategory] = useState({
+    Men: {},
+    Women: {},
+    Youth: {}
+  });
   const [custMessage, setCustMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
@@ -111,6 +123,12 @@ export default function CustomizerPage({ settings = {}, edition = 'standard' }) 
     setIsZoomed(false);
   };
 
+  const activeSizeBreakdown = cleanDivisionBreakdown(
+    orderCategory,
+    breakdownsByCategory[orderCategory]
+  );
+  const activeBreakdownSummary = formatBreakdownSummary(orderCategory, activeSizeBreakdown);
+
   const handleSubmitQuote = async (e) => {
     e.preventDefault();
     if (!frontImage && !backImage) {
@@ -121,6 +139,13 @@ export default function CustomizerPage({ settings = {}, edition = 'standard' }) 
       setSubmitError('Please write the product name you want customized.');
       return;
     }
+    const allocatedTotal = sumSizeBreakdown(activeSizeBreakdown);
+    if (allocatedTotal > 0 && allocatedTotal !== custQty) {
+      setSubmitError(
+        `Assigned ${orderCategory} sizes total (${allocatedTotal} pcs) do not match Total Order Quantity (${custQty} pcs). Adjust the size quantities or click "Sync Total to ${allocatedTotal}".`
+      );
+      return;
+    }
     setSubmitting(true);
     setSubmitError('');
     try {
@@ -128,7 +153,9 @@ export default function CustomizerPage({ settings = {}, edition = 'standard' }) 
         customer_name: custName,
         contact_info: custContact,
         product_name: custProduct.trim(),
+        order_category: orderCategory,
         qty: custQty,
+        size_breakdown: activeSizeBreakdown,
         logo_data: frontImage,
         logo_filename: frontFileName,
         back_logo_data: backImage,
@@ -444,30 +471,38 @@ export default function CustomizerPage({ settings = {}, edition = 'standard' }) 
                   </label>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  <label className="flex flex-col gap-1">
-                    <span className="font-label text-label-xs uppercase text-on-surface-variant">Product Name *</span>
-                    <input
-                      type="text"
-                      required
-                      value={custProduct}
-                      onChange={(e) => setCustProduct(e.target.value)}
-                      placeholder="Write product name here (e.g. Custom 7v7 Kit, Track Singlet...)"
-                      className="rounded-xl border border-outline px-3.5 py-2.5 text-sm bg-surface-container-low focus:border-athletic-red focus:outline-none"
-                    />
-                  </label>
+                <label className="flex flex-col gap-1">
+                  <span className="font-label text-label-xs uppercase text-on-surface-variant">Product Name *</span>
+                  <input
+                    type="text"
+                    required
+                    value={custProduct}
+                    onChange={(e) => setCustProduct(e.target.value)}
+                    placeholder="Write product name here (e.g. Custom 7v7 Kit, Track Singlet...)"
+                    className="rounded-xl border border-outline px-3.5 py-2.5 text-sm bg-surface-container-low focus:border-athletic-red focus:outline-none"
+                  />
+                </label>
 
-                  <label className="flex flex-col gap-1">
-                    <span className="font-label text-label-xs uppercase text-on-surface-variant">Estimated Quantity</span>
-                    <input
-                      type="number"
-                      min="10"
-                      value={custQty}
-                      onChange={(e) => setCustQty(parseInt(e.target.value, 10) || 10)}
-                      className="rounded-xl border border-outline px-3.5 py-2.5 font-mono text-sm bg-surface-container-low focus:border-athletic-red focus:outline-none"
-                    />
-                  </label>
-                </div>
+                <SizeQuantitySelector
+                  orderCategory={orderCategory}
+                  onCategoryChange={setOrderCategory}
+                  quantity={custQty}
+                  onQuantityChange={setCustQty}
+                  sizeBreakdown={breakdownsByCategory[orderCategory]}
+                  onSizeBreakdownChange={(next) =>
+                    setBreakdownsByCategory((prev) => ({ ...prev, [orderCategory]: next }))
+                  }
+                  onViewSizeChart={(chartId) => {
+                    const target = document.getElementById(`size-chart-${chartId}`) || document.getElementById('our-size-charts');
+                    target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }}
+                  quantitySubtitle="Estimated order quantity (Minimum team order: 10+ units)"
+                  breakdownNote={
+                    sizeChartData
+                      ? `Custom size chart attached (${sizeChartFileName || 'file'})`
+                      : 'Enter qty per size above or attach your size chart file below.'
+                  }
+                />
 
                 <label className="flex flex-col gap-1">
                   <span className="font-label text-label-xs uppercase text-on-surface-variant">
@@ -576,7 +611,7 @@ export default function CustomizerPage({ settings = {}, edition = 'standard' }) 
 
                 {waDigits && (
                   <a
-                    href={`https://wa.me/${waDigits}?text=${encodeURIComponent(`Hello ${settings.site_name || 'Snowtop Sports'}! I am submitting custom Front/Back uniform designs (${custProduct.trim() || 'Custom Uniform'}, Qty: ${custQty}).`)}`}
+                    href={`https://wa.me/${waDigits}?text=${encodeURIComponent(`Hello ${settings.site_name || 'Snowtop Sports'}! I am submitting custom Front/Back uniform designs (${custProduct.trim() || 'Custom Uniform'} · ${orderCategory}, Qty: ${custQty}${activeBreakdownSummary ? `, ${activeBreakdownSummary}` : ''}).`)}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="px-6 py-3.5 rounded-full border border-whatsapp-green text-whatsapp-green font-label text-label-md uppercase tracking-wider hover:bg-whatsapp-green hover:text-black transition-all text-center flex items-center justify-center gap-1.5"

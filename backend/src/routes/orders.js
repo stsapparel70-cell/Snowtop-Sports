@@ -2,6 +2,11 @@ import express from 'express';
 import { query } from '../config/db.js';
 import { requireAuth } from '../middleware/auth.js';
 import { asyncHandler, parseId } from '../utils/slug.js';
+import {
+  formatBackendSizeSummary,
+  normalizeOrderCategory,
+  parseSizeBreakdown
+} from '../utils/sizing.js';
 
 const router = express.Router();
 
@@ -48,20 +53,32 @@ router.post(
 
     const orderNumber = String(b.order_number || '').trim() || `ST-${Math.floor(100000 + Math.random() * 900000)}`;
     const productId = parseId(b.product_id);
-    const qty = Number.isFinite(Number(b.items_count ?? b.qty)) ? Math.max(1, Number(b.items_count ?? b.qty)) : 1;
+    const qty = Number.isFinite(Number(b.items_count ?? b.qty)) ? Math.max(1, Math.floor(Number(b.items_count ?? b.qty))) : 1;
     const total = Number.isFinite(Number(b.total)) ? Number(b.total) : 0;
+    const orderCategory = normalizeOrderCategory(b.order_category);
+    const { breakdown: sizeBreakdown, allocatedTotal } = parseSizeBreakdown(b.size_breakdown);
+
+    if (allocatedTotal > 0 && allocatedTotal !== qty) {
+      return res.status(400).json({
+        error: `Size breakdown total (${allocatedTotal}) must match order quantity (${qty}).`
+      });
+    }
+
+    const sizeSummary =
+      String(b.size_summary || b.size || '').trim() ||
+      formatBackendSizeSummary(orderCategory, sizeBreakdown);
 
     const inserted = await query(
       `INSERT INTO orders (
         order_number, customer_name, email, phone, team_name, sport,
-        product_id, product_title, fabric, size_summary, delivery_address,
-        items_count, total, status, tracking_carrier, tracking_number,
+        product_id, product_title, fabric, order_category, size_summary, size_breakdown,
+        delivery_address, items_count, total, status, tracking_carrier, tracking_number,
         tracking_status_text, notes
       ) VALUES (
         $1, $2, $3, $4, $5, $6,
-        $7, $8, $9, $10, $11,
-        $12, $13, 'Order Received', 'FedEx Priority Freight', '',
-        'Order received at Snowtop Sports factory and queued for production.', $14
+        $7, $8, $9, $10, $11, $12::jsonb,
+        $13, $14, $15, 'Order Received', 'FedEx Priority Freight', '',
+        'Order received at Snowtop Sports factory and queued for production.', $16
       ) RETURNING *`,
       [
         orderNumber,
@@ -73,7 +90,9 @@ router.post(
         productId,
         String(b.product_title || b.title || '').trim(),
         String(b.fabric || '').trim(),
-        String(b.size_summary || b.size || '').trim(),
+        orderCategory,
+        sizeSummary,
+        JSON.stringify(sizeBreakdown),
         String(b.delivery_address || b.address || '').trim(),
         qty,
         total,

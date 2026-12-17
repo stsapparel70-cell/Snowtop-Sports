@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Api } from '../../lib/api';
+import { formatBreakdownEntries } from '../../lib/sizing';
 
 const ORDER_STATUSES = [
   'Order Received',
@@ -89,8 +90,33 @@ export default function AdminOrdersTab({ orders = [], onRefresh, showToast }) {
                     {o.delivery_address && <p className="text-[11px] text-on-surface-dark-variant truncate max-w-[220px]">{o.delivery_address}</p>}
                   </td>
                   <td className="p-4 text-xs">
-                    <p className="text-on-surface-dark font-medium">{o.product_title || o.sport}</p>
-                    <p className="text-on-surface-dark-variant">{[o.size_summary, o.fabric].filter(Boolean).join(' · ')}</p>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <p className="text-on-surface-dark font-medium">{o.product_title || o.sport}</p>
+                      {o.order_category && (
+                        <span className="px-2 py-0.5 rounded-full bg-primary/15 border border-athletic-red/30 text-[10px] font-label uppercase text-primary-container">
+                          {o.order_category}
+                        </span>
+                      )}
+                    </div>
+                    {formatBreakdownEntries(o.size_breakdown).length > 0 ? (
+                      <div className="flex flex-wrap gap-1 mt-1.5">
+                        {formatBreakdownEntries(o.size_breakdown).map(([sz, count]) => (
+                          <span
+                            key={sz}
+                            className="px-2 py-0.5 rounded bg-surface-dark border border-outline-dark font-mono text-[11px] text-on-surface-dark"
+                          >
+                            {sz} × {count}
+                          </span>
+                        ))}
+                        {o.fabric && (
+                          <span className="text-on-surface-dark-variant self-center ml-1">· {o.fabric}</span>
+                        )}
+                      </div>
+                    ) : (
+                      <p className="text-on-surface-dark-variant mt-0.5">
+                        {[o.size_summary, o.fabric].filter(Boolean).join(' · ')}
+                      </p>
+                    )}
                   </td>
                   <td className="p-4 font-mono text-xs whitespace-nowrap">
                     <span className="block">{o.items_count} units</span>
