@@ -26,7 +26,7 @@ export default function ProductDetailsPage({
   const sizesList = Array.isArray(activeProduct?.sizes_available)
     ? activeProduct.sizes_available
     : DEFAULT_SIZES;
-  const showSizes = activeProduct?.show_sizes !== false && sizesList.length > 0;
+  const showSizes = activeProduct?.show_sizes !== false;
   const sizesKey = sizesList.join(',');
 
   const primarySrc = activeProduct?.image || '';
@@ -557,8 +557,29 @@ export default function ProductDetailsPage({
         </div>
       </section>
 
+      {/* OFFICIAL SIZE CHARTS SECTION */}
+      <section id="product-size-charts" className="bg-surface-container-low border-t border-outline py-12 scroll-mt-24">
+        <div className="max-w-7xl mx-auto px-4 md:px-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+            <div>
+              <p className="font-label text-label-sm uppercase tracking-widest text-athletic-red">
+                MEASUREMENT GUIDE
+              </p>
+              <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg uppercase text-on-surface mt-0.5">
+                OUR OFFICIAL SIZE CHARTS
+              </h2>
+              <p className="text-xs sm:text-sm text-on-surface-variant mt-1">
+                Snowtop Sports body measurements in centimeters (cm) for Men&apos;s/Unisex, Women&apos;s, and Youth fits.
+              </p>
+            </div>
+          </div>
+
+          <SizeChartsGrid mode="stacked" />
+        </div>
+      </section>
+
       {/* SPECS SECTION */}
-      <section id="specs-section" className="bg-surface-container-low border-t border-outline py-12">
+      <section id="specs-section" className="bg-surface border-t border-outline py-12">
         <div className="max-w-7xl mx-auto px-4 md:px-6">
           <div className="bg-surface border border-outline rounded-md p-6">
             <h2 className="font-headline text-headline-sm uppercase text-on-surface mb-4">

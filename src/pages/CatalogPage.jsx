@@ -440,7 +440,12 @@ export default function CatalogPage({
                     } overflow-hidden flex flex-col justify-between transition-all duration-300 hover:border-athletic-red hover:shadow-xl group`}
                   >
                     <div>
-                      <div className="relative bg-primary-black aspect-[4/5] overflow-hidden">
+                      <button
+                        type="button"
+                        onClick={() => onSelectProduct(p)}
+                        aria-label={`View ${p.name} details and size charts`}
+                        className="relative w-full block bg-primary-black aspect-[4/5] overflow-hidden text-left"
+                      >
                         {p.image && (
                           <img
                             src={p.image}
@@ -453,15 +458,21 @@ export default function CatalogPage({
                             {p.badge}
                           </span>
                         )}
-                      </div>
+                      </button>
 
                       <header className="px-5 pt-4 pb-2">
                         <p className="font-label text-label-xs uppercase tracking-widest text-on-surface-variant truncate">
                           {p.subcategory ? `${p.category} · ${p.subcategory}` : p.category}
                         </p>
-                        <h3 className="font-title text-title-lg text-on-surface mt-1 group-hover:text-athletic-red transition-colors line-clamp-1">
-                          {p.name}
-                        </h3>
+                        <button
+                          type="button"
+                          onClick={() => onSelectProduct(p)}
+                          className="text-left w-full"
+                        >
+                          <h3 className="font-title text-title-lg text-on-surface mt-1 group-hover:text-athletic-red transition-colors line-clamp-1">
+                            {p.name}
+                          </h3>
+                        </button>
                         <p className="text-xs text-on-surface-variant mt-1">
                           {[p.fit, p.fabric].filter(Boolean).join(' • ')}
                         </p>
@@ -475,10 +486,8 @@ export default function CatalogPage({
 
                     <footer className="px-5 pb-5 pt-3 grid grid-cols-2 gap-2">
                       <button
-                        onClick={() => {
-                          onSelectProduct(p);
-                          onNavigate('product-details', { productId: p.id });
-                        }}
+                        type="button"
+                        onClick={() => onSelectProduct(p)}
                         className="py-2.5 px-3 rounded-full border border-outline text-on-surface text-center font-label text-label-sm uppercase hover:border-athletic-red hover:text-athletic-red transition-colors"
                       >
                         Details
