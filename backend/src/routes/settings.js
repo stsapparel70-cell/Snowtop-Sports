@@ -20,19 +20,28 @@ router.put(
   asyncHandler(async (req, res) => {
     const b = req.body || {};
 
-    if (b.email !== undefined && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(b.email).trim())) {
-      return res.status(400).json({ success: false, error: 'A valid official contact email is required.' });
+    if (b.email !== undefined) {
+      const emailStr = String(b.email).trim();
+      if (emailStr && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailStr)) {
+        return res.status(400).json({ success: false, error: 'A valid official contact email is required.' });
+      }
     }
     if (b.phone !== undefined) {
-      const digits = String(b.phone).replace(/[^\d]/g, '');
-      if (digits.length < 7 || digits.length > 18) {
-        return res.status(400).json({ success: false, error: 'Phone must contain 7 to 18 digits.' });
+      const phoneStr = String(b.phone).trim();
+      if (phoneStr) {
+        const digits = phoneStr.replace(/[^\d]/g, '');
+        if (digits.length < 7 || digits.length > 18) {
+          return res.status(400).json({ success: false, error: 'Phone must contain 7 to 18 digits.' });
+        }
       }
     }
     if (b.whatsapp !== undefined) {
-      const digits = String(b.whatsapp).replace(/[^\d]/g, '');
-      if (digits.length < 7 || digits.length > 18) {
-        return res.status(400).json({ success: false, error: 'WhatsApp number must contain 7 to 18 digits.' });
+      const waStr = String(b.whatsapp).trim();
+      if (waStr) {
+        const digits = waStr.replace(/[^\d]/g, '');
+        if (digits.length < 7 || digits.length > 18) {
+          return res.status(400).json({ success: false, error: 'WhatsApp number must contain 7 to 18 digits.' });
+        }
       }
     }
 

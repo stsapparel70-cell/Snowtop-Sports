@@ -68,6 +68,7 @@ app.use('/api/auth/login', loginLimiter);
 app.post('/api/orders', publicWriteLimiter);
 app.post('/api/contact', publicWriteLimiter);
 app.post('/api/artwork', publicWriteLimiter);
+app.post('/api/upload', publicWriteLimiter);
 
 app.use('/api/auth', authRoute);
 app.use('/api/categories', categoriesRoute);

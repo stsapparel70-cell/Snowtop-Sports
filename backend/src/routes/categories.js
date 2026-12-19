@@ -1,6 +1,6 @@
 import express from 'express';
 import { pool, ensureSchema, query } from '../config/db.js';
-import { requireAuth } from '../middleware/auth.js';
+import { requireAuth, verifyPassword } from '../middleware/auth.js';
 import { asyncHandler, parseId, slugify } from '../utils/slug.js';
 
 const router = express.Router();
@@ -128,7 +128,7 @@ router.put(
     const newSlug = cleanName ? slugify(cleanName, 'cat') : null;
     const cleanCaption = caption !== undefined ? String(caption || '').trim() : null;
     const cleanDesc = description !== undefined ? String(description || '').trim() : null;
-    const cleanImage = image !== undefined && String(image || '').trim() ? String(image).trim() : null;
+    const cleanImage = image !== undefined ? String(image || '').trim() : null;
     const cleanOrder = sort_order !== undefined ? Number(sort_order) : null;
     const cleanActive = is_active !== undefined ? Boolean(is_active) : null;
 
@@ -181,6 +181,19 @@ router.delete(
   asyncHandler(async (req, res) => {
     const id = parseId(req.params.id);
     if (!id) return res.status(400).json({ error: 'Invalid category ID.' });
+
+    const password = String(req.body?.password || '').trim();
+    if (!password) {
+      return res.status(400).json({ error: 'Admin password is required to delete a category.' });
+    }
+
+    const adminRes = await query(
+      'SELECT id, password_hash FROM admin_users WHERE id = $1 AND is_active = true LIMIT 1',
+      [req.admin.id]
+    );
+    if (!adminRes.rows.length || !verifyPassword(password, adminRes.rows[0].password_hash)) {
+      return res.status(401).json({ error: 'Incorrect admin password. Category was not deleted.' });
+    }
 
     await ensureSchema();
     const client = await pool.connect();

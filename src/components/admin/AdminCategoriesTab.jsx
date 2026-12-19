@@ -13,6 +13,12 @@ export default function AdminCategoriesTab({ categories = [], onRefresh, showToa
   const [editingSubOrder, setEditingSubOrder] = useState('');
   const [saving, setSaving] = useState(false);
 
+  const [deleteTargetCat, setDeleteTargetCat] = useState(null);
+  const [deletePassword, setDeletePassword] = useState('');
+  const [showDeletePassword, setShowDeletePassword] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
+  const [deletingCat, setDeletingCat] = useState(false);
+
   const openAddCategory = () => {
     setEditingCat(null);
     setCatForm({ name: '', caption: '', description: '', image: '/images/jersey_7v7_front.jpg', sort_order: categories.length + 1 });
@@ -43,7 +49,7 @@ export default function AdminCategoriesTab({ categories = [], onRefresh, showToa
         showToast(`Category "${catForm.name}" created.`);
       }
       setCatModalOpen(false);
-      await onRefresh();
+      await onRefresh('categories');
     } catch (err) {
       showToast(err.message, true);
     } finally {
@@ -51,16 +57,43 @@ export default function AdminCategoriesTab({ categories = [], onRefresh, showToa
     }
   };
 
-  const handleDeleteCategory = async (cat) => {
-    if (!window.confirm(`Delete category "${cat.name}" and its ${cat.subcategories?.length || 0} subcategories + ${cat.product_count || 0} products?`)) {
+  const handleDeleteCategory = (cat) => {
+    setDeleteTargetCat(cat);
+    setDeletePassword('');
+    setShowDeletePassword(false);
+    setDeleteError('');
+  };
+
+  const closeDeleteCategoryModal = () => {
+    if (deletingCat) return;
+    setDeleteTargetCat(null);
+    setDeletePassword('');
+    setShowDeletePassword(false);
+    setDeleteError('');
+  };
+
+  const confirmDeleteCategory = async (e) => {
+    e.preventDefault();
+    if (!deleteTargetCat) return;
+    const pwd = deletePassword.trim();
+    if (!pwd) {
+      setDeleteError('Please enter your admin password to confirm deletion.');
       return;
     }
+    setDeletingCat(true);
+    setDeleteError('');
     try {
-      await Api.deleteCategory(cat.id);
-      showToast(`Deleted "${cat.name}".`);
-      await onRefresh();
+      const res = await Api.deleteCategory(deleteTargetCat.id, pwd);
+      const msg = res?.message || `Deleted "${deleteTargetCat.name}".`;
+      showToast(msg);
+      setDeleteTargetCat(null);
+      setDeletePassword('');
+      setShowDeletePassword(false);
+      await onRefresh('categories');
     } catch (err) {
-      showToast(err.message, true);
+      setDeleteError(err.message || 'Incorrect admin password.');
+    } finally {
+      setDeletingCat(false);
     }
   };
 
@@ -79,7 +112,7 @@ export default function AdminCategoriesTab({ categories = [], onRefresh, showToa
       setNewSubInputs((prev) => ({ ...prev, [catId]: '' }));
       setNewSubOrders((prev) => ({ ...prev, [catId]: '' }));
       showToast(`Added subcategory "${name}" at #${parsedOrder}.`);
-      await onRefresh();
+      await onRefresh('categories');
     } catch (err) {
       showToast(err.message, true);
     }
@@ -98,7 +131,7 @@ export default function AdminCategoriesTab({ categories = [], onRefresh, showToa
       setEditingSubName('');
       setEditingSubOrder('');
       showToast(`Updated subcategory "${name}".`);
-      await onRefresh();
+      await onRefresh('categories');
     } catch (err) {
       showToast(err.message, true);
     }
@@ -109,7 +142,7 @@ export default function AdminCategoriesTab({ categories = [], onRefresh, showToa
     try {
       await Api.deleteSubcategory(sub.id);
       showToast(`Deleted subcategory "${sub.name}".`);
-      await onRefresh();
+      await onRefresh('categories');
     } catch (err) {
       showToast(err.message, true);
     }
@@ -372,7 +405,7 @@ export default function AdminCategoriesTab({ categories = [], onRefresh, showToa
               label="Category Image"
               value={catForm.image}
               onChange={(val) => setCatForm({ ...catForm, image: val })}
-              required
+              required={!editingCat}
             />
 
             <div className="flex justify-end gap-2 pt-2 border-t border-outline-dark">
@@ -389,6 +422,121 @@ export default function AdminCategoriesTab({ categories = [], onRefresh, showToa
                 className="px-6 py-2 rounded-full bg-primary hover:bg-dark-red text-on-primary text-xs font-label uppercase"
               >
                 {saving ? 'Saving...' : 'Save Category'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {deleteTargetCat && (
+        <div
+          className="fixed inset-0 z-50 bg-primary-black/85 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={closeDeleteCategoryModal}
+        >
+          <form
+            onSubmit={confirmDeleteCategory}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-3xl bg-surface-dark-container border border-athletic-red/60 p-6 flex flex-col gap-4 shadow-[0_24px_80px_rgba(0,0,0,0.85)]"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 rounded-2xl bg-athletic-red/15 border border-athletic-red/40 flex items-center justify-center text-athletic-red shrink-0">
+                  <span className="material-symbols-outlined">warning</span>
+                </div>
+                <div>
+                  <p className="font-label text-[10px] uppercase tracking-widest text-athletic-red">
+                    Permanent Action
+                  </p>
+                  <h2 className="font-headline text-headline-sm uppercase text-on-surface-dark leading-tight">
+                    Delete Category
+                  </h2>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={closeDeleteCategoryModal}
+                disabled={deletingCat}
+                className="text-on-surface-dark-variant hover:text-pure-white disabled:opacity-50"
+                aria-label="Close delete dialog"
+              >
+                <span className="material-symbols-outlined">close</span>
+              </button>
+            </div>
+
+            <div className="rounded-2xl bg-athletic-red/10 border border-athletic-red/30 p-4 text-sm text-on-surface-dark space-y-2">
+              <p>
+                You are about to permanently delete{' '}
+                <strong className="text-pure-white">&quot;{deleteTargetCat.name}&quot;</strong>.
+              </p>
+              <ul className="text-xs text-red-200/90 space-y-1 list-disc list-inside">
+                <li>
+                  <strong>{deleteTargetCat.subcategories?.length || 0}</strong> subcategor
+                  {(deleteTargetCat.subcategories?.length || 0) === 1 ? 'y' : 'ies'} will be deleted automatically
+                </li>
+                <li>
+                  <strong>{deleteTargetCat.product_count || 0}</strong> active product
+                  {(deleteTargetCat.product_count || 0) === 1 ? '' : 's'} (and any inactive products) in this category will be permanently deleted
+                </li>
+              </ul>
+              <p className="text-[11px] font-mono text-red-300 pt-1">
+                This action cannot be undone.
+              </p>
+            </div>
+
+            <label className="flex flex-col gap-1.5">
+              <span className="font-label text-label-xs uppercase tracking-wider text-on-surface-dark-variant">
+                Enter Admin Password to Confirm *
+              </span>
+              <div className="relative">
+                <input
+                  type={showDeletePassword ? 'text' : 'password'}
+                  required
+                  autoFocus
+                  autoComplete="current-password"
+                  value={deletePassword}
+                  onChange={(e) => {
+                    setDeletePassword(e.target.value);
+                    if (deleteError) setDeleteError('');
+                  }}
+                  placeholder="Enter your admin password"
+                  className="w-full rounded-xl bg-surface-dark border border-outline-dark pl-4 pr-11 py-2.5 text-sm text-on-surface-dark placeholder:text-on-surface-dark-variant/50 focus:border-athletic-red focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowDeletePassword((v) => !v)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-dark-variant hover:text-athletic-red"
+                  aria-label="Toggle password visibility"
+                >
+                  <span className="material-symbols-outlined text-lg">
+                    {showDeletePassword ? 'visibility_off' : 'visibility'}
+                  </span>
+                </button>
+              </div>
+            </label>
+
+            {deleteError && (
+              <div className="p-3 rounded-xl bg-athletic-red/15 border border-athletic-red/50 text-red-200 text-xs flex items-center gap-2">
+                <span className="material-symbols-outlined text-base text-athletic-red shrink-0">error</span>
+                <span>{deleteError}</span>
+              </div>
+            )}
+
+            <div className="flex justify-end gap-2 pt-2 border-t border-outline-dark">
+              <button
+                type="button"
+                onClick={closeDeleteCategoryModal}
+                disabled={deletingCat}
+                className="px-4 py-2 rounded-full border border-outline-dark hover:border-on-surface-dark text-xs font-label uppercase disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={deletingCat || !deletePassword.trim()}
+                className="px-5 py-2 rounded-full bg-athletic-red hover:bg-dark-red disabled:opacity-50 text-pure-white text-xs font-label uppercase inline-flex items-center gap-1.5 shadow-lg"
+              >
+                <span className="material-symbols-outlined text-sm">delete_forever</span>
+                <span>{deletingCat ? 'Verifying & Deleting...' : 'Delete Category'}</span>
               </button>
             </div>
           </form>

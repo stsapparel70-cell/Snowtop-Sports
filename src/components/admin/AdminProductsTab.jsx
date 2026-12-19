@@ -12,6 +12,7 @@ const EMPTY_PRODUCT = {
   category: '',
   subcategory: '',
   badge: '',
+  price: 0,
   image: '',
   back_image: '',
   sleeve: 'Short Sleeve',
@@ -21,7 +22,9 @@ const EMPTY_PRODUCT = {
   description: '',
   sizes_available: ADULT_SIZES,
   show_sizes: true,
-  show_in_carousel: true
+  show_in_carousel: true,
+  sort_order: 0,
+  is_active: true
 };
 
 export default function AdminProductsTab({ products = [], categories = [], onRefresh, showToast }) {
@@ -66,6 +69,7 @@ export default function AdminProductsTab({ products = [], categories = [], onRef
       category: p.category || '',
       subcategory: p.subcategory || '',
       badge: p.badge || '',
+      price: Number.isFinite(Number(p.price)) ? Number(p.price) : 0,
       image: p.image || '',
       back_image: p.back_image || '',
       sleeve: p.sleeve || 'Short Sleeve',
@@ -75,7 +79,9 @@ export default function AdminProductsTab({ products = [], categories = [], onRef
       description: p.description || '',
       sizes_available: Array.isArray(p.sizes_available) ? p.sizes_available : ADULT_SIZES,
       show_sizes: p.show_sizes !== false,
-      show_in_carousel: p.show_in_carousel !== false
+      show_in_carousel: p.show_in_carousel !== false,
+      sort_order: Number.isFinite(Number(p.sort_order)) ? Number(p.sort_order) : 0,
+      is_active: p.is_active !== false
     });
     setModalOpen(true);
   };
@@ -115,7 +121,7 @@ export default function AdminProductsTab({ products = [], categories = [], onRef
         showToast(`Product "${form.name}" created.`);
       }
       setModalOpen(false);
-      await onRefresh();
+      await onRefresh('products');
     } catch (err) {
       showToast(err.message, true);
     } finally {
@@ -128,7 +134,7 @@ export default function AdminProductsTab({ products = [], categories = [], onRef
     try {
       await Api.deleteProduct(p.id);
       showToast(`Deleted "${p.name}".`);
-      await onRefresh();
+      await onRefresh('products');
     } catch (err) {
       showToast(err.message, true);
     }
@@ -173,67 +179,77 @@ export default function AdminProductsTab({ products = [], categories = [], onRef
 
       {/* Product Table */}
       <div className="rounded-2xl bg-surface-dark-container border border-outline-dark overflow-x-auto">
-        <table className="w-full text-left text-sm">
+        <table className="w-full text-left text-sm table-auto">
           <thead className="border-b border-outline-dark bg-surface-dark text-[11px] font-label uppercase tracking-wider text-on-surface-dark-variant">
             <tr>
-              <th className="p-4">Product</th>
-              <th className="p-4">Category / Subcategory</th>
-              <th className="p-4">Specs</th>
-              <th className="p-4">Sizes</th>
-              <th className="p-4">Home Carousel</th>
-              <th className="p-4 text-right">Actions</th>
+              <th className="p-3">Product</th>
+              <th className="p-3">Category / Sub</th>
+              <th className="p-3">Specs</th>
+              <th className="p-3">Sizes</th>
+              <th className="p-3 whitespace-nowrap">Status</th>
+              <th className="p-3 text-right whitespace-nowrap w-[96px]">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-outline-dark">
             {filtered.map((p) => (
-              <tr key={p.id} className="hover:bg-surface-dark-elevated/40">
-                <td className="p-4">
-                  <div className="flex items-center gap-3">
+              <tr key={p.id} className={`hover:bg-surface-dark-elevated/40 ${p.is_active === false ? 'opacity-60' : ''}`}>
+                <td className="p-3">
+                  <div className="flex items-center gap-2.5 min-w-0">
                     {p.image && (
-                      <img src={p.image} alt={p.name} className="w-12 h-12 rounded-xl object-cover bg-primary-black border border-outline-dark shrink-0" />
+                      <img src={p.image} alt={p.name} className="w-11 h-11 rounded-xl object-cover bg-primary-black border border-outline-dark shrink-0" />
                     )}
-                    <div>
-                      <p className="font-title font-semibold text-on-surface-dark">{p.name}</p>
-                      <p className="font-mono text-xs text-on-surface-dark-variant">{p.sku}</p>
+                    <div className="min-w-0">
+                      <p className="font-title font-semibold text-on-surface-dark truncate max-w-[190px]">{p.name}</p>
+                      <p className="font-mono text-[11px] text-on-surface-dark-variant">
+                        {p.sku}{Number(p.price) > 0 ? ` · $${Number(p.price).toFixed(2)}` : ''}
+                      </p>
                     </div>
                   </div>
                 </td>
-                <td className="p-4">
-                  <span className="font-label text-xs uppercase text-on-surface-dark">{p.category}</span>
+                <td className="p-3">
+                  <span className="font-label text-xs uppercase text-on-surface-dark block">{p.category}</span>
                   {p.subcategory && (
-                    <span className="block text-xs text-primary-container mt-0.5">{p.subcategory}</span>
+                    <span className="block text-xs text-primary-container mt-0.5 truncate max-w-[160px]">{p.subcategory}</span>
                   )}
                 </td>
-                <td className="p-4 text-xs text-on-surface-dark-variant">
-                  {[p.fit, p.fabric, p.sleeve].filter(Boolean).join(' · ')}
+                <td className="p-3 text-xs text-on-surface-dark-variant max-w-[180px]">
+                  <span className="line-clamp-2">{[p.fit, p.fabric, p.sleeve, p.color].filter(Boolean).join(' · ')}</span>
                 </td>
-                <td className="p-4 text-xs">
+                <td className="p-3 text-xs max-w-[140px]">
                   {p.show_sizes === false ? (
-                    <span className="px-2 py-0.5 rounded-full bg-surface-dark border border-outline-dark text-[11px] font-label uppercase text-on-surface-dark-variant">
+                    <span className="px-2 py-0.5 rounded-full bg-surface-dark border border-outline-dark text-[10px] font-label uppercase text-on-surface-dark-variant">
                       Hidden
                     </span>
                   ) : (
-                    <span className="font-mono text-[11px] text-on-surface-dark">
+                    <span className="font-mono text-[11px] text-on-surface-dark line-clamp-2">
                       {(Array.isArray(p.sizes_available) ? p.sizes_available : ADULT_SIZES).join(', ') || 'None'}
                     </span>
                   )}
                 </td>
-                <td className="p-4">
-                  <span
-                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-label uppercase ${
-                      p.show_in_carousel !== false
-                        ? 'bg-green-500/15 text-green-400 border border-green-500/30'
-                        : 'bg-surface-dark border border-outline-dark text-on-surface-dark-variant'
-                    }`}
-                  >
-                    {p.show_in_carousel !== false ? 'Shown' : 'Catalog Only'}
-                  </span>
+                <td className="p-3 whitespace-nowrap">
+                  <div className="flex flex-col items-start gap-1">
+                    {p.is_active === false && (
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-label uppercase bg-athletic-red/15 text-athletic-red border border-athletic-red/40">
+                        Inactive
+                      </span>
+                    )}
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-label uppercase ${
+                        p.show_in_carousel !== false
+                          ? 'bg-green-500/15 text-green-400 border border-green-500/30'
+                          : 'bg-surface-dark border border-outline-dark text-on-surface-dark-variant'
+                      }`}
+                    >
+                      {p.show_in_carousel !== false ? 'Carousel' : 'Catalog'}
+                    </span>
+                  </div>
                 </td>
-                <td className="p-4 text-right">
+                <td className="p-3 text-right whitespace-nowrap">
                   <div className="inline-flex items-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => openEdit(p)}
+                      title="Edit product"
                       className="w-8 h-8 rounded-lg bg-surface-dark border border-outline-dark hover:border-athletic-red flex items-center justify-center"
                     >
                       <span className="material-symbols-outlined text-sm">edit</span>
@@ -241,6 +257,7 @@ export default function AdminProductsTab({ products = [], categories = [], onRef
                     <button
                       type="button"
                       onClick={() => handleDelete(p)}
+                      title="Delete product"
                       className="w-8 h-8 rounded-lg bg-surface-dark border border-outline-dark hover:border-athletic-red hover:text-athletic-red flex items-center justify-center"
                     >
                       <span className="material-symbols-outlined text-sm">delete</span>
@@ -370,6 +387,40 @@ export default function AdminProductsTab({ products = [], categories = [], onRef
               </label>
             </div>
 
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <label className="flex flex-col gap-1">
+                <span className="font-label text-label-xs uppercase text-on-surface-dark-variant">Price (USD)</span>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  value={form.price}
+                  onChange={(e) => setForm({ ...form, price: e.target.value === '' ? '' : Number(e.target.value) })}
+                  className="rounded-xl bg-surface-dark border border-outline-dark px-3 py-2 text-sm font-mono focus:border-athletic-red focus:outline-none"
+                />
+              </label>
+              <label className="flex flex-col gap-1">
+                <span className="font-label text-label-xs uppercase text-on-surface-dark-variant">Colorway</span>
+                <input
+                  type="text"
+                  value={form.color}
+                  onChange={(e) => setForm({ ...form, color: e.target.value })}
+                  placeholder="e.g. Black / Red"
+                  className="rounded-xl bg-surface-dark border border-outline-dark px-3 py-2 text-sm focus:border-athletic-red focus:outline-none"
+                />
+              </label>
+              <label className="flex flex-col gap-1">
+                <span className="font-label text-label-xs uppercase text-on-surface-dark-variant">Sort Order</span>
+                <input
+                  type="number"
+                  min="0"
+                  value={form.sort_order}
+                  onChange={(e) => setForm({ ...form, sort_order: Number(e.target.value) || 0 })}
+                  className="rounded-xl bg-surface-dark border border-outline-dark px-3 py-2 text-sm font-mono focus:border-athletic-red focus:outline-none"
+                />
+              </label>
+            </div>
+
             <ImageField
               label="Front Product Image"
               value={form.image}
@@ -476,15 +527,27 @@ export default function AdminProductsTab({ products = [], categories = [], onRef
               </div>
             </div>
 
-            <label className="inline-flex items-center gap-2 text-sm cursor-pointer">
-              <input
-                type="checkbox"
-                checked={form.show_in_carousel}
-                onChange={(e) => setForm({ ...form, show_in_carousel: e.target.checked })}
-                className="rounded border-outline-dark bg-surface-dark text-athletic-red focus:ring-athletic-red"
-              />
-              <span>Display in Home Page &quot;OUR PRODUCTS&quot; Carousel</span>
-            </label>
+            <div className="flex flex-wrap gap-5">
+              <label className="inline-flex items-center gap-2 text-sm cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={form.show_in_carousel}
+                  onChange={(e) => setForm({ ...form, show_in_carousel: e.target.checked })}
+                  className="rounded border-outline-dark bg-surface-dark text-athletic-red focus:ring-athletic-red"
+                />
+                <span>Display in Home Page &quot;OUR PRODUCTS&quot; Carousel</span>
+              </label>
+
+              <label className="inline-flex items-center gap-2 text-sm cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={form.is_active !== false}
+                  onChange={(e) => setForm({ ...form, is_active: e.target.checked })}
+                  className="rounded border-outline-dark bg-surface-dark text-athletic-red focus:ring-athletic-red"
+                />
+                <span>Active on Storefront</span>
+              </label>
+            </div>
 
             <div className="flex justify-end gap-2 pt-2 border-t border-outline-dark">
               <button

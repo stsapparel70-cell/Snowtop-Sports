@@ -75,8 +75,9 @@ export async function ensureSchema() {
   if (schemaPromise) return schemaPromise;
 
   schemaPromise = (async () => {
-    const client = await pool.connect();
+    let client;
     try {
+      client = await pool.connect();
       await client.query(SCHEMA_SQL);
       await applyHeroShowcaseMigration(client);
       schemaReady = true;
@@ -87,7 +88,7 @@ export async function ensureSchema() {
       schemaPromise = null;
       throw err;
     } finally {
-      client.release();
+      if (client) client.release();
     }
   })();
 

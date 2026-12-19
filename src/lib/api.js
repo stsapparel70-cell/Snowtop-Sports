@@ -228,7 +228,8 @@ export const Api = {
   getAdminCategories: () => apiRequest('/api/categories?include_inactive=1', { auth: true }),
   createCategory: (data) => apiRequest('/api/categories', { method: 'POST', body: data, auth: true }),
   updateCategory: (id, data) => apiRequest(`/api/categories/${id}`, { method: 'PUT', body: data, auth: true }),
-  deleteCategory: (id) => apiRequest(`/api/categories/${id}`, { method: 'DELETE', auth: true }),
+  deleteCategory: (id, password) =>
+    apiRequest(`/api/categories/${id}`, { method: 'DELETE', body: { password }, auth: true }),
   createSubcategory: (categoryId, data) =>
     apiRequest(`/api/categories/${categoryId}/subcategories`, { method: 'POST', body: data, auth: true }),
   updateSubcategory: (subId, data) =>

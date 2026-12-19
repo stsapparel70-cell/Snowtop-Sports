@@ -19,7 +19,7 @@ export default function AdminSettingsTab({ settings = {}, onRefresh, showToast }
     try {
       await Api.updateSettings(form);
       showToast('Site settings updated successfully.');
-      await onRefresh();
+      await onRefresh('settings');
     } catch (err) {
       showToast(err.message, true);
     } finally {
@@ -91,11 +91,41 @@ export default function AdminSettingsTab({ settings = {}, onRefresh, showToast }
             />
           </label>
           <label className="flex flex-col gap-1">
-            <span className="font-label text-label-xs uppercase text-on-surface-dark-variant">Working Hours</span>
+            <span className="font-label text-label-xs uppercase text-on-surface-dark-variant">Working Hours (Weekdays)</span>
             <input
               type="text"
               value={form.working_hours_weekday || ''}
               onChange={(e) => setForm({ ...form, working_hours_weekday: e.target.value })}
+              className="rounded-xl bg-surface-dark border border-outline-dark px-3.5 py-2 text-sm focus:border-athletic-red focus:outline-none"
+            />
+          </label>
+          <label className="flex flex-col gap-1">
+            <span className="font-label text-label-xs uppercase text-on-surface-dark-variant">Working Hours (Weekend)</span>
+            <input
+              type="text"
+              value={form.working_hours_weekend || ''}
+              onChange={(e) => setForm({ ...form, working_hours_weekend: e.target.value })}
+              placeholder="e.g. Sunday: Production Only"
+              className="rounded-xl bg-surface-dark border border-outline-dark px-3.5 py-2 text-sm focus:border-athletic-red focus:outline-none"
+            />
+          </label>
+          <label className="flex flex-col gap-1">
+            <span className="font-label text-label-xs uppercase text-on-surface-dark-variant">Support Hours</span>
+            <input
+              type="text"
+              value={form.support_hours || ''}
+              onChange={(e) => setForm({ ...form, support_hours: e.target.value })}
+              placeholder="e.g. WhatsApp Support: 24/7 Available"
+              className="rounded-xl bg-surface-dark border border-outline-dark px-3.5 py-2 text-sm focus:border-athletic-red focus:outline-none"
+            />
+          </label>
+          <label className="flex flex-col gap-1">
+            <span className="font-label text-label-xs uppercase text-on-surface-dark-variant">Dispatch Info</span>
+            <input
+              type="text"
+              value={form.dispatch_info || ''}
+              onChange={(e) => setForm({ ...form, dispatch_info: e.target.value })}
+              placeholder="e.g. Order Dispatch: Worldwide Daily"
               className="rounded-xl bg-surface-dark border border-outline-dark px-3.5 py-2 text-sm focus:border-athletic-red focus:outline-none"
             />
           </label>

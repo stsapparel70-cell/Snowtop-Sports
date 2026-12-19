@@ -246,14 +246,13 @@ export default function App() {
     loadStorefront();
   }, [loadStorefront]);
 
-  // Same-browser cross-tab instant auto-reload for only the modified section
+  // Same-browser cross-tab instant auto-reload for modified storefront sections, products, categories, or settings
   useEffect(() => {
     return subscribeStorefrontUpdates((section) => {
-      if (section && STOREFRONT_SECTION_KEYS[section]) {
-        refreshSection(section);
-      }
+      if (!section) return;
+      refreshStorefrontScope(section);
     });
-  }, [refreshSection]);
+  }, [refreshStorefrontScope]);
 
   // Live background sync while viewing home: reloads ONLY heroCards or ONLY runwayKits when changed
   useEffect(() => {
