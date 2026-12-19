@@ -5,6 +5,12 @@ import {
   formatBreakdownSummary,
   sumSizeBreakdown
 } from '../lib/sizing';
+import {
+  ORDER_WHATSAPP_LOCAL,
+  buildOrderWhatsAppUrl,
+  openWhatsAppUrl
+} from '../lib/whatsapp';
+import { PhoneIcon } from '../components/SocialContactIcons';
 import SizeChartsGrid from '../components/SizeChartsGrid';
 import SizeQuantitySelector from '../components/SizeQuantitySelector';
 
@@ -155,14 +161,20 @@ export default function ProductDetailsPage({
         refCode: saved.order_number,
         title: activeProduct.name,
         sport: activeProduct.category,
+        subcategory: activeProduct.subcategory,
         qty: orderQty,
         image: primarySrc,
         fabric: selectedFabric,
+        orderCategory: showSizes ? orderCategory : '',
+        sizeBreakdown: activeBreakdown,
         size: sizeSummary,
         ...contactDetails
       };
-      setSubmittedOrder(orderSummary);
+      const whatsappUrl = buildOrderWhatsAppUrl(orderSummary, ORDER_WHATSAPP_LOCAL);
+      const confirmedPayload = { ...orderSummary, whatsappUrl };
+      setSubmittedOrder(confirmedPayload);
       if (onAddToCart) onAddToCart(orderSummary, false);
+      openWhatsAppUrl(whatsappUrl);
     } catch (err) {
       setSubmitError(err.message || 'Could not submit order to server. Please try again.');
     } finally {
@@ -366,6 +378,17 @@ export default function ProductDetailsPage({
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-3 pt-2">
+                  {submittedOrder.whatsappUrl && (
+                    <a
+                      href={submittedOrder.whatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-whatsapp-green text-on-whatsapp font-label text-label-sm uppercase tracking-wider hover:opacity-95 transition-opacity font-bold shadow-sm"
+                    >
+                      <PhoneIcon className="w-4 h-4 shrink-0" />
+                      <span>Send on WhatsApp ({ORDER_WHATSAPP_LOCAL})</span>
+                    </a>
+                  )}
                   <button
                     type="button"
                     onClick={() => setSubmittedOrder(null)}
@@ -548,7 +571,7 @@ export default function ProductDetailsPage({
                     style={{ boxShadow: '0 10px 28px rgba(229,9,20,0.35)' }}
                   >
                     <span className="material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span>
-                    <span>{submitting ? 'Submitting Order...' : 'Confirm Order & Submit'}</span>
+                    <span>{submitting ? 'Confirming Order...' : 'Confirm Order & Send on WhatsApp'}</span>
                   </button>
                 </div>
               </>

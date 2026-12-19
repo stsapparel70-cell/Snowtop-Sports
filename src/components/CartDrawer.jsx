@@ -1,17 +1,17 @@
 import React from 'react';
+import { ORDER_WHATSAPP_LOCAL, buildCartWhatsAppUrl } from '../lib/whatsapp';
 
 export default function CartDrawer({
   isOpen,
   onClose,
   onNavigateToCheckout,
   cartItems = [],
-  onRemoveItem,
-  settings = {}
+  onRemoveItem
 }) {
   if (!isOpen) return null;
 
   const totalUnits = cartItems.reduce((acc, item) => acc + (Number(item.qty) || 0), 0);
-  const waDigits = String(settings.whatsapp || settings.phone || '').replace(/[^\d]/g, '');
+  const cartWhatsappUrl = buildCartWhatsAppUrl(cartItems, ORDER_WHATSAPP_LOCAL);
 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden bg-primary-black/80 backdrop-blur-sm flex justify-end animate-fadeIn">
@@ -114,17 +114,15 @@ export default function CartDrawer({
           >
             Submit for Free 3D Proof &amp; Quote
           </button>
-          {waDigits && (
-            <a
-              href={`https://wa.me/${waDigits}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full py-2.5 rounded-full border border-whatsapp-green text-whatsapp-green font-label text-label-md uppercase tracking-wider hover:bg-whatsapp-green hover:text-black transition-all text-center flex items-center justify-center gap-2"
-            >
-              <span className="material-symbols-outlined text-sm">chat</span>
-              Fast Order via WhatsApp
-            </a>
-          )}
+          <a
+            href={cartWhatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full py-2.5 rounded-full border border-whatsapp-green text-whatsapp-green font-label text-label-md uppercase tracking-wider hover:bg-whatsapp-green hover:text-black transition-all text-center flex items-center justify-center gap-2"
+          >
+            <span className="material-symbols-outlined text-sm">chat</span>
+            Fast Order via WhatsApp
+          </a>
         </div>
       </div>
     </div>
