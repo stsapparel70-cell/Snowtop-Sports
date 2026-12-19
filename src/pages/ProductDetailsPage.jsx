@@ -2,6 +2,15 @@ import React, { useState, useEffect } from 'react';
 import { Api } from '../lib/api';
 import { buildMultiDivisionPayload } from '../lib/sizing';
 import {
+  applyPersonNameInput,
+  applyPhoneInput,
+  blockNonIntegerKeys,
+  validateAddress,
+  validateEmail,
+  validatePersonName,
+  validatePhone
+} from '../lib/validation';
+import {
   ORDER_WHATSAPP_LOCAL,
   buildOrderWhatsAppUrl,
   openWhatsAppUrl
@@ -61,6 +70,7 @@ export default function ProductDetailsPage({
   const [sizeChartTab, setSizeChartTab] = useState('adult');
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
 
   const [contactDetails, setContactDetails] = useState({
     fullName: '',
@@ -70,12 +80,23 @@ export default function ProductDetailsPage({
   });
   const [submittedOrder, setSubmittedOrder] = useState(null);
 
+  const setFieldError = (field, message) => {
+    setFieldErrors((prev) => {
+      if (!message && !prev[field]) return prev;
+      const next = { ...prev };
+      if (message) next[field] = message;
+      else delete next[field];
+      return next;
+    });
+  };
+
   useEffect(() => {
     setThumbIdx(0);
     setViewMode('front');
     setIsZoomed(false);
     setSubmittedOrder(null);
     setSubmitError('');
+    setFieldErrors({});
     setOrderCategory('Men');
     setQuantitiesByCategory({ Men: 0, Women: 0, Youth: 0 });
     setBreakdownsByCategory({ Men: {}, Women: {}, Youth: {} });
@@ -140,9 +161,34 @@ export default function ProductDetailsPage({
         );
         return;
       }
+    } else if (!Number.isFinite(Number(orderQty)) || Number(orderQty) < 1 || Number(orderQty) > 100000) {
+      setSubmitError('Order quantity must be between 1 and 100,000.');
+      return;
     }
 
-    const finalQty = showSizes ? sizingPayload.totalQty : orderQty;
+    const contactErrs = {
+      fullName: validatePersonName(contactDetails.fullName, 'Full name'),
+      phone: validatePhone(contactDetails.phone, { required: true, label: 'Phone number' }),
+      email: validateEmail(contactDetails.email, { required: true, label: 'Email address' }),
+      address: validateAddress(contactDetails.address)
+    };
+    const nextFieldErrors = {};
+    for (const [k, v] of Object.entries(contactErrs)) {
+      if (v) nextFieldErrors[k] = v;
+    }
+    setFieldErrors(nextFieldErrors);
+    if (Object.keys(nextFieldErrors).length > 0) {
+      setSubmitError(Object.values(nextFieldErrors)[0]);
+      return;
+    }
+
+    const trimmedContact = {
+      fullName: contactDetails.fullName.trim(),
+      phone: contactDetails.phone.trim(),
+      email: contactDetails.email.trim(),
+      address: contactDetails.address.trim()
+    };
+    const finalQty = showSizes ? sizingPayload.totalQty : Math.floor(Number(orderQty));
     const finalOrderCategory = showSizes ? sizingPayload.orderCategory : '';
     const finalBreakdown = showSizes ? sizingPayload.sizeBreakdown : {};
     const sizeSummary = showSizes ? sizingPayload.sizeSummary : 'Custom / Standard';
@@ -150,10 +196,10 @@ export default function ProductDetailsPage({
     setSubmitting(true);
     try {
       const saved = await Api.createOrder({
-        customer_name: contactDetails.fullName,
-        email: contactDetails.email,
-        phone: contactDetails.phone,
-        delivery_address: contactDetails.address,
+        customer_name: trimmedContact.fullName,
+        email: trimmedContact.email,
+        phone: trimmedContact.phone,
+        delivery_address: trimmedContact.address,
         sport: activeProduct.category,
         product_id: activeProduct.id,
         product_title: activeProduct.name,
@@ -178,11 +224,12 @@ export default function ProductDetailsPage({
         orderCategory: finalOrderCategory,
         sizeBreakdown: finalBreakdown,
         size: sizeSummary,
-        ...contactDetails
+        ...trimmedContact
       };
       const whatsappUrl = buildOrderWhatsAppUrl(orderSummary, ORDER_WHATSAPP_LOCAL);
       const confirmedPayload = { ...orderSummary, whatsappUrl };
       setSubmittedOrder(confirmedPayload);
+      setFieldErrors({});
       if (onAddToCart) onAddToCart(orderSummary, false);
       openWhatsAppUrl(whatsappUrl);
     } catch (err) {
@@ -342,7 +389,7 @@ export default function ProductDetailsPage({
           </div>
 
           {/* RIGHT: PRODUCT SPECS, OPTIONS, CONTACT DETAILS & SUBMIT ORDER */}
-          <form onSubmit={handleConfirmSubmit} className="lg:col-span-6 flex flex-col gap-6">
+          <form noValidate onSubmit={handleConfirmSubmit} className="lg:col-span-6 flex flex-col gap-6">
             <header className="border-b border-outline pb-5">
               <p className="font-label text-label-md uppercase tracking-widest text-primary mb-1">
                 {activeProduct.category || '7v7 Football · 7v7 Jerseys'}
@@ -484,8 +531,11 @@ export default function ProductDetailsPage({
                       <input
                         id="order-qty"
                         type="number"
+                        inputMode="numeric"
                         min="1"
+                        max="100000"
                         value={orderQty}
+                        onKeyDown={blockNonIntegerKeys}
                         onChange={(e) => setOrderQty(Math.max(1, Number(e.target.value) || 1))}
                         aria-label="Quantity"
                         className="w-16 text-center border-0 bg-transparent font-mono text-title-md tabular-nums text-on-surface focus:ring-0"
@@ -519,11 +569,26 @@ export default function ProductDetailsPage({
                         id="contact-full-name"
                         type="text"
                         required
+                        maxLength={80}
                         value={contactDetails.fullName}
-                        onChange={(e) => setContactDetails({ ...contactDetails, fullName: e.target.value })}
-                        placeholder="e.g. Marcus Vance"
-                        className="rounded-DEFAULT border border-outline bg-surface px-3.5 py-2.5 text-body-md text-on-surface focus:border-athletic-red focus:outline-none"
+                        onChange={(e) => {
+                          let blockedMsg = '';
+                          const clean = applyPersonNameInput(e.target.value, (msg) => {
+                            blockedMsg = msg;
+                          });
+                          setContactDetails({ ...contactDetails, fullName: clean });
+                          setFieldError('fullName', blockedMsg);
+                        }}
+                        onBlur={(e) => setFieldError('fullName', validatePersonName(e.target.value, 'Full name'))}
+                        placeholder="e.g. Marcus Vance (letters only)"
+                        aria-invalid={Boolean(fieldErrors.fullName)}
+                        className={`rounded-DEFAULT border bg-surface px-3.5 py-2.5 text-body-md text-on-surface focus:outline-none ${
+                          fieldErrors.fullName ? 'border-athletic-red' : 'border-outline focus:border-athletic-red'
+                        }`}
                       />
+                      {fieldErrors.fullName && (
+                        <span className="text-xs text-error font-medium">{fieldErrors.fullName}</span>
+                      )}
                     </label>
 
                     <label className="flex flex-col gap-1.5">
@@ -531,12 +596,28 @@ export default function ProductDetailsPage({
                       <input
                         id="contact-phone"
                         type="tel"
+                        inputMode="tel"
                         required
+                        maxLength={24}
                         value={contactDetails.phone}
-                        onChange={(e) => setContactDetails({ ...contactDetails, phone: e.target.value })}
-                        placeholder="+1 (555) 234-5678"
-                        className="rounded-DEFAULT border border-outline bg-surface px-3.5 py-2.5 text-body-md text-on-surface focus:border-athletic-red focus:outline-none"
+                        onChange={(e) => {
+                          let blockedMsg = '';
+                          const clean = applyPhoneInput(e.target.value, (msg) => {
+                            blockedMsg = msg;
+                          });
+                          setContactDetails({ ...contactDetails, phone: clean });
+                          setFieldError('phone', blockedMsg);
+                        }}
+                        onBlur={(e) => setFieldError('phone', validatePhone(e.target.value, { required: true, label: 'Phone number' }))}
+                        placeholder="+92 312 0678956"
+                        aria-invalid={Boolean(fieldErrors.phone)}
+                        className={`rounded-DEFAULT border bg-surface px-3.5 py-2.5 text-body-md text-on-surface focus:outline-none ${
+                          fieldErrors.phone ? 'border-athletic-red' : 'border-outline focus:border-athletic-red'
+                        }`}
                       />
+                      {fieldErrors.phone && (
+                        <span className="text-xs text-error font-medium">{fieldErrors.phone}</span>
+                      )}
                     </label>
                   </div>
 
@@ -546,24 +627,51 @@ export default function ProductDetailsPage({
                       id="contact-email"
                       type="email"
                       required
+                      maxLength={254}
                       value={contactDetails.email}
-                      onChange={(e) => setContactDetails({ ...contactDetails, email: e.target.value })}
+                      onChange={(e) => {
+                        setContactDetails({ ...contactDetails, email: e.target.value });
+                        if (fieldErrors.email) setFieldError('email', '');
+                      }}
+                      onBlur={(e) => setFieldError('email', validateEmail(e.target.value))}
                       placeholder="coach@teamclub.com"
-                      className="rounded-DEFAULT border border-outline bg-surface px-3.5 py-2.5 text-body-md text-on-surface focus:border-athletic-red focus:outline-none"
+                      aria-invalid={Boolean(fieldErrors.email)}
+                      className={`rounded-DEFAULT border bg-surface px-3.5 py-2.5 text-body-md text-on-surface focus:outline-none ${
+                        fieldErrors.email ? 'border-athletic-red' : 'border-outline focus:border-athletic-red'
+                      }`}
                     />
+                    {fieldErrors.email && (
+                      <span className="text-xs text-error font-medium">{fieldErrors.email}</span>
+                    )}
                   </label>
 
                   <label className="flex flex-col gap-1.5">
-                    <span className="font-label text-label-sm uppercase text-on-surface">Delivery Address *</span>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-label text-label-sm uppercase text-on-surface">Delivery Address *</span>
+                      <span className="text-[11px] font-mono text-on-surface-variant">
+                        {contactDetails.address.trim().length} / 500
+                      </span>
+                    </div>
                     <textarea
                       id="contact-address"
                       rows={2}
                       required
+                      maxLength={500}
                       value={contactDetails.address}
-                      onChange={(e) => setContactDetails({ ...contactDetails, address: e.target.value })}
+                      onChange={(e) => {
+                        setContactDetails({ ...contactDetails, address: e.target.value });
+                        if (fieldErrors.address) setFieldError('address', '');
+                      }}
+                      onBlur={(e) => setFieldError('address', validateAddress(e.target.value))}
                       placeholder="Street address, city, state / zip code, country"
-                      className="rounded-DEFAULT border border-outline bg-surface px-3.5 py-2.5 text-body-md text-on-surface focus:border-athletic-red focus:outline-none"
+                      aria-invalid={Boolean(fieldErrors.address)}
+                      className={`rounded-DEFAULT border bg-surface px-3.5 py-2.5 text-body-md text-on-surface focus:outline-none ${
+                        fieldErrors.address ? 'border-athletic-red' : 'border-outline focus:border-athletic-red'
+                      }`}
                     />
+                    {fieldErrors.address && (
+                      <span className="text-xs text-error font-medium">{fieldErrors.address}</span>
+                    )}
                   </label>
                 </div>
 

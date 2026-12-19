@@ -2,6 +2,12 @@ import express from 'express';
 import { query } from '../config/db.js';
 import { requireAuth } from '../middleware/auth.js';
 import { asyncHandler, parseId } from '../utils/slug.js';
+import {
+  validateEmail,
+  validateMessage,
+  validatePersonName,
+  validatePhone
+} from '../utils/validation.js';
 
 const router = express.Router();
 
@@ -18,11 +24,17 @@ router.post(
   '/',
   asyncHandler(async (req, res) => {
     const { type, name, email, phone, sport, qty, subject, message } = req.body || {};
-    if (!name || !String(name).trim() || !email || !String(email).trim()) {
-      return res.status(400).json({ error: 'Name and email are required.' });
+    const firstError =
+      validatePersonName(name, 'Full name') ||
+      validateEmail(email) ||
+      validatePhone(phone, { required: false, label: 'Phone / WhatsApp' }) ||
+      validateMessage(message, { required: true, minLength: 10, maxLength: 2000, label: 'Message' });
+
+    if (firstError) {
+      return res.status(400).json({ error: firstError });
     }
 
-    const cleanQty = Number.isFinite(Number(qty)) ? Math.max(1, Number(qty)) : 10;
+    const cleanQty = Number.isFinite(Number(qty)) ? Math.min(100000, Math.max(1, Math.floor(Number(qty)))) : 10;
     const inserted = await query(
       `INSERT INTO inquiries (type, name, email, phone, sport, qty, subject, message, status)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'new')

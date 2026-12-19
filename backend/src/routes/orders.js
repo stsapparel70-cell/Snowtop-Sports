@@ -7,6 +7,12 @@ import {
   normalizeOrderCategory,
   parseSizeBreakdown
 } from '../utils/sizing.js';
+import {
+  validateAddress,
+  validateEmail,
+  validatePersonName,
+  validatePhone
+} from '../utils/validation.js';
 
 const router = express.Router();
 
@@ -47,8 +53,17 @@ router.post(
     const b = req.body || {};
     const customerName = String(b.customer_name || b.fullName || b.name || '').trim();
     const email = String(b.email || '').trim();
-    if (!customerName || !email) {
-      return res.status(400).json({ error: 'Customer name and email are required.' });
+    const phone = String(b.phone || '').trim();
+    const deliveryAddress = String(b.delivery_address || b.address || '').trim();
+
+    const firstError =
+      validatePersonName(customerName, 'Full name') ||
+      validateEmail(email) ||
+      validatePhone(phone, { required: true, label: 'Phone number' }) ||
+      validateAddress(deliveryAddress);
+
+    if (firstError) {
+      return res.status(400).json({ error: firstError });
     }
 
     const orderNumber = String(b.order_number || '').trim() || `ST-${Math.floor(100000 + Math.random() * 900000)}`;

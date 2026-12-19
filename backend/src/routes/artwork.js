@@ -3,6 +3,13 @@ import { query } from '../config/db.js';
 import { requireAuth } from '../middleware/auth.js';
 import { asyncHandler, parseId } from '../utils/slug.js';
 import { normalizeOrderCategory, parseSizeBreakdown } from '../utils/sizing.js';
+import {
+  validateEmailOrPhone,
+  validateMessage,
+  validatePersonName,
+  validateProductName,
+  validateTeamName
+} from '../utils/validation.js';
 
 const router = express.Router();
 
@@ -21,8 +28,19 @@ router.post(
     const b = req.body || {};
     const customerName = String(b.customer_name || '').trim();
     const contactInfo = String(b.contact_info || '').trim();
-    if (!customerName || !contactInfo) {
-      return res.status(400).json({ error: 'Name and contact email/WhatsApp are required.' });
+    const productName = String(b.product_name || '').trim();
+    const teamName = String(b.team_name || '').trim();
+    const notes = String(b.notes || '').trim();
+
+    const firstError =
+      validatePersonName(customerName, 'Full name') ||
+      validateEmailOrPhone(contactInfo, 'Email or WhatsApp') ||
+      validateProductName(productName || 'Custom Uniform') ||
+      validateTeamName(teamName) ||
+      validateMessage(notes, { required: false, maxLength: 2000, label: 'Notes' });
+
+    if (firstError) {
+      return res.status(400).json({ error: firstError });
     }
 
     const requestNumber = `ART-${Math.floor(1000 + Math.random() * 9000)}`;

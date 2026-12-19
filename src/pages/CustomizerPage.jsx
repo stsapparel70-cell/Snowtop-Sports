@@ -2,6 +2,14 @@ import React, { useState } from 'react';
 import { Api } from '../lib/api';
 import { compressImageToDataUrl } from '../lib/imageCompression';
 import { buildMultiDivisionPayload } from '../lib/sizing';
+import {
+  applyPersonNameInput,
+  validateEmailOrPhone,
+  validateMessage,
+  validatePersonName,
+  validateProductName,
+  validateTeamName
+} from '../lib/validation';
 import SizeChartsGrid from '../components/SizeChartsGrid';
 import SizeQuantitySelector from '../components/SizeQuantitySelector';
 
@@ -35,6 +43,7 @@ export default function CustomizerPage({ settings = {}, edition = 'standard' }) 
 
   // Inquiry Form Fields
   const [custName, setCustName] = useState('');
+  const [teamName, setTeamName] = useState('');
   const [custContact, setCustContact] = useState('');
   const [custProduct, setCustProduct] = useState('');
   const [orderCategory, setOrderCategory] = useState('Men');
@@ -49,9 +58,20 @@ export default function CustomizerPage({ settings = {}, edition = 'standard' }) 
     Youth: {}
   });
   const [custMessage, setCustMessage] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [submittedRequest, setSubmittedRequest] = useState(null);
+
+  const setFieldError = (field, message) => {
+    setFieldErrors((prev) => {
+      if (!message && !prev[field]) return prev;
+      const next = { ...prev };
+      if (message) next[field] = message;
+      else delete next[field];
+      return next;
+    });
+  };
 
   const handleUploadSizeChart = async (e) => {
     const file = e.target.files?.[0];
@@ -127,14 +147,30 @@ export default function CustomizerPage({ settings = {}, edition = 'standard' }) 
 
   const handleSubmitQuote = async (e) => {
     e.preventDefault();
+    setSubmitError('');
+
     if (!frontImage && !backImage) {
       setSubmitError('Please upload at least your Front or Back design image (both recommended).');
       return;
     }
-    if (!custProduct.trim()) {
-      setSubmitError('Please write the product name you want customized.');
+
+    const errs = {
+      custName: validatePersonName(custName, 'Full name'),
+      custContact: validateEmailOrPhone(custContact, 'Email or WhatsApp'),
+      custProduct: validateProductName(custProduct),
+      teamName: validateTeamName(teamName),
+      custMessage: validateMessage(custMessage, { required: false, maxLength: 2000, label: 'Notes' })
+    };
+    const nextFieldErrors = {};
+    for (const [k, v] of Object.entries(errs)) {
+      if (v) nextFieldErrors[k] = v;
+    }
+    setFieldErrors(nextFieldErrors);
+    if (Object.keys(nextFieldErrors).length > 0) {
+      setSubmitError(Object.values(nextFieldErrors)[0]);
       return;
     }
+
     if (sizingPayload.totalQty <= 0) {
       setSubmitError('Please enter a quantity (greater than 0) for Men, Women, or Youth.');
       return;
@@ -148,12 +184,12 @@ export default function CustomizerPage({ settings = {}, edition = 'standard' }) 
       return;
     }
     setSubmitting(true);
-    setSubmitError('');
     try {
       const saved = await Api.submitArtworkQuote({
-        customer_name: custName,
-        contact_info: custContact,
+        customer_name: custName.trim(),
+        contact_info: custContact.trim(),
         product_name: custProduct.trim(),
+        team_name: teamName.trim(),
         order_category: sizingPayload.orderCategory || orderCategory,
         qty: sizingPayload.totalQty,
         size_breakdown: sizingPayload.sizeBreakdown,
@@ -163,9 +199,10 @@ export default function CustomizerPage({ settings = {}, edition = 'standard' }) 
         back_logo_filename: backFileName,
         size_chart_data: sizeChartData,
         size_chart_filename: sizeChartFileName,
-        notes: custMessage
+        notes: custMessage.trim()
       });
       setSubmittedRequest(saved);
+      setFieldErrors({});
     } catch (err) {
       setSubmitError(err.message || 'Could not save custom inquiry.');
     } finally {
@@ -340,6 +377,7 @@ export default function CustomizerPage({ settings = {}, edition = 'standard' }) 
             </div>
 
             <form
+              noValidate
               onSubmit={handleSubmitQuote}
               className={`bg-surface border border-outline ${
                 edition === 'rounded-red' ? 'rounded-3xl' : 'rounded-2xl'
@@ -445,16 +483,31 @@ export default function CustomizerPage({ settings = {}, edition = 'standard' }) 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <label className="flex flex-col gap-1">
                     <span className="font-label text-label-xs uppercase text-on-surface-variant">
-                      Your Name / Team Name *
+                      Your Full Name *
                     </span>
                     <input
                       type="text"
                       required
+                      maxLength={80}
                       value={custName}
-                      onChange={(e) => setCustName(e.target.value)}
-                      placeholder="e.g. Coach Marcus · Metro 7v7"
-                      className="rounded-xl border border-outline px-3.5 py-2.5 text-sm bg-surface-container-low focus:border-athletic-red focus:outline-none"
+                      onChange={(e) => {
+                        let blockedMsg = '';
+                        const clean = applyPersonNameInput(e.target.value, (msg) => {
+                          blockedMsg = msg;
+                        });
+                        setCustName(clean);
+                        setFieldError('custName', blockedMsg);
+                      }}
+                      onBlur={(e) => setFieldError('custName', validatePersonName(e.target.value, 'Full name'))}
+                      placeholder="e.g. Coach Marcus (letters only)"
+                      aria-invalid={Boolean(fieldErrors.custName)}
+                      className={`rounded-xl border px-3.5 py-2.5 text-sm bg-surface-container-low focus:outline-none ${
+                        fieldErrors.custName ? 'border-athletic-red' : 'border-outline focus:border-athletic-red'
+                      }`}
                     />
+                    {fieldErrors.custName && (
+                      <span className="text-xs text-error font-medium">{fieldErrors.custName}</span>
+                    )}
                   </label>
 
                   <label className="flex flex-col gap-1">
@@ -464,25 +517,73 @@ export default function CustomizerPage({ settings = {}, edition = 'standard' }) 
                     <input
                       type="text"
                       required
+                      maxLength={254}
                       value={custContact}
-                      onChange={(e) => setCustContact(e.target.value)}
-                      placeholder="coach@team.com or +1..."
-                      className="rounded-xl border border-outline px-3.5 py-2.5 text-sm bg-surface-container-low focus:border-athletic-red focus:outline-none"
+                      onChange={(e) => {
+                        setCustContact(e.target.value);
+                        if (fieldErrors.custContact) setFieldError('custContact', '');
+                      }}
+                      onBlur={(e) => setFieldError('custContact', validateEmailOrPhone(e.target.value, 'Email or WhatsApp'))}
+                      placeholder="coach@team.com or +923120678956"
+                      aria-invalid={Boolean(fieldErrors.custContact)}
+                      className={`rounded-xl border px-3.5 py-2.5 text-sm bg-surface-container-low focus:outline-none ${
+                        fieldErrors.custContact ? 'border-athletic-red' : 'border-outline focus:border-athletic-red'
+                      }`}
                     />
+                    {fieldErrors.custContact && (
+                      <span className="text-xs text-error font-medium">{fieldErrors.custContact}</span>
+                    )}
                   </label>
                 </div>
 
-                <label className="flex flex-col gap-1">
-                  <span className="font-label text-label-xs uppercase text-on-surface-variant">Product Name *</span>
-                  <input
-                    type="text"
-                    required
-                    value={custProduct}
-                    onChange={(e) => setCustProduct(e.target.value)}
-                    placeholder="Write product name here (e.g. Custom 7v7 Kit, Track Singlet...)"
-                    className="rounded-xl border border-outline px-3.5 py-2.5 text-sm bg-surface-container-low focus:border-athletic-red focus:outline-none"
-                  />
-                </label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <label className="flex flex-col gap-1">
+                    <span className="font-label text-label-xs uppercase text-on-surface-variant">Product Name *</span>
+                    <input
+                      type="text"
+                      required
+                      maxLength={120}
+                      value={custProduct}
+                      onChange={(e) => {
+                        setCustProduct(e.target.value);
+                        if (fieldErrors.custProduct) setFieldError('custProduct', '');
+                      }}
+                      onBlur={(e) => setFieldError('custProduct', validateProductName(e.target.value))}
+                      placeholder="Write product name here (e.g. Custom 7v7 Kit...)"
+                      aria-invalid={Boolean(fieldErrors.custProduct)}
+                      className={`rounded-xl border px-3.5 py-2.5 text-sm bg-surface-container-low focus:outline-none ${
+                        fieldErrors.custProduct ? 'border-athletic-red' : 'border-outline focus:border-athletic-red'
+                      }`}
+                    />
+                    {fieldErrors.custProduct && (
+                      <span className="text-xs text-error font-medium">{fieldErrors.custProduct}</span>
+                    )}
+                  </label>
+
+                  <label className="flex flex-col gap-1">
+                    <span className="font-label text-label-xs uppercase text-on-surface-variant">
+                      Team / Club Name (Optional)
+                    </span>
+                    <input
+                      type="text"
+                      maxLength={100}
+                      value={teamName}
+                      onChange={(e) => {
+                        setTeamName(e.target.value);
+                        if (fieldErrors.teamName) setFieldError('teamName', '');
+                      }}
+                      onBlur={(e) => setFieldError('teamName', validateTeamName(e.target.value))}
+                      placeholder="e.g. Metro 7v7"
+                      aria-invalid={Boolean(fieldErrors.teamName)}
+                      className={`rounded-xl border px-3.5 py-2.5 text-sm bg-surface-container-low focus:outline-none ${
+                        fieldErrors.teamName ? 'border-athletic-red' : 'border-outline focus:border-athletic-red'
+                      }`}
+                    />
+                    {fieldErrors.teamName && (
+                      <span className="text-xs text-error font-medium">{fieldErrors.teamName}</span>
+                    )}
+                  </label>
+                </div>
 
                 <SizeQuantitySelector
                   activeCategory={orderCategory}
@@ -508,16 +609,32 @@ export default function CustomizerPage({ settings = {}, edition = 'standard' }) 
                 />
 
                 <label className="flex flex-col gap-1">
-                  <span className="font-label text-label-xs uppercase text-on-surface-variant">
-                    Notes / Instructions
-                  </span>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-label text-label-xs uppercase text-on-surface-variant">
+                      Notes / Instructions
+                    </span>
+                    <span className="text-[11px] font-mono text-on-surface-variant">
+                      {custMessage.trim().length} / 2000
+                    </span>
+                  </div>
                   <textarea
                     rows="3"
+                    maxLength={2000}
                     value={custMessage}
-                    onChange={(e) => setCustMessage(e.target.value)}
+                    onChange={(e) => {
+                      setCustMessage(e.target.value);
+                      if (fieldErrors.custMessage) setFieldError('custMessage', '');
+                    }}
+                    onBlur={(e) => setFieldError('custMessage', validateMessage(e.target.value, { required: false, maxLength: 2000, label: 'Notes' }))}
                     placeholder="Share fabric preference, tournament deadlines, or custom design instructions..."
-                    className="rounded-xl border border-outline px-3.5 py-2.5 text-sm bg-surface-container-low focus:border-athletic-red focus:outline-none"
+                    aria-invalid={Boolean(fieldErrors.custMessage)}
+                    className={`rounded-xl border px-3.5 py-2.5 text-sm bg-surface-container-low focus:outline-none ${
+                      fieldErrors.custMessage ? 'border-athletic-red' : 'border-outline focus:border-athletic-red'
+                    }`}
                   ></textarea>
+                  {fieldErrors.custMessage && (
+                    <span className="text-xs text-error font-medium">{fieldErrors.custMessage}</span>
+                  )}
                 </label>
 
                 {/* UPLOAD OWN SIZE CHART (ANY FILE TYPE) */}

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { blockNonIntegerKeys } from '../lib/validation';
 import {
   ORDER_DIVISIONS,
   buildMultiDivisionPayload,
@@ -201,8 +202,10 @@ export default function SizeQuantitySelector({
           <input
             id="sq-order-qty"
             type="number"
+            inputMode="numeric"
             min="0"
             value={qtyDraft}
+            onKeyDown={blockNonIntegerKeys}
             onChange={handleQtyInputChange}
             onBlur={handleQtyBlur}
             aria-label={`${division.label} quantity`}
@@ -271,12 +274,14 @@ export default function SizeQuantitySelector({
                   </button>
                   <input
                     type="number"
+                    inputMode="numeric"
                     min="0"
                     max={maxForThisSize}
                     placeholder="0"
                     disabled={divQty <= 0 && count === 0}
                     aria-label={`Quantity for size ${sz}`}
                     value={active ? String(count) : ''}
+                    onKeyDown={blockNonIntegerKeys}
                     onChange={(e) => updateSizeCount(sz, e.target.value)}
                     className="w-9 h-7 text-center border-0 bg-transparent font-mono text-xs font-semibold tabular-nums text-on-surface focus:outline-none disabled:opacity-40"
                   />

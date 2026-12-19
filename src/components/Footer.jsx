@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { validateEmail } from '../lib/validation';
 import {
   buildSocialLinks,
   resolveContactInfo,
@@ -8,6 +9,7 @@ import {
 
 export default function Footer({ onNavigate, categories = [], settings = {} }) {
   const [email, setEmail] = useState('');
+  const [emailError, setEmailError] = useState('');
   const [subscribed, setSubscribed] = useState(false);
 
   const contactInfo = resolveContactInfo(settings);
@@ -16,11 +18,15 @@ export default function Footer({ onNavigate, categories = [], settings = {} }) {
 
   const handleNewsletter = (e) => {
     e.preventDefault();
-    if (email.trim()) {
-      setSubscribed(true);
-      setEmail('');
-      setTimeout(() => setSubscribed(false), 5000);
+    const err = validateEmail(email, { required: true, label: 'Email address' });
+    if (err) {
+      setEmailError(err);
+      return;
     }
+    setEmailError('');
+    setSubscribed(true);
+    setEmail('');
+    setTimeout(() => setSubscribed(false), 5000);
   };
 
   return (
@@ -43,22 +49,33 @@ export default function Footer({ onNavigate, categories = [], settings = {} }) {
             {settings.about_text || ''}
           </p>
 
-          <form onSubmit={handleNewsletter} className="mt-2 flex items-center gap-2 max-w-sm">
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Enter email for kit drops"
-              aria-label="Email address for newsletter"
-              className="flex-1 px-3.5 py-2.5 rounded-2xl bg-surface-dark-elevated border border-outline-dark text-body-md text-on-surface-dark placeholder:text-on-surface-dark-variant focus:border-athletic-red focus:outline-none"
-            />
-            <button
-              type="submit"
-              className="px-5 py-2.5 rounded-2xl bg-primary text-on-primary font-label text-label-lg uppercase hover:bg-dark-red transition-colors duration-state-change whitespace-nowrap"
-            >
-              JOIN
-            </button>
+          <form noValidate onSubmit={handleNewsletter} className="mt-2 flex flex-col gap-1.5 max-w-sm">
+            <div className="flex items-center gap-2">
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (emailError) setEmailError('');
+                }}
+                placeholder="Enter email for kit drops"
+                aria-label="Email address for newsletter"
+                aria-invalid={Boolean(emailError)}
+                className={`flex-1 px-3.5 py-2.5 rounded-2xl bg-surface-dark-elevated border text-body-md text-on-surface-dark placeholder:text-on-surface-dark-variant focus:outline-none ${
+                  emailError ? 'border-athletic-red' : 'border-outline-dark focus:border-athletic-red'
+                }`}
+              />
+              <button
+                type="submit"
+                className="px-5 py-2.5 rounded-2xl bg-primary text-on-primary font-label text-label-lg uppercase hover:bg-dark-red transition-colors duration-state-change whitespace-nowrap"
+              >
+                JOIN
+              </button>
+            </div>
+            {emailError && (
+              <p className="text-xs text-athletic-red font-medium">{emailError}</p>
+            )}
           </form>
 
           {subscribed && (
