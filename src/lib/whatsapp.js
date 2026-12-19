@@ -1,4 +1,4 @@
-import { formatBreakdownEntries } from './sizing';
+import { getGroupedSizeBreakdown } from './sizing';
 
 export const ORDER_WHATSAPP_LOCAL = '03120678956';
 
@@ -23,7 +23,10 @@ export function normalizeWhatsAppNumber(raw = ORDER_WHATSAPP_LOCAL) {
  * Formats a confirmed product order into a clean, readable WhatsApp message.
  */
 export function buildOrderWhatsAppMessage(order = {}) {
-  const entries = formatBreakdownEntries(order.sizeBreakdown || order.size_breakdown);
+  const groups = getGroupedSizeBreakdown(
+    order.orderCategory || order.order_category,
+    order.sizeBreakdown || order.size_breakdown
+  );
   const categoryLine = [order.sport, order.subcategory].filter(Boolean).join(' · ');
 
   const lines = [
@@ -38,10 +41,18 @@ export function buildOrderWhatsAppMessage(order = {}) {
     `• Total Quantity: ${order.qty || order.items_count || 1} pcs`
   ];
 
-  if (entries.length > 0) {
+  if (groups.length === 1) {
     lines.push('• Size Breakdown:');
-    for (const [sz, count] of entries) {
+    for (const [sz, count] of groups[0].entries) {
       lines.push(`  - ${sz}: ${count} pcs`);
+    }
+  } else if (groups.length > 1) {
+    lines.push('• Size Breakdown:');
+    for (const grp of groups) {
+      lines.push(`  *${grp.category}* (${grp.total} pcs):`);
+      for (const [sz, count] of grp.entries) {
+        lines.push(`    - ${sz}: ${count} pcs`);
+      }
     }
   } else if (order.size || order.size_summary) {
     lines.push(`• Size: ${order.size || order.size_summary}`);

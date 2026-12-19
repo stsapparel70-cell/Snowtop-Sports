@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Api } from '../../lib/api';
-import { formatBreakdownEntries } from '../../lib/sizing';
+import { getGroupedSizeBreakdown } from '../../lib/sizing';
 
 const ARTWORK_STATUSES = ['Designer Assigned', '3D Proof Sent', 'Approved', 'In Production'];
 
@@ -201,19 +201,29 @@ export default function AdminInquiriesTab({
                       · <strong className="text-on-surface-dark">Qty:</strong> {art.qty}
                     </span>
                   </p>
-                  {formatBreakdownEntries(art.size_breakdown).length > 0 && (
-                    <div className="flex flex-wrap items-center gap-1">
-                      <strong className="text-on-surface-dark mr-1">Sizes:</strong>
-                      {formatBreakdownEntries(art.size_breakdown).map(([sz, count]) => (
-                        <span
-                          key={sz}
-                          className="px-2 py-0.5 rounded bg-surface-dark border border-outline-dark font-mono text-[11px] text-on-surface-dark"
-                        >
-                          {sz} × {count}
-                        </span>
-                      ))}
-                    </div>
-                  )}
+                  {(() => {
+                    const groups = getGroupedSizeBreakdown(art.order_category, art.size_breakdown);
+                    if (!groups.length) return null;
+                    return (
+                      <div className="flex flex-col gap-1">
+                        {groups.map((grp, gIdx) => (
+                          <div key={`${grp.category}-${gIdx}`} className="flex flex-wrap items-center gap-1">
+                            <strong className="text-on-surface-dark mr-1">
+                              {groups.length > 1 && grp.category ? `${grp.category} Sizes:` : 'Sizes:'}
+                            </strong>
+                            {grp.entries.map(([sz, count]) => (
+                              <span
+                                key={sz}
+                                className="px-2 py-0.5 rounded bg-surface-dark border border-outline-dark font-mono text-[11px] text-on-surface-dark"
+                              >
+                                {sz} × {count}
+                              </span>
+                            ))}
+                          </div>
+                        ))}
+                      </div>
+                    );
+                  })()}
                   {(art.team_name || art.player_number || art.player_name) && (
                     <p>
                       <strong className="text-on-surface-dark">Roster Mockup:</strong>{' '}

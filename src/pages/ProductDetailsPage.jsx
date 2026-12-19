@@ -1,10 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Api } from '../lib/api';
-import {
-  cleanDivisionBreakdown,
-  formatBreakdownSummary,
-  sumSizeBreakdown
-} from '../lib/sizing';
+import { buildMultiDivisionPayload } from '../lib/sizing';
 import {
   ORDER_WHATSAPP_LOCAL,
   buildOrderWhatsAppUrl,
@@ -50,6 +46,11 @@ export default function ProductDetailsPage({
   const [isZoomed, setIsZoomed] = useState(false);
   const [selectedFabric, setSelectedFabric] = useState(activeProduct?.fabric || FABRIC_OPTIONS[0].value);
   const [orderCategory, setOrderCategory] = useState('Men');
+  const [quantitiesByCategory, setQuantitiesByCategory] = useState({
+    Men: 0,
+    Women: 0,
+    Youth: 0
+  });
   const [breakdownsByCategory, setBreakdownsByCategory] = useState({
     Men: {},
     Women: {},
@@ -76,6 +77,7 @@ export default function ProductDetailsPage({
     setSubmittedOrder(null);
     setSubmitError('');
     setOrderCategory('Men');
+    setQuantitiesByCategory({ Men: 0, Women: 0, Youth: 0 });
     setBreakdownsByCategory({ Men: {}, Women: {}, Youth: {} });
     setOrderQty(10);
     if (activeProduct?.fabric) setSelectedFabric(activeProduct.fabric);
@@ -113,29 +115,37 @@ export default function ProductDetailsPage({
     e.preventDefault();
     setSubmitError('');
 
-    const activeBreakdown = showSizes
-      ? cleanDivisionBreakdown(orderCategory, breakdownsByCategory[orderCategory])
-      : {};
-    const allocatedTotal = sumSizeBreakdown(activeBreakdown);
+    const sizingPayload = showSizes
+      ? buildMultiDivisionPayload(quantitiesByCategory, breakdownsByCategory)
+      : null;
 
     if (showSizes) {
-      if (allocatedTotal === 0) {
+      if (sizingPayload.totalQty <= 0) {
+        setSubmitError('Please enter a quantity (greater than 0) for Men, Women, or Youth.');
+        return;
+      }
+      if (sizingPayload.unallocatedDivisions.length > 0) {
+        const first = sizingPayload.unallocatedDivisions[0];
+        setOrderCategory(first.category);
         setSubmitError(
-          `Please enter quantities per size for ${orderCategory} (total ${orderQty} pcs).`
+          `Please allocate ${first.qty} ${first.category} pcs across sizes before confirming your order.`
         );
         return;
       }
-      if (allocatedTotal !== orderQty) {
+      if (sizingPayload.mismatchedDivisions.length > 0) {
+        const first = sizingPayload.mismatchedDivisions[0];
+        setOrderCategory(first.category);
         setSubmitError(
-          `Assigned ${orderCategory} sizes total (${allocatedTotal} pcs) do not match Order Quantity (${orderQty} pcs). Assign remaining units or click "Sync Total to ${allocatedTotal}".`
+          `Assigned ${first.category} sizes (${first.allocated} pcs) do not match ${first.category} Quantity (${first.qty} pcs).`
         );
         return;
       }
     }
 
-    const sizeSummary = showSizes
-      ? formatBreakdownSummary(orderCategory, activeBreakdown)
-      : 'Custom / Standard';
+    const finalQty = showSizes ? sizingPayload.totalQty : orderQty;
+    const finalOrderCategory = showSizes ? sizingPayload.orderCategory : '';
+    const finalBreakdown = showSizes ? sizingPayload.sizeBreakdown : {};
+    const sizeSummary = showSizes ? sizingPayload.sizeSummary : 'Custom / Standard';
 
     setSubmitting(true);
     try {
@@ -148,10 +158,10 @@ export default function ProductDetailsPage({
         product_id: activeProduct.id,
         product_title: activeProduct.name,
         fabric: selectedFabric,
-        order_category: showSizes ? orderCategory : '',
+        order_category: finalOrderCategory,
         size_summary: sizeSummary,
-        size_breakdown: activeBreakdown,
-        items_count: orderQty,
+        size_breakdown: finalBreakdown,
+        items_count: finalQty,
         total: 0,
         notes: `${activeProduct.name} · ${sizeSummary} · ${selectedFabric}`
       });
@@ -162,11 +172,11 @@ export default function ProductDetailsPage({
         title: activeProduct.name,
         sport: activeProduct.category,
         subcategory: activeProduct.subcategory,
-        qty: orderQty,
+        qty: finalQty,
         image: primarySrc,
         fabric: selectedFabric,
-        orderCategory: showSizes ? orderCategory : '',
-        sizeBreakdown: activeBreakdown,
+        orderCategory: finalOrderCategory,
+        sizeBreakdown: finalBreakdown,
         size: sizeSummary,
         ...contactDetails
       };
@@ -437,19 +447,21 @@ export default function ProductDetailsPage({
                 {/* Order Category (Men / Women / Youth), Quantity & Size Breakdown */}
                 {showSizes ? (
                   <SizeQuantitySelector
-                    orderCategory={orderCategory}
+                    activeCategory={orderCategory}
                     onCategoryChange={setOrderCategory}
-                    quantity={orderQty}
-                    onQuantityChange={setOrderQty}
-                    sizeBreakdown={breakdownsByCategory[orderCategory]}
-                    onSizeBreakdownChange={(next) =>
-                      setBreakdownsByCategory((prev) => ({ ...prev, [orderCategory]: next }))
+                    quantitiesByCategory={quantitiesByCategory}
+                    onDivisionQuantityChange={(cat, nextQty) =>
+                      setQuantitiesByCategory((prev) => ({ ...prev, [cat]: nextQty }))
+                    }
+                    breakdownsByCategory={breakdownsByCategory}
+                    onDivisionBreakdownChange={(cat, next) =>
+                      setBreakdownsByCategory((prev) => ({ ...prev, [cat]: next }))
                     }
                     onViewSizeChart={(chartId) => {
                       setSizeChartTab(chartId);
                       setShowSizeChart(true);
                     }}
-                    quantitySubtitle="Minimum order: 10+ units"
+                    quantitySubtitle="Each category keeps its own separate quantity"
                   />
                 ) : (
                   <div className="bg-surface-container-low border border-outline rounded-md p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">

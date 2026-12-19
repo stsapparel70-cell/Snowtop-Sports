@@ -1,11 +1,7 @@
 import React, { useState } from 'react';
 import { Api } from '../lib/api';
 import { compressImageToDataUrl } from '../lib/imageCompression';
-import {
-  cleanDivisionBreakdown,
-  formatBreakdownSummary,
-  sumSizeBreakdown
-} from '../lib/sizing';
+import { buildMultiDivisionPayload } from '../lib/sizing';
 import SizeChartsGrid from '../components/SizeChartsGrid';
 import SizeQuantitySelector from '../components/SizeQuantitySelector';
 
@@ -42,7 +38,11 @@ export default function CustomizerPage({ settings = {}, edition = 'standard' }) 
   const [custContact, setCustContact] = useState('');
   const [custProduct, setCustProduct] = useState('');
   const [orderCategory, setOrderCategory] = useState('Men');
-  const [custQty, setCustQty] = useState(20);
+  const [quantitiesByCategory, setQuantitiesByCategory] = useState({
+    Men: 0,
+    Women: 0,
+    Youth: 0
+  });
   const [breakdownsByCategory, setBreakdownsByCategory] = useState({
     Men: {},
     Women: {},
@@ -123,11 +123,7 @@ export default function CustomizerPage({ settings = {}, edition = 'standard' }) 
     setIsZoomed(false);
   };
 
-  const activeSizeBreakdown = cleanDivisionBreakdown(
-    orderCategory,
-    breakdownsByCategory[orderCategory]
-  );
-  const activeBreakdownSummary = formatBreakdownSummary(orderCategory, activeSizeBreakdown);
+  const sizingPayload = buildMultiDivisionPayload(quantitiesByCategory, breakdownsByCategory);
 
   const handleSubmitQuote = async (e) => {
     e.preventDefault();
@@ -139,10 +135,15 @@ export default function CustomizerPage({ settings = {}, edition = 'standard' }) 
       setSubmitError('Please write the product name you want customized.');
       return;
     }
-    const allocatedTotal = sumSizeBreakdown(activeSizeBreakdown);
-    if (allocatedTotal > 0 && allocatedTotal !== custQty) {
+    if (sizingPayload.totalQty <= 0) {
+      setSubmitError('Please enter a quantity (greater than 0) for Men, Women, or Youth.');
+      return;
+    }
+    if (sizingPayload.mismatchedDivisions.length > 0) {
+      const first = sizingPayload.mismatchedDivisions[0];
+      setOrderCategory(first.category);
       setSubmitError(
-        `Assigned ${orderCategory} sizes total (${allocatedTotal} pcs) do not match Total Order Quantity (${custQty} pcs). Adjust the size quantities or click "Sync Total to ${allocatedTotal}".`
+        `Assigned ${first.category} sizes (${first.allocated} pcs) do not match ${first.category} Quantity (${first.qty} pcs).`
       );
       return;
     }
@@ -153,9 +154,9 @@ export default function CustomizerPage({ settings = {}, edition = 'standard' }) 
         customer_name: custName,
         contact_info: custContact,
         product_name: custProduct.trim(),
-        order_category: orderCategory,
-        qty: custQty,
-        size_breakdown: activeSizeBreakdown,
+        order_category: sizingPayload.orderCategory || orderCategory,
+        qty: sizingPayload.totalQty,
+        size_breakdown: sizingPayload.sizeBreakdown,
         logo_data: frontImage,
         logo_filename: frontFileName,
         back_logo_data: backImage,
@@ -484,19 +485,21 @@ export default function CustomizerPage({ settings = {}, edition = 'standard' }) 
                 </label>
 
                 <SizeQuantitySelector
-                  orderCategory={orderCategory}
+                  activeCategory={orderCategory}
                   onCategoryChange={setOrderCategory}
-                  quantity={custQty}
-                  onQuantityChange={setCustQty}
-                  sizeBreakdown={breakdownsByCategory[orderCategory]}
-                  onSizeBreakdownChange={(next) =>
-                    setBreakdownsByCategory((prev) => ({ ...prev, [orderCategory]: next }))
+                  quantitiesByCategory={quantitiesByCategory}
+                  onDivisionQuantityChange={(cat, nextQty) =>
+                    setQuantitiesByCategory((prev) => ({ ...prev, [cat]: nextQty }))
+                  }
+                  breakdownsByCategory={breakdownsByCategory}
+                  onDivisionBreakdownChange={(cat, next) =>
+                    setBreakdownsByCategory((prev) => ({ ...prev, [cat]: next }))
                   }
                   onViewSizeChart={(chartId) => {
                     const target = document.getElementById(`size-chart-${chartId}`) || document.getElementById('our-size-charts');
                     target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                   }}
-                  quantitySubtitle="Estimated order quantity (Minimum team order: 10+ units)"
+                  quantitySubtitle="Each category keeps its own separate quantity"
                   breakdownNote={
                     sizeChartData
                       ? `Custom size chart attached (${sizeChartFileName || 'file'})`
@@ -611,7 +614,7 @@ export default function CustomizerPage({ settings = {}, edition = 'standard' }) 
 
                 {waDigits && (
                   <a
-                    href={`https://wa.me/${waDigits}?text=${encodeURIComponent(`Hello ${settings.site_name || 'Snowtop Sports'}! I am submitting custom Front/Back uniform designs (${custProduct.trim() || 'Custom Uniform'} · ${orderCategory}, Qty: ${custQty}${activeBreakdownSummary ? `, ${activeBreakdownSummary}` : ''}).`)}`}
+                    href={`https://wa.me/${waDigits}?text=${encodeURIComponent(`Hello ${settings.site_name || 'Snowtop Sports'}! I am submitting custom Front/Back uniform designs (${custProduct.trim() || 'Custom Uniform'}${sizingPayload.orderCategory ? ` · ${sizingPayload.orderCategory}` : ''}, Qty: ${sizingPayload.totalQty}${sizingPayload.sizeSummary ? `, ${sizingPayload.sizeSummary}` : ''}).`)}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="px-6 py-3.5 rounded-full border border-whatsapp-green text-whatsapp-green font-label text-label-md uppercase tracking-wider hover:bg-whatsapp-green hover:text-black transition-all text-center flex items-center justify-center gap-1.5"

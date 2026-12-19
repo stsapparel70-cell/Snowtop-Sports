@@ -77,3 +77,105 @@ export function formatBreakdownSummary(category, breakdown) {
   if (!entries.length) return '';
   return `${getDivisionMeta(category).label}: ${entries.map(([sz, count]) => `${sz} × ${count}`).join(', ')}`;
 }
+
+/**
+ * Normalizes flat or multi-division size_breakdown into ordered division groups:
+ * [{ category: 'Men', total: 20, entries: [['S', 10], ['L', 10]] }, ...]
+ */
+export function getGroupedSizeBreakdown(orderCategory, sizeBreakdown) {
+  if (!sizeBreakdown || typeof sizeBreakdown !== 'object' || Array.isArray(sizeBreakdown)) {
+    return [];
+  }
+
+  const hasNestedObjects = Object.values(sizeBreakdown).some(
+    (v) => v && typeof v === 'object' && !Array.isArray(v)
+  );
+
+  if (!hasNestedObjects) {
+    const entries = formatBreakdownEntries(sizeBreakdown);
+    if (!entries.length) return [];
+    const total = entries.reduce((sum, [, c]) => sum + c, 0);
+    return [{ category: orderCategory || '', total, entries }];
+  }
+
+  const groups = [];
+  for (const div of ORDER_DIVISIONS) {
+    const rawMap = sizeBreakdown[div.id];
+    if (!rawMap || typeof rawMap !== 'object') continue;
+    const entries = formatBreakdownEntries(rawMap);
+    if (entries.length > 0) {
+      groups.push({
+        category: div.id,
+        total: entries.reduce((sum, [, c]) => sum + c, 0),
+        entries
+      });
+    }
+  }
+  return groups;
+}
+
+/**
+ * Aggregates independent quantities and per-size breakdowns across Men, Women, and Youth
+ * into canonical submission payloads.
+ */
+export function buildMultiDivisionPayload(quantitiesByCategory = {}, breakdownsByCategory = {}) {
+  const activeDivisions = [];
+  const qtyByDiv = {};
+  const cleanedByDiv = {};
+  const unallocatedDivisions = [];
+  const mismatchedDivisions = [];
+  let totalQty = 0;
+
+  for (const div of ORDER_DIVISIONS) {
+    const qty = Math.max(0, Math.floor(Number(quantitiesByCategory[div.id] || 0)));
+    const cleaned = cleanDivisionBreakdown(div.id, breakdownsByCategory[div.id]);
+    const allocated = sumSizeBreakdown(cleaned);
+
+    if (qty > 0 || allocated > 0) {
+      activeDivisions.push(div.id);
+      qtyByDiv[div.id] = qty;
+      cleanedByDiv[div.id] = cleaned;
+      totalQty += qty;
+
+      if (qty > 0 && allocated === 0) {
+        unallocatedDivisions.push({ category: div.id, qty, allocated });
+      } else if (allocated !== qty) {
+        mismatchedDivisions.push({ category: div.id, qty, allocated });
+      }
+    }
+  }
+
+  const orderCategory = activeDivisions.join(' + ');
+
+  let sizeBreakdown = {};
+  if (activeDivisions.length === 1) {
+    const onlyDiv = activeDivisions[0];
+    sizeBreakdown = cleanedByDiv[onlyDiv] || {};
+  } else if (activeDivisions.length > 1) {
+    for (const divId of activeDivisions) {
+      if (Object.keys(cleanedByDiv[divId] || {}).length > 0) {
+        sizeBreakdown[divId] = cleanedByDiv[divId];
+      }
+    }
+  }
+
+  const summaryParts = activeDivisions
+    .map((divId) => {
+      const part = formatBreakdownSummary(divId, cleanedByDiv[divId]);
+      if (part) return part;
+      return qtyByDiv[divId] > 0 ? `${divId}: ${qtyByDiv[divId]} pcs` : '';
+    })
+    .filter(Boolean);
+
+  return {
+    activeDivisions,
+    orderCategory,
+    totalQty,
+    qtyByDiv,
+    cleanedByDiv,
+    sizeBreakdown,
+    sizeSummary: summaryParts.join(' | '),
+    unallocatedDivisions,
+    mismatchedDivisions
+  };
+}

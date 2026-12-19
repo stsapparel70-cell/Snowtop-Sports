@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Api } from '../../lib/api';
-import { formatBreakdownEntries } from '../../lib/sizing';
+import { getGroupedSizeBreakdown } from '../../lib/sizing';
 
 const ORDER_STATUSES = [
   'Order Received',
@@ -98,25 +98,38 @@ export default function AdminOrdersTab({ orders = [], onRefresh, showToast }) {
                         </span>
                       )}
                     </div>
-                    {formatBreakdownEntries(o.size_breakdown).length > 0 ? (
-                      <div className="flex flex-wrap gap-1 mt-1.5">
-                        {formatBreakdownEntries(o.size_breakdown).map(([sz, count]) => (
-                          <span
-                            key={sz}
-                            className="px-2 py-0.5 rounded bg-surface-dark border border-outline-dark font-mono text-[11px] text-on-surface-dark"
-                          >
-                            {sz} × {count}
-                          </span>
-                        ))}
-                        {o.fabric && (
-                          <span className="text-on-surface-dark-variant self-center ml-1">· {o.fabric}</span>
-                        )}
-                      </div>
-                    ) : (
-                      <p className="text-on-surface-dark-variant mt-0.5">
-                        {[o.size_summary, o.fabric].filter(Boolean).join(' · ')}
-                      </p>
-                    )}
+                    {(() => {
+                      const groups = getGroupedSizeBreakdown(o.order_category, o.size_breakdown);
+                      if (!groups.length) {
+                        return (
+                          <p className="text-on-surface-dark-variant mt-0.5">
+                            {[o.size_summary, o.fabric].filter(Boolean).join(' · ')}
+                          </p>
+                        );
+                      }
+                      return (
+                        <div className="flex flex-col gap-1 mt-1.5">
+                          {groups.map((grp, gIdx) => (
+                            <div key={`${grp.category}-${gIdx}`} className="flex flex-wrap items-center gap-1">
+                              {groups.length > 1 && grp.category && (
+                                <span className="text-[10px] font-label uppercase text-primary-container mr-1">
+                                  {grp.category}:
+                                </span>
+                              )}
+                              {grp.entries.map(([sz, count]) => (
+                                <span
+                                  key={sz}
+                                  className="px-2 py-0.5 rounded bg-surface-dark border border-outline-dark font-mono text-[11px] text-on-surface-dark"
+                                >
+                                  {sz} × {count}
+                                </span>
+                              ))}
+                            </div>
+                          ))}
+                          {o.fabric && <span className="text-on-surface-dark-variant">{o.fabric}</span>}
+                        </div>
+                      );
+                    })()}
                   </td>
                   <td className="p-4 font-mono text-xs whitespace-nowrap">
                     <span className="block">{o.items_count} units</span>
