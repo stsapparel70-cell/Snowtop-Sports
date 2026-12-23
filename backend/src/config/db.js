@@ -2,7 +2,7 @@ import { Pool } from 'pg';
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { SCHEMA_SQL, HERO_SHOWCASE_10PACK } from '../db/schema.js';
+import { SCHEMA_SQL, HERO_SHOWCASE_10PACK, NEW_SPORTSWEAR_12PACK } from '../db/schema.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -61,6 +61,117 @@ async function applyHeroShowcaseMigration(client) {
 }
 
 /**
+ * Matches a candidate list against live categories/subcategories without creating orphan names.
+ */
+export function resolveLiveProductCategoryRefs(item, liveCategories = [], liveSubcategories = []) {
+  const cats = Array.isArray(liveCategories) ? liveCategories : [];
+  const subs = Array.isArray(liveSubcategories) ? liveSubcategories : [];
+  const catCandidates = Array.isArray(item?.catCandidates) ? item.catCandidates : [];
+  const subCandidates = Array.isArray(item?.subCandidates) ? item.subCandidates : [];
+
+  let catRow = null;
+  for (const cand of catCandidates) {
+    const low = cand.toLowerCase();
+    catRow = cats.find((c) => c.name.toLowerCase() === low) || cats.find((c) => c.name.toLowerCase().includes(low) || low.includes(c.name.toLowerCase()));
+    if (catRow) break;
+  }
+  if (!catRow && cats.length > 0) {
+    catRow = cats[0];
+  }
+
+  let subRow = null;
+  if (catRow) {
+    const catSubs = subs.filter((s) => s.category_id === catRow.id);
+    for (const cand of subCandidates) {
+      const low = cand.toLowerCase();
+      subRow = catSubs.find((s) => s.name.toLowerCase() === low) || catSubs.find((s) => s.name.toLowerCase().includes(low) || low.includes(s.name.toLowerCase()));
+      if (subRow) break;
+    }
+  }
+
+  return {
+    categoryId: catRow?.id || null,
+    categoryName: catRow?.name || catCandidates[0] || 'Sportswear',
+    subcategoryId: subRow?.id || null,
+    subcategoryName: subRow?.name || ''
+  };
+}
+
+async function applyNewSportswear12Migration(client) {
+  const migKey = 'new_sportswear_12pack_v1';
+  const existingMig = await client.query(
+    'SELECT 1 FROM schema_migrations WHERE key = $1 LIMIT 1',
+    [migKey]
+  );
+  if (existingMig.rows.length) return;
+
+  const catRes = await client.query(
+    'SELECT id, name FROM categories WHERE is_active = true ORDER BY sort_order ASC, id ASC'
+  );
+  if (!catRes.rows.length) return;
+
+  const subRes = await client.query(
+    'SELECT id, category_id, name FROM subcategories WHERE is_active = true ORDER BY sort_order ASC, id ASC'
+  );
+
+  await client.query('BEGIN');
+  try {
+    const claim = await client.query(
+      'INSERT INTO schema_migrations (key) VALUES ($1) ON CONFLICT (key) DO NOTHING RETURNING key',
+      [migKey]
+    );
+    if (claim.rows.length) {
+      // Push pre-existing catalog rows down so the new sequenced designs list first cleanly (#1..#12)
+      await client.query(
+        'UPDATE products SET sort_order = COALESCE(sort_order, 0) + 100 WHERE COALESCE(sort_order, 0) < 100'
+      );
+
+      for (let i = 0; i < NEW_SPORTSWEAR_12PACK.length; i++) {
+        const item = NEW_SPORTSWEAR_12PACK[i];
+        const refs = resolveLiveProductCategoryRefs(item, catRes.rows, subRes.rows);
+        await client.query(
+          `INSERT INTO products (
+            sku, name, category_id, subcategory_id, category, subcategory,
+            badge, price, image, back_image, sleeve, fit, fabric, color,
+            description, sizes_available, show_sizes, show_in_carousel, sort_order, is_active
+          ) VALUES (
+            $1, $2, $3, $4, $5, $6,
+            $7, 0, $8, $9, $10, $11, $12, $13,
+            $14, '["XS","S","M","L","XL","2XL","3XL","4XL"]'::jsonb, true, true, $15, true
+          )
+          ON CONFLICT (sku) DO UPDATE SET
+            sort_order = EXCLUDED.sort_order,
+            image = EXCLUDED.image,
+            back_image = EXCLUDED.back_image,
+            is_active = true`,
+          [
+            item.sku,
+            item.name,
+            refs.categoryId,
+            refs.subcategoryId,
+            refs.categoryName,
+            refs.subcategoryName,
+            item.badge,
+            item.image,
+            item.back_image,
+            item.sleeve,
+            item.fit,
+            item.fabric,
+            item.color,
+            `Engineered for custom team orders with ${item.fabric} and full-bleed fade-proof dye sublimation.`,
+            i + 1
+          ]
+        );
+      }
+    }
+    await client.query('COMMIT');
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => {});
+    throw err;
+  }
+}
+
+/**
  * Ensures PostgreSQL schema tables exist cleanly without fallback mock data.
  */
 export async function ensureSchema() {
@@ -80,6 +191,7 @@ export async function ensureSchema() {
       client = await pool.connect();
       await client.query(SCHEMA_SQL);
       await applyHeroShowcaseMigration(client);
+      await applyNewSportswear12Migration(client);
       schemaReady = true;
       lastConnectionError = null;
     } catch (err) {
