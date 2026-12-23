@@ -13,6 +13,7 @@ import {
   validatePersonName,
   validatePhone
 } from '../utils/validation.js';
+import { sendOrderAlertEmail } from '../utils/mailer.js';
 
 const router = express.Router();
 
@@ -99,7 +100,7 @@ router.post(
         orderNumber,
         customerName,
         email,
-        String(b.phone || '').trim(),
+        phone,
         String(b.team_name || '').trim(),
         String(b.sport || b.category || 'Custom Teamwear').trim(),
         productId,
@@ -108,14 +109,21 @@ router.post(
         orderCategory,
         sizeSummary,
         JSON.stringify(sizeBreakdown),
-        String(b.delivery_address || b.address || '').trim(),
+        deliveryAddress,
         qty,
         total,
         String(b.notes || '').trim()
       ]
     );
 
-    return res.status(201).json(inserted.rows[0]);
+    const savedOrder = inserted.rows[0];
+    try {
+      await sendOrderAlertEmail(savedOrder);
+    } catch (mailErr) {
+      console.error('Order email alert failed:', mailErr.message);
+    }
+
+    return res.status(201).json(savedOrder);
   })
 );
 
