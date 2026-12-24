@@ -1,14 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { Api } from '../lib/api';
+import { DEFAULT_COUNTRY_ISO, formatInternationalPhone } from '../lib/phoneCountries';
 import {
   applyPersonNameInput,
-  applyPhoneInput,
-  blockNonIntegerKeys,
+  validateCountryPhone,
   validateEmail,
   validateMessage,
-  validatePersonName,
-  validatePhone
+  validatePersonName
 } from '../lib/validation';
+import CountryPhoneInput from '../components/CountryPhoneInput';
 import {
   buildSocialLinks,
   resolveContactInfo,
@@ -20,9 +20,9 @@ export default function ContactPage({ categories = [], settings = {}, edition = 
   const [formData, setFormData] = useState({
     name: '',
     email: '',
-    phone: '',
+    countryIso: DEFAULT_COUNTRY_ISO,
+    phoneLocal: '',
     sport: categories[0]?.name || '',
-    qty: 20,
     message: ''
   });
   const [fieldErrors, setFieldErrors] = useState({});
@@ -47,14 +47,10 @@ export default function ContactPage({ categories = [], settings = {}, edition = 
   };
 
   const validateAllContactFields = (data = formData) => {
-    const qtyNum = Math.floor(Number(data.qty));
     const errs = {
       name: validatePersonName(data.name, 'Full name'),
       email: validateEmail(data.email, { required: true, label: 'Email address' }),
-      phone: validatePhone(data.phone, { required: false, label: 'Phone / WhatsApp' }),
-      qty: !Number.isFinite(qtyNum) || qtyNum < 10 || qtyNum > 100000
-        ? 'Estimated quantity must be between 10 and 100,000.'
-        : '',
+      phone: validateCountryPhone(data.countryIso, data.phoneLocal, { required: true, label: 'Mobile number' }),
       message: validateMessage(data.message, { required: true, minLength: 10, maxLength: 2000, label: 'Message' })
     };
     const cleaned = {};
@@ -76,14 +72,14 @@ export default function ContactPage({ categories = [], settings = {}, edition = 
 
     setSubmitting(true);
     try {
+      const selectedSport = formData.sport || categories[0]?.name || 'Custom Teamwear';
       const saved = await Api.submitInquiry({
         type: 'Contact Form',
         name: formData.name.trim(),
         email: formData.email.trim(),
-        phone: formData.phone.trim(),
-        sport: formData.sport || categories[0]?.name || 'Custom Teamwear',
-        qty: Math.floor(Number(formData.qty)),
-        subject: `${formData.sport || 'Team'} (${Math.floor(Number(formData.qty))} units)`,
+        phone: formatInternationalPhone(formData.countryIso, formData.phoneLocal),
+        sport: selectedSport,
+        subject: `${selectedSport} Inquiry`,
         message: formData.message.trim()
       });
       setSubmittedRecord(saved);
@@ -140,7 +136,7 @@ export default function ContactPage({ categories = [], settings = {}, edition = 
               <h3 className="font-headline text-headline-sm uppercase font-bold">Inquiry Saved Successfully!</h3>
               <p className="font-body text-sm max-w-md">
                 Thank you, <strong>{submittedRecord.name}</strong>. Your inquiry #{submittedRecord.id} for{' '}
-                {submittedRecord.qty} {submittedRecord.sport} units is now queued with our production desk.
+                {submittedRecord.sport || 'Custom Teamwear'} is now queued with our production desk.
               </p>
               <button
                 type="button"
@@ -206,35 +202,29 @@ export default function ContactPage({ categories = [], settings = {}, edition = 
                 </label>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <label className="flex flex-col gap-1.5">
-                  <span className="font-label text-label-md text-on-surface">Phone / WhatsApp (Optional)</span>
-                  <input
-                    type="tel"
-                    inputMode="tel"
-                    maxLength={24}
-                    value={formData.phone}
-                    onChange={(e) => {
-                      let blockedMsg = '';
-                      const clean = applyPhoneInput(e.target.value, (msg) => {
-                        blockedMsg = msg;
-                      });
-                      setFormData({ ...formData, phone: clean });
-                      setFieldError('phone', blockedMsg);
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+                <div className="md:col-span-7">
+                  <CountryPhoneInput
+                    id="contact-mobile"
+                    label="Mobile Number"
+                    required
+                    countryIso={formData.countryIso}
+                    localNumber={formData.phoneLocal}
+                    onChange={({ countryIso, localNumber }) => {
+                      setFormData((prev) => ({ ...prev, countryIso, phoneLocal: localNumber }));
+                      if (fieldErrors.phone) setFieldError('phone', '');
                     }}
-                    onBlur={(e) => setFieldError('phone', validatePhone(e.target.value, { required: false, label: 'Phone / WhatsApp' }))}
-                    placeholder="+92 312 0678956"
-                    aria-invalid={Boolean(fieldErrors.phone)}
-                    className={`rounded-xl border px-3.5 py-2.5 text-body-md focus:outline-none bg-surface-container-low ${
-                      fieldErrors.phone ? 'border-athletic-red' : 'border-outline focus:border-athletic-red'
-                    }`}
+                    onBlur={(iso, num) =>
+                      setFieldError('phone', validateCountryPhone(iso, num, { required: true, label: 'Mobile number' }))
+                    }
+                    onBlockedInput={(msg) => {
+                      if (msg) setFieldError('phone', msg);
+                    }}
+                    error={fieldErrors.phone || ''}
                   />
-                  {fieldErrors.phone && (
-                    <span className="text-xs text-error font-medium">{fieldErrors.phone}</span>
-                  )}
-                </label>
+                </div>
 
-                <label className="flex flex-col gap-1.5">
+                <label className="md:col-span-5 flex flex-col gap-1.5">
                   <span className="font-label text-label-md text-on-surface">Sport / Category</span>
                   <select
                     value={formData.sport}
@@ -247,38 +237,6 @@ export default function ContactPage({ categories = [], settings = {}, edition = 
                       </option>
                     ))}
                   </select>
-                </label>
-
-                <label className="flex flex-col gap-1.5">
-                  <span className="font-label text-label-md text-on-surface">Estimated Qty (10+)</span>
-                  <input
-                    type="number"
-                    inputMode="numeric"
-                    min="10"
-                    max="100000"
-                    value={formData.qty}
-                    onKeyDown={blockNonIntegerKeys}
-                    onChange={(e) => {
-                      const raw = e.target.value;
-                      setFormData({ ...formData, qty: raw === '' ? '' : parseInt(raw, 10) || '' });
-                      if (fieldErrors.qty) setFieldError('qty', '');
-                    }}
-                    onBlur={() => {
-                      const num = Math.floor(Number(formData.qty));
-                      if (!Number.isFinite(num) || num < 10) {
-                        setFieldError('qty', 'Estimated quantity must be at least 10.');
-                      } else {
-                        setFieldError('qty', '');
-                      }
-                    }}
-                    aria-invalid={Boolean(fieldErrors.qty)}
-                    className={`rounded-xl border px-3.5 py-2.5 text-body-md font-mono focus:outline-none bg-surface-container-low ${
-                      fieldErrors.qty ? 'border-athletic-red' : 'border-outline focus:border-athletic-red'
-                    }`}
-                  />
-                  {fieldErrors.qty && (
-                    <span className="text-xs text-error font-medium">{fieldErrors.qty}</span>
-                  )}
                 </label>
               </div>
 

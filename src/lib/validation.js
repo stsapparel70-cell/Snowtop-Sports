@@ -1,5 +1,12 @@
+import {
+  formatInternationalPhone,
+  getCountryByIso,
+  normalizeLocalPhoneDigits
+} from './phoneCountries.js';
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE_CHARS_RE = /^[+\d\s()-]+$/;
+const LOCAL_PHONE_CHARS_RE = /^[\d\s()-]+$/;
 const PERSON_ALLOWED_CHARS_RE = /^[\p{L}\s.'-]+$/u;
 
 /**
@@ -44,6 +51,25 @@ export function applyPhoneInput(rawValue, onFeedback) {
     onFeedback?.('Letters are not allowed in phone number.');
   } else if (sanitized !== raw) {
     onFeedback?.('Only digits and +, -, (), spaces are allowed.');
+  } else {
+    onFeedback?.('');
+  }
+  return sanitized;
+}
+
+/**
+ * Filters a local mobile number paired with a country dial code selector.
+ * Blocks letters and extra '+' symbols while providing instant inline feedback.
+ */
+export function applyLocalPhoneInput(rawValue, onFeedback) {
+  const raw = String(rawValue || '');
+  const sanitized = raw.replace(/[^\d\s()-]/g, '');
+  if (/\p{L}/u.test(raw)) {
+    onFeedback?.('Letters are not allowed in mobile number.');
+  } else if (raw.includes('+')) {
+    onFeedback?.('Use the country code dropdown instead of typing +.');
+  } else if (sanitized !== raw) {
+    onFeedback?.('Only digits, spaces, hyphens, or parentheses are allowed.');
   } else {
     onFeedback?.('');
   }
@@ -106,6 +132,28 @@ export function validatePhone(raw, { required = true, label = 'Phone number' } =
     return `Please enter a real ${label.toLowerCase()}.`;
   }
   return '';
+}
+
+/**
+ * Validates a country dial code paired with a local mobile number.
+ */
+export function validateCountryPhone(countryIso, localRaw, { required = true, label = 'Mobile number' } = {}) {
+  const val = String(localRaw || '').trim();
+  if (!val) return required ? `${label} is required.` : '';
+  if (/\p{L}/u.test(val) || !LOCAL_PHONE_CHARS_RE.test(val)) {
+    return `${label} may only contain digits, spaces, or hyphens.`;
+  }
+
+  const effectiveLocal = normalizeLocalPhoneDigits(countryIso, val);
+  if (effectiveLocal.length < 6 || effectiveLocal.length > 14) {
+    return `${label} must be between 6 and 14 digits for ${getCountryByIso(countryIso).name}.`;
+  }
+  if (/^(\d)\1+$/.test(effectiveLocal)) {
+    return `Please enter a real ${label.toLowerCase()}.`;
+  }
+
+  const fullPhone = formatInternationalPhone(countryIso, val);
+  return validatePhone(fullPhone, { required: true, label });
 }
 
 export function validateEmailOrPhone(raw, label = 'Email or WhatsApp') {

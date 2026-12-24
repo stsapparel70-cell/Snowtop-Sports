@@ -110,7 +110,7 @@ export default function AdminInquiriesTab({
                       {inq.phone && <span className="font-mono text-xs text-on-surface-dark-variant">{inq.phone}</span>}
                     </div>
                     <p className="text-xs text-on-surface-dark-variant mt-0.5">
-                      {inq.sport} · Qty: {inq.qty} · {inq.subject}
+                      {[inq.sport, Number(inq.qty) > 0 ? `Qty: ${inq.qty}` : '', inq.subject].filter(Boolean).join(' · ')}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">

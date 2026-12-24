@@ -28,14 +28,18 @@ router.post(
     const firstError =
       validatePersonName(name, 'Full name') ||
       validateEmail(email) ||
-      validatePhone(phone, { required: false, label: 'Phone / WhatsApp' }) ||
+      validatePhone(phone, { required: true, label: 'Mobile number' }) ||
       validateMessage(message, { required: true, minLength: 10, maxLength: 2000, label: 'Message' });
 
     if (firstError) {
       return res.status(400).json({ error: firstError });
     }
 
-    const cleanQty = Number.isFinite(Number(qty)) ? Math.min(100000, Math.max(1, Math.floor(Number(qty)))) : 10;
+    const rawQty = Number(qty);
+    const cleanQty =
+      qty !== undefined && qty !== null && qty !== '' && Number.isFinite(rawQty) && rawQty > 0
+        ? Math.min(100000, Math.floor(rawQty))
+        : 0;
     const inserted = await query(
       `INSERT INTO inquiries (type, name, email, phone, sport, qty, subject, message, status)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'new')
