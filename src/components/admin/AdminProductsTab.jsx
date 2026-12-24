@@ -191,7 +191,14 @@ export default function AdminProductsTab({ products = [], categories = [], onRef
             </tr>
           </thead>
           <tbody className="divide-y divide-outline-dark">
-            {filtered.map((p) => (
+            {filtered.length === 0 ? (
+              <tr>
+                <td colSpan={6} className="p-8 text-center text-on-surface-dark-variant">
+                  No products listed yet. Click &quot;+ Add Product&quot; to add items to your store.
+                </td>
+              </tr>
+            ) : (
+              filtered.map((p) => (
               <tr key={p.id} className={`hover:bg-surface-dark-elevated/40 ${p.is_active === false ? 'opacity-60' : ''}`}>
                 <td className="p-3">
                   <div className="flex items-center gap-2.5 min-w-0">
@@ -265,7 +272,8 @@ export default function AdminProductsTab({ products = [], categories = [], onRef
                   </div>
                 </td>
               </tr>
-            ))}
+            ))
+            )}
           </tbody>
         </table>
       </div>

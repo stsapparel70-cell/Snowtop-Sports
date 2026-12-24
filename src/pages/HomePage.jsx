@@ -1034,40 +1034,62 @@ const ProductsConveyorSection = memo(function ProductsConveyorSection({
             <p className="font-label text-label-sm sm:text-label-md uppercase tracking-widest text-athletic-red mb-0.5 sm:mb-1">ENGINEERED FOR ATHLETES</p>
             <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg uppercase text-on-surface">OUR PRODUCTS</h2>
           </div>
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <button
-              type="button"
-              aria-label={isGearAutoPlay ? 'Pause products auto-scroll' : 'Resume products auto-scroll'}
-              onClick={() => setIsGearAutoPlay(!isGearAutoPlay)}
-              className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-surface border border-outline text-on-surface inline-flex items-center justify-center hover:border-athletic-red hover:text-primary transition-colors duration-state-change"
-            >
-              <span className="material-symbols-outlined text-title-sm sm:text-title-md" aria-hidden="true">
-                {isGearAutoPlay ? 'pause' : 'play_arrow'}
-              </span>
-            </button>
-            <button
-              type="button"
-              aria-label="Previous products"
-              onClick={() => shiftGearInline(-1)}
-              className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-surface border border-outline text-on-surface inline-flex items-center justify-center hover:border-athletic-red hover:text-primary transition-colors duration-state-change"
-            >
-              <span className="material-symbols-outlined text-title-md sm:text-title-lg" aria-hidden="true">chevron_left</span>
-            </button>
-            <button
-              type="button"
-              aria-label="Next products"
-              onClick={() => shiftGearInline(1)}
-              className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-surface border border-outline text-on-surface inline-flex items-center justify-center hover:border-athletic-red hover:text-primary transition-colors duration-state-change"
-            >
-              <span className="material-symbols-outlined text-title-md sm:text-title-lg" aria-hidden="true">chevron_right</span>
-            </button>
-          </div>
+          {carouselProducts.length > 0 && (
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              <button
+                type="button"
+                aria-label={isGearAutoPlay ? 'Pause products auto-scroll' : 'Resume products auto-scroll'}
+                onClick={() => setIsGearAutoPlay(!isGearAutoPlay)}
+                className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-surface border border-outline text-on-surface inline-flex items-center justify-center hover:border-athletic-red hover:text-primary transition-colors duration-state-change"
+              >
+                <span className="material-symbols-outlined text-title-sm sm:text-title-md" aria-hidden="true">
+                  {isGearAutoPlay ? 'pause' : 'play_arrow'}
+                </span>
+              </button>
+              <button
+                type="button"
+                aria-label="Previous products"
+                onClick={() => shiftGearInline(-1)}
+                className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-surface border border-outline text-on-surface inline-flex items-center justify-center hover:border-athletic-red hover:text-primary transition-colors duration-state-change"
+              >
+                <span className="material-symbols-outlined text-title-md sm:text-title-lg" aria-hidden="true">chevron_left</span>
+              </button>
+              <button
+                type="button"
+                aria-label="Next products"
+                onClick={() => shiftGearInline(1)}
+                className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-surface border border-outline text-on-surface inline-flex items-center justify-center hover:border-athletic-red hover:text-primary transition-colors duration-state-change"
+              >
+                <span className="material-symbols-outlined text-title-md sm:text-title-lg" aria-hidden="true">chevron_right</span>
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
       {/* Product Cards Moving Automatically Inline (Full-Bleed Edge-to-Edge) */}
-      <div className="w-full overflow-hidden py-5 sm:py-8 -my-5 sm:-my-8">
-        <div ref={gearTrackRef} className="flex flex-nowrap items-stretch gap-3 sm:gap-5 will-change-transform">
+      {carouselProducts.length === 0 ? (
+        <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6">
+          <div className="rounded-2xl border border-outline bg-surface p-8 text-center flex flex-col items-center gap-3">
+            <span className="material-symbols-outlined text-4xl text-athletic-red">inventory_2</span>
+            <p className="font-headline text-headline-sm uppercase text-on-surface">
+              No Products Listed Yet
+            </p>
+            <p className="font-body text-body-md text-on-surface-variant max-w-md">
+              New custom sportswear collections are being added soon. You can still upload your custom team design in our 3D Customizer Studio.
+            </p>
+            <button
+              type="button"
+              onClick={() => onNavigate('customizer')}
+              className="mt-1 px-6 py-2.5 rounded-full bg-primary text-on-primary font-label text-label-sm uppercase tracking-wider hover:bg-dark-red transition-colors"
+            >
+              Open Customizer
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="w-full overflow-hidden py-5 sm:py-8 -my-5 sm:-my-8">
+          <div ref={gearTrackRef} className="flex flex-nowrap items-stretch gap-3 sm:gap-5 will-change-transform">
           {(carouselProducts.length > 0 ? [...carouselProducts, ...carouselProducts] : []).map((p, idx) => (
             <article
               key={`${p.id}-${idx < carouselProducts.length ? 'a' : 'b'}`}
@@ -1133,8 +1155,9 @@ const ProductsConveyorSection = memo(function ProductsConveyorSection({
               </div>
             </article>
           ))}
+          </div>
         </div>
-      </div>
+      )}
     </section>
   );
 });
