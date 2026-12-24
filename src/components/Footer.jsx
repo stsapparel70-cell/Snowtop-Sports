@@ -6,6 +6,7 @@ import {
   EmailIcon,
   PhoneIcon
 } from './SocialContactIcons';
+import FloatingChatMenu from './FloatingChatMenu';
 
 export default function Footer({ onNavigate, categories = [], settings = {} }) {
   const [email, setEmail] = useState('');
@@ -215,19 +216,8 @@ export default function Footer({ onNavigate, categories = [], settings = {} }) {
         <p className="font-label text-label-sm uppercase tracking-wider text-athletic-red">CUSTOM SUBLIMATED TEAMWEAR</p>
       </div>
 
-      {/* Floating WhatsApp Action Pill */}
-      {contactInfo.waDigits && (
-        <a
-          href={`${waHref}?text=${encodeURIComponent(`Hello ${settings.site_name || 'Snowtop Sports'} Team! I would like to inquire about a custom teamwear order.`)}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Direct WhatsApp Factory Chat"
-          className="fixed bottom-3.5 right-3.5 sm:bottom-5 sm:right-5 z-40 inline-flex items-center gap-2 px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-full bg-[#25D366] text-black font-label text-xs uppercase font-bold tracking-wider shadow-2xl hover:scale-105 transition-all opacity-90 hover:opacity-100"
-        >
-          <span className="material-symbols-outlined text-lg">chat</span>
-          <span className="hidden md:inline">Chat on WhatsApp</span>
-        </a>
-      )}
+      {/* Floating Multi-Channel Chat Menu */}
+      <FloatingChatMenu settings={settings} />
     </footer>
   );
 }

@@ -48,6 +48,45 @@ export function buildSocialLinks(settings = {}) {
   ].filter((item) => Boolean(item.href));
 }
 
+export function buildChatChannels(settings = {}) {
+  const contactInfo = resolveContactInfo(settings);
+  const siteName = settings.site_name || 'Snowtop Sports';
+  const socialById = Object.fromEntries(buildSocialLinks(settings).map((item) => [item.id, item]));
+
+  const whatsapp = contactInfo.waDigits
+    ? {
+        id: 'whatsapp',
+        label: 'WhatsApp',
+        handle: contactInfo.whatsapp,
+        href: `https://wa.me/${contactInfo.waDigits}?text=${encodeURIComponent(
+          `Hello ${siteName} Team! I would like to inquire about a custom teamwear order.`
+        )}`,
+        Icon: WhatsAppIcon,
+        accentBg: 'bg-[#25D366]/15 text-[#25D366]'
+      }
+    : null;
+
+  const instagram = socialById.instagram
+    ? { ...socialById.instagram, accentBg: 'bg-[#E4405F]/15 text-[#E4405F]' }
+    : null;
+  const facebook = socialById.facebook
+    ? { ...socialById.facebook, accentBg: 'bg-[#1877F2]/15 text-[#1877F2]' }
+    : null;
+  const threads = socialById.threads
+    ? { ...socialById.threads, accentBg: 'bg-pure-white/10 text-pure-white' }
+    : null;
+
+  return [threads, instagram, facebook, whatsapp].filter(Boolean);
+}
+
+export function WhatsAppIcon({ className = 'w-4 h-4' }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.26-1.38c1.45.79 3.08 1.21 4.78 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2Zm5.77 14.07c-.24.68-1.42 1.3-1.97 1.38-.52.08-1.18.11-1.9-.12-.44-.14-1-.33-1.72-.64-3.03-1.31-5-4.37-5.15-4.57-.15-.2-1.23-1.64-1.23-3.13 0-1.49.78-2.22 1.06-2.52.28-.3.6-.38.8-.38h.58c.19 0 .44-.07.69.53.24.6.82 2.02.9 2.17.07.15.12.33.02.53-.1.2-.15.33-.3.51-.15.18-.32.4-.45.54-.15.15-.31.31-.13.61.18.3.78 1.28 1.67 2.07 1.15 1.02 2.12 1.34 2.42 1.49.3.15.48.13.66-.08.18-.2.75-.88.95-1.18.2-.3.4-.25.67-.15.27.1 1.74.82 2.04.97.3.15.5.22.57.35.08.12.08.72-.16 1.4Z" />
+    </svg>
+  );
+}
+
 export function FacebookIcon({ className = 'w-4 h-4' }) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
