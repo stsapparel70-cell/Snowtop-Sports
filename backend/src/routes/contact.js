@@ -2,6 +2,7 @@ import express from 'express';
 import { query } from '../config/db.js';
 import { requireAuth } from '../middleware/auth.js';
 import { asyncHandler, parseId } from '../utils/slug.js';
+import { sendContactEmails } from '../utils/mailer.js';
 import {
   validateEmail,
   validateMessage,
@@ -51,7 +52,14 @@ router.post(
       ]
     );
 
-    return res.status(201).json(inserted.rows[0]);
+    const savedInquiry = inserted.rows[0];
+    try {
+      await sendContactEmails(savedInquiry);
+    } catch (mailErr) {
+      console.warn('[contact] Contact inquiry email failed:', mailErr?.message || mailErr);
+    }
+
+    return res.status(201).json(savedInquiry);
   })
 );
 

@@ -2,6 +2,7 @@ import express from 'express';
 import { query } from '../config/db.js';
 import { requireAuth } from '../middleware/auth.js';
 import { asyncHandler, parseId } from '../utils/slug.js';
+import { sendArtworkEmails } from '../utils/mailer.js';
 import { normalizeOrderCategory, parseSizeBreakdown } from '../utils/sizing.js';
 import {
   validateEmailOrPhone,
@@ -96,7 +97,14 @@ router.post(
       ]
     );
 
-    return res.status(201).json(inserted.rows[0]);
+    const savedArtwork = inserted.rows[0];
+    try {
+      await sendArtworkEmails(savedArtwork);
+    } catch (mailErr) {
+      console.warn('[artwork] Artwork inquiry email failed:', mailErr?.message || mailErr);
+    }
+
+    return res.status(201).json(savedArtwork);
   })
 );
 
