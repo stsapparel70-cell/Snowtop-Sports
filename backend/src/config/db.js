@@ -2,7 +2,7 @@ import { Pool } from 'pg';
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { SCHEMA_SQL, HERO_SHOWCASE_10PACK } from '../db/schema.js';
+import { SCHEMA_SQL, HERO_SHOWCASE_10PACK, FLAG_7V7_PRODUCTS_PACK } from '../db/schema.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -89,6 +89,80 @@ async function applyClearAllProductsMigration(client) {
 }
 
 /**
+ * One-time migration inserting the 7 Flag/7v7 Sports Wear transparent studio products.
+ */
+async function apply7v7FlagPackMigration(client) {
+  const migKey = '7v7_flag_pack_v1';
+  const existingMig = await client.query(
+    'SELECT 1 FROM schema_migrations WHERE key = $1 LIMIT 1',
+    [migKey]
+  );
+  if (existingMig.rows.length) return;
+
+  await client.query('BEGIN');
+  try {
+    const claim = await client.query(
+      'INSERT INTO schema_migrations (key) VALUES ($1) ON CONFLICT (key) DO NOTHING RETURNING key',
+      [migKey]
+    );
+    if (claim.rows.length) {
+      for (const item of FLAG_7V7_PRODUCTS_PACK) {
+        const catRes = await client.query(
+          'SELECT id, name FROM categories WHERE LOWER(name) = LOWER($1) LIMIT 1',
+          [item.category]
+        );
+        const catId = catRes.rows[0]?.id || null;
+        const catName = catRes.rows[0]?.name || item.category;
+
+        let subId = null;
+        let subName = item.subcategory;
+        if (catId && item.subcategory) {
+          const subRes = await client.query(
+            'SELECT id, name FROM subcategories WHERE category_id = $1 AND LOWER(name) = LOWER($2) LIMIT 1',
+            [catId, item.subcategory]
+          );
+          subId = subRes.rows[0]?.id || null;
+          if (subRes.rows[0]?.name) subName = subRes.rows[0].name;
+        }
+
+        await client.query(
+          `INSERT INTO products (
+            sku, name, category_id, subcategory_id, category, subcategory,
+            badge, price, image, back_image, sleeve, fit, fabric, color,
+            description, sizes_available, show_sizes, show_in_carousel, sort_order, is_active
+          ) VALUES (
+            $1, $2, $3, $4, $5, $6,
+            $7, 0.00, $8, '', $9, $10, $11, $12,
+            $13, $14::jsonb, true, true, $15, true
+          ) ON CONFLICT (sku) DO NOTHING`,
+          [
+            item.sku,
+            item.name,
+            catId,
+            subId,
+            catName,
+            subName,
+            item.badge,
+            item.image,
+            item.sleeve,
+            item.fit,
+            item.fabric,
+            item.color,
+            item.description,
+            JSON.stringify(item.sizes_available),
+            item.sort_order
+          ]
+        );
+      }
+    }
+    await client.query('COMMIT');
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => {});
+    throw err;
+  }
+}
+
+/**
  * Ensures PostgreSQL schema tables exist cleanly without fallback mock data.
  */
 export async function ensureSchema() {
@@ -109,6 +183,7 @@ export async function ensureSchema() {
       await client.query(SCHEMA_SQL);
       await applyHeroShowcaseMigration(client);
       await applyClearAllProductsMigration(client);
+      await apply7v7FlagPackMigration(client);
       schemaReady = true;
       lastConnectionError = null;
     } catch (err) {

@@ -277,3 +277,118 @@ export const HERO_SHOWCASE_10PACK = [
   { name: 'Snowtop #24 Obsidian Cyan Gold Kit', tag: 'Basketball', front_img: '/images/showcase/snowtop-24-obsidian-cyan-basketball.png' },
   { name: 'Vanguard #24 Black Gold Football Kit', tag: 'American Football', front_img: '/images/showcase/vanguard-24-black-gold-football.png' }
 ];
+
+export const FLAG_7V7_PRODUCTS_PACK = [
+  {
+    sku: 'ST-7V7-001',
+    name: 'Strong #3 Volt Lion Sleeveless 7v7 Uniform Set',
+    category: 'SPORTS WEAR',
+    subcategory: 'FLAG/7V7',
+    badge: 'Arena Series',
+    image: '/images/products/7v7/strong-3-volt-lion-7v7-kit.png',
+    sleeve: 'Sleeveless',
+    fit: 'Pro Compression Fit',
+    fabric: '260 GSM 4-Way Stretch',
+    color: 'Neon Volt / Jet Black',
+    description:
+      'Factory-direct custom sublimated sleeveless 7v7 flag football jersey and matching athletic shorts finished in high-visibility neon volt green and jet black. Built with 260 GSM 4-way stretch fabric, reinforced flatlock stitching, moisture-wicking ventilation, and crack-proof dye sublimation for custom club crests, names, and numbers.',
+    sizes_available: ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL'],
+    sort_order: 1
+  },
+  {
+    sku: 'ST-7V7-002',
+    name: 'Renegades #12 Cobalt Camo Hooded 7v7 Kit',
+    category: 'SPORTS WEAR',
+    subcategory: 'FLAG/7V7',
+    badge: 'Hooded 7v7',
+    image: '/images/products/7v7/renegades-12-cobalt-camo-hooded-7v7-kit.png',
+    sleeve: 'Sleeveless Hooded',
+    fit: 'Athletic 7v7 Fit',
+    fabric: '260 GSM 4-Way Stretch',
+    color: 'Cobalt Blue / Neon Lime',
+    description:
+      'Custom sleeveless hooded 7v7 game jersey paired with matching pocketless 7v7 shorts in a cobalt blue and neon lime digital camo colorway. Features a lined performance hood, sweat-wicking stretch mesh, double-stitched seams, and free 3D mockup customization for team rosters.',
+    sizes_available: ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL'],
+    sort_order: 2
+  },
+  {
+    sku: 'ST-7V7-003',
+    name: 'Flexicraft #7 Volt Hooded 7v7 Uniform Set',
+    category: 'SPORTS WEAR',
+    subcategory: 'FLAG/7V7',
+    badge: 'Best Seller',
+    image: '/images/products/7v7/flexicraft-7-neon-hooded-7v7-kit.png',
+    sleeve: 'Sleeveless Hooded',
+    fit: 'Athletic 7v7 Fit',
+    fabric: '260 GSM 4-Way Stretch',
+    color: 'Jet Black / Volt Green / Ice Blue',
+    description:
+      'Pro-level 7v7 hooded sleeveless top and matching performance shorts featuring crisp lightning wing side panels, ice-blue highlights, and a neon volt hood. Engineered with breathable 4-way stretch blend and reinforced bar-tack seams for tournament play.',
+    sizes_available: ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL'],
+    sort_order: 3
+  },
+  {
+    sku: 'ST-7V7-004',
+    name: 'Lil City #20 Crimson Lightning Hooded 7v7 Kit',
+    category: 'SPORTS WEAR',
+    subcategory: 'FLAG/7V7',
+    badge: 'Tournament Ready',
+    image: '/images/products/7v7/lil-city-20-crimson-hooded-7v7-kit.png',
+    sleeve: 'Sleeveless Hooded',
+    fit: 'Athletic 7v7 Fit',
+    fabric: '250 GSM Aero-Mesh',
+    color: 'Crimson Red / Jet Black / Cyan',
+    description:
+      'High-impact sleeveless hooded 7v7 uniform set in crimson red, matte black, and electric cyan lightning graphics with coordinating shorts. Crafted from 250 GSM breathable aero-mesh with anti-grab trim bindings, woven hem locker tag, and custom skyline branding.',
+    sizes_available: ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL'],
+    sort_order: 4
+  },
+  {
+    sku: 'ST-7V7-005',
+    name: 'Play #75 Ash Splatter Sleeveless Uniform Set',
+    category: 'SPORTS WEAR',
+    subcategory: 'FLAG/7V7',
+    badge: 'Custom Sublimated',
+    image: '/images/products/7v7/crimson-splatter-75-7v7-uniform-set.png',
+    sleeve: 'Sleeveless',
+    fit: 'Relaxed Athletic Fit',
+    fabric: '240 GSM Breathable Mesh',
+    color: 'Ash Grey / Crimson Red',
+    description:
+      'Custom all-over dye-sublimated sleeveless V-neck uniform and matching drawstring athletic shorts in distressed ash grey marble and crimson splatter graphics. Lightweight 240 GSM moisture-control mesh with ribbed crimson collar trim and custom roster numbering.',
+    sizes_available: ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL'],
+    sort_order: 5
+  },
+  {
+    sku: 'ST-7V7-006',
+    name: 'The Ville Rams Emerald Drip Uniform Set',
+    category: 'SPORTS WEAR',
+    subcategory: 'FLAG/7V7',
+    badge: 'Team Edition',
+    image: '/images/products/7v7/ville-rams-emerald-drip-7v7-set.png',
+    sleeve: 'Sleeveless',
+    fit: 'Tailored Athletic Fit',
+    fabric: '250 GSM 4-Way Stretch',
+    color: 'Jet Black / Crisp White / Emerald Green',
+    description:
+      'Custom three-piece team spirit and sideline uniform set featuring an emerald green, jet black, and white paint-drip sublimated V-neck top, coordinating bottom, and matching compression piece. Fade-resistant sublimation keeps deep blacks and crisp whites bright.',
+    sizes_available: ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL'],
+    sort_order: 6
+  },
+  {
+    sku: 'ST-7V7-007',
+    name: 'Vipers #10 Cobra Hooded 7v7 Uniform Set',
+    category: 'SPORTS WEAR',
+    subcategory: 'FLAG/7V7',
+    badge: 'Pro 7v7 Series',
+    image: '/images/products/7v7/vipers-10-cobra-hooded-7v7-kit.png',
+    sleeve: 'Sleeveless Hooded',
+    fit: 'Pro Compression Fit',
+    fabric: '260 GSM 4-Way Stretch',
+    color: 'Obsidian Black / Magenta / Electric Violet',
+    description:
+      'Signature custom sublimated 7v7 hooded compression jersey and matching compression shorts with full-front cobra illustration in magenta, electric violet, and deep obsidian. Second-skin 260 GSM compression blend with 4-needle flatlock seams for zero-drag agility.',
+    sizes_available: ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL'],
+    sort_order: 7
+  }
+];
